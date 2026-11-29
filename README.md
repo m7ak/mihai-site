@@ -21,7 +21,7 @@
 
 ## PnL cards
 
-![PnL card](docs/pnl-card.jpg)
+![PnL card](docs/pnl-card.gif)
 
 Every time you close a trade, the notification offers a **Make PnL card** button. You can also open one from any row in **History**, or from an open position.
 
