@@ -1122,7 +1122,8 @@ $('pnlVid').onclick=async()=>{const btn=$('pnlVid'),msg=$('pnlMsg');if(PN.busy){
     await new Promise(async(res)=>{const step=()=>{if(encErr||PN.stop||v.ended||v.currentTime>=dur-.02){res();return}
         const t=v.currentTime;if(t>last+.001&&enc.encodeQueueSize<20){last=t;drawCard();const fr=new VideoFrame(c,{timestamp:Math.round(t*1e6),duration:33333});enc.encode(fr,{keyFrame:n%60===0});fr.close();n++}
         btn.textContent=L(`Export MP4… ${t.toFixed(0)}s / ${Math.round(dur)}s (apasă ca să oprești)`,`Exporting MP4… ${t.toFixed(0)}s / ${Math.round(dur)}s (click to stop)`);
-        v.requestVideoFrameCallback?v.requestVideoFrameCallback(step):setTimeout(step,1000/30)};
+        sched()};
+      const sched=()=>{let done=false;const go=()=>{if(done)return;done=true;step()};if(v.requestVideoFrameCallback&&!document.hidden)v.requestVideoFrameCallback(go);setTimeout(go,document.hidden?40:120)};
       v.addEventListener('ended',()=>setTimeout(res,50),{once:true});await v.play().catch(()=>{});step()});
     if(encErr)throw encErr;await enc.flush();if(aenc)await aenc.flush();muxer.finalize();
     const b=new Blob([muxer.target.buffer],{type:'video/mp4'});dl(b,fname('mp4'));makeItRain(40);
