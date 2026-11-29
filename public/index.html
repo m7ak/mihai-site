@@ -33,10 +33,10 @@ footer{padding:24px max(5vw,18px);color:#5b6878;font-size:13px;border-top:1px so
 </style>
 </head>
 <body>
-<header><a class="logo" href="/">mihai.lol</a><nav><a href="/trading/">Trading</a></nav></header>
+<header><a class="logo" href="/">mihai.lol</a><nav><a href="/trading/">Trading</a><a href="#" id="lang">EN</a></nav></header>
 <main>
-  <h1>Proiectele lui <span>Mihai</span></h1>
-  <p class="lead">Unelte și experimente construite pe mihai.lol. Primul proiect este un simulator de trading pe prețuri reale.</p>
+  <h1 data-en="Mihai&#39;s <span>projects</span>">Proiectele lui <span>Mihai</span></h1>
+  <p class="lead" data-en="Tools and experiments built on mihai.lol. The first project is a trading simulator on real prices.">Unelte și experimente construite pe mihai.lol. Primul proiect este un simulator de trading pe prețuri reale.</p>
   <div class="grid">
     <a class="card" href="/trading/">
       <svg viewBox="0 0 340 150" preserveAspectRatio="none" aria-hidden="true">
@@ -55,17 +55,20 @@ footer{padding:24px max(5vw,18px);color:#5b6878;font-size:13px;border-top:1px so
         <polyline points="20,100 60,92 90,78 120,72 150,80 180,66 210,52 240,50 270,40 300,30 330,24" fill="none" stroke="#d4af37" stroke-width="2"/>
       </svg>
       <h2>Wall Street Trading</h2>
-      <p>Paper trading pe piața reală, cu $1.000 virtuali. Crypto live de la Binance, acțiuni NYSE/NASDAQ, long, short, levier, stop-loss și o academie pentru începători.</p>
-      <span class="go">Deschide simulatorul →</span>
+      <p data-en="Paper trading on the real market with $1,000 in virtual cash. Live crypto from Binance, real memecoins from DEXs, NYSE/NASDAQ stocks, long, short, leverage, stop-loss and an academy for beginners.">Paper trading pe piața reală, cu $1.000 virtuali. Crypto live de la Binance, memecoins reale de pe DEX-uri, acțiuni NYSE/NASDAQ, long, short, levier, stop-loss și o academie pentru începători.</p>
+      <span class="go" data-en="Open the simulator →">Deschide simulatorul →</span>
     </a>
     <div class="card soon">
       <svg viewBox="0 0 340 150" aria-hidden="true"><circle cx="170" cy="75" r="34" fill="none" stroke="#283543" stroke-width="2" stroke-dasharray="6 6"/><text x="170" y="82" text-anchor="middle" fill="#5b6878" font-size="22" font-family="Inter">+</text></svg>
-      <h2>Urmează</h2>
-      <p>Următorul proiect apare aici.</p>
+      <h2 data-en="Coming next">Urmează</h2>
+      <p data-en="The next project shows up here.">Următorul proiect apare aici.</p>
     </div>
   </div>
 </main>
 <footer>© <span id="y"></span> mihai.lol · Made by <b style="color:#f3d27a">Mak</b> · <a href="https://github.com/m7ak/mihai-site" target="_blank" rel="noopener" style="color:#8592a3">Open source</a></footer>
-<script>document.getElementById('y').textContent=new Date().getFullYear()</script>
+<script>document.getElementById('y').textContent=new Date().getFullYear();
+{let en=false;try{en=localStorage.getItem('wst_lang')==='en'}catch(e){}
+if(en){document.documentElement.lang='en';document.querySelectorAll('[data-en]').forEach(e=>e.innerHTML=e.dataset.en)}
+const b=document.getElementById('lang');b.textContent=en?'RO':'EN';b.onclick=e=>{e.preventDefault();try{localStorage.setItem('wst_lang',en?'ro':'en')}catch(_){}location.reload()}}</script>
 </body>
 </html>
