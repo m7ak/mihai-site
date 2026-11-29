@@ -1109,7 +1109,7 @@ $('pnlVid').onclick=async()=>{const c=$('pnlCv');if(!c.captureStream||!window.Me
   const stream=c.captureStream(30);let anim=null;
   if(PN.vid){const v=PN.vid;if($('pnlSnd').checked){try{if(!PN.actx||PN.actxFor!==v){PN.actx=new AudioContext();PN.src=PN.actx.createMediaElementSource(v);PN.dest=PN.actx.createMediaStreamDestination();PN.src.connect(PN.dest);PN.src.connect(PN.actx.destination);PN.actxFor=v}await PN.actx.resume();v.muted=false;PN.dest.stream.getAudioTracks().forEach(tr=>stream.addTrack(tr))}catch(e){report('audio: '+e.message)}}
     v.currentTime=0;await v.play().catch(()=>{})}
-  else{let k=0;anim=setInterval(()=>{drawCard();k++},1000/30)}
+  anim=setInterval(drawCard,1000/30);drawCard();
   const chunks=[];const rec=new MediaRecorder(stream,mime?{mimeType:mime,videoBitsPerSecond:6e6}:undefined);PN.rec=rec;
   rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
   const max=PN.vid?Math.min(30,(PN.vid.duration&&isFinite(PN.vid.duration))?PN.vid.duration:30):6;const t0=Date.now();
