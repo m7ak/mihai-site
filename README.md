@@ -1,61 +1,50 @@
-# Wall Street Trading · mihai.lol
+# Wall Street Trading
 
 ![Wall Street Trading](docs/promo.png)
 
-**Paper trading pe piața reală.** Pornești cu $1.000 virtuali și tranzacționezi crypto, memecoins și acțiuni americane pe prețuri reale, fără niciun risc.
+**Paper trading on the real market.** Start with $1,000 in virtual cash and trade crypto, memecoins and US stocks on live, real prices, with zero risk.
 
-**Live:** https://mihai.lol/trading · Made by **Mak**
+**Live demo:** https://mihai.lol/trading · Made by **Mak**
 
-🇬🇧 *English below.*
+## Features
 
-## Ce poate face
+- **Real market data.** Live crypto from Binance over WebSocket, DEX memecoins via DexScreener and GeckoTerminal, and NYSE/NASDAQ stocks via Twelve Data (free API key).
+- **Trading terminal.** Long and short, up to 20x leverage with liquidation prices, Market, Limit and Stop orders, stop-loss and take-profit, and partial closes.
+- **Meme Radar.** Trending, newly boosted and newly listed tokens from DexScreener, with chain filters, sortable columns and a risk score based on liquidity, age, FDV, sell pressure and socials.
+- **DEX-style memecoin trading.** Spot buy and sell with a 0.3% fee and price impact calculated from the pool's real liquidity.
+- **Charts.** Real candles from 1m to 1D, SMA 20, EMA 50, Bollinger Bands, RSI 14, volume, plus a live order book and trade feed.
+- **Portfolio.** Live P&L, trade history, win rate, profit factor, max drawdown, equity curve and CSV export.
+- **Extras.** Price alerts with sound, the Fear & Greed index, total crypto market cap, top 24h gainers and losers, a money-rain animation on profitable trades, and an animated opening-bell intro.
+- **Academy.** 9 short lessons for beginners: long vs short, order types, leverage, memecoins and DEXs, order books, risk management, candles and indicators.
+- **Two languages.** The interface defaults to Romanian; switch to English with the **EN** button in the header.
 
-- **Prețuri reale.** Crypto live de la Binance (WebSocket), memecoins de pe DEX-uri prin DexScreener și GeckoTerminal, acțiuni NYSE/NASDAQ prin Twelve Data (cheie gratuită).
-- **Terminal de trading.** Long și short, levier până la 20x cu preț de lichidare, ordine Market, Limit și Stop, Stop-loss și Take-profit, închidere parțială.
-- **Meme Radar.** Monede trending, boost-uri noi și profile noi de pe DexScreener, filtre pe blockchain, sortare și un scor de risc (lichiditate, vârstă, FDV, presiune de vânzare, socials).
-- **Memecoins ca pe un DEX real.** Cumperi și vinzi spot, cu comision de 0,3% și impact de preț calculat din lichiditatea reală a pool-ului.
-- **Grafice.** Lumânări reale pe 1m–1D, SMA 20, EMA 50, Bollinger, RSI 14, volum, order book și tranzacții live.
-- **Portofoliu.** P&L live, istoric, rată de câștig, profit factor, drawdown maxim, graficul contului și export CSV.
-- **Extra.** Alerte de preț cu sunet, Fear & Greed, capitalizarea pieței crypto, top câștigători și pierzători 24h, ploaie de bani la profit, intro cinematic cu clopoțel.
-- **Academie.** 9 lecții pentru începători.
-- **Limbi.** Română implicit, iar engleza se pornește din butonul **EN** din header.
+## Run it locally
 
-## Cum rulezi local
-
-Site-ul e static: fără build, fără dependențe. Deschide `public/trading/index.html` în browser, sau servește folderul `public/`:
+It's a static site with no build step and no dependencies. Open `public/trading/index.html` in a browser, or serve the `public/` folder:
 
 ```bash
 npx serve public
 ```
 
-## Structură
+## Project structure
 
 ```
 public/
-  index.html          pagina principală mihai.lol
-  trading/index.html  Wall Street Trading (tot simulatorul într-un singur fișier)
+  index.html          mihai.lol landing page
+  trading/index.html  Wall Street Trading (the whole simulator in a single file)
   404.html
-wrangler.jsonc        Cloudflare Worker cu static assets (deploy automat la push pe main)
+docs/promo.png        the image above
+wrangler.jsonc        Cloudflare Worker with static assets (auto-deploys on push to main)
 ```
 
-Datele contului stau în `localStorage`, în browserul tău. Nimic nu pleacă pe vreun server.
+Your account data lives in your browser's `localStorage`. Nothing is sent to a server.
 
----
+## Data sources
 
-## English
+[Binance](https://www.binance.com) · [DexScreener](https://dexscreener.com) · [GeckoTerminal](https://www.geckoterminal.com) · [Twelve Data](https://twelvedata.com) · [Alternative.me Fear & Greed](https://alternative.me/crypto/fear-and-greed-index/) · [CoinGecko](https://www.coingecko.com). Charts are drawn with [Lightweight Charts](https://github.com/tradingview/lightweight-charts) by TradingView.
 
-**Paper trading on the real market.** Start with $1,000 in virtual cash and trade crypto, memecoins and US stocks on real prices, with zero risk.
+This is an educational simulator, not financial advice.
 
-- **Real prices:** live crypto from Binance, DEX memecoins via DexScreener and GeckoTerminal, NYSE/NASDAQ stocks via Twelve Data (free key).
-- **Trading terminal:** long and short, up to 20x leverage with liquidation, Market, Limit and Stop orders, stop-loss and take-profit, partial closes.
-- **Meme Radar:** trending, boosted and new tokens from DexScreener, with chain filters and a risk score.
-- **DEX-style memecoin trading:** spot buy and sell with a 0.3% fee and price impact calculated from real pool liquidity.
-- **Charts:** real candles, SMA, EMA, Bollinger, RSI, volume, live order book and trades.
-- **Portfolio:** live P&L, history, win rate, profit factor, max drawdown, equity curve and CSV export.
-- **Academy:** 9 beginner lessons. The UI is in Romanian by default; switch to English with the **EN** button.
-
-Educational simulator, not financial advice.
-
-## Licență / License
+## License
 
 [MIT](LICENSE) © Mak
