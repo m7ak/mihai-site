@@ -13,7 +13,7 @@
 - **Meme Radar.** Trending, newly boosted and newly listed tokens from DexScreener, with chain filters, sortable columns and a risk score based on liquidity, age, FDV, sell pressure and socials.
 - **DEX-style memecoin trading.** Spot buy and sell with a 0.3% fee and price impact calculated from the pool's real liquidity.
 - **Charts.** Real candles from 1m to 1D, SMA 20, EMA 50, Bollinger Bands, RSI 14, volume, plus a live order book and trade feed.
-- **PnL cards.** Turn any closed trade, or an open position, into a shareable card showing the entry, the exit, your profit in % and $, how long you held it and your username. Use the built-in skyline background or upload your own photo or video, then download it as a PNG image or as a video with the original sound (MP4 where the browser supports it, otherwise WebM).
+- **PnL cards.** Turn any closed trade, or an open position, into a shareable card showing the entry, the exit, your profit in % and $, how long you held it and your username. Use the built-in skyline background or upload your own photo or video, then download it as a Full HD PNG or as a Full HD MP4 video (H.264 + AAC) that keeps the whole clip and its sound.
 - **Portfolio.** Live P&L, trade history, win rate, profit factor, max drawdown, equity curve and CSV export.
 - **Extras.** Price alerts with sound, the Fear & Greed index, total crypto market cap, top 24h gainers and losers, a money-rain animation on profitable trades, and an animated opening-bell intro.
 - **Academy.** 9 short lessons for beginners: long vs short, order types, leverage, memecoins and DEXs, order books, risk management, candles and indicators.
@@ -27,7 +27,7 @@ Every time you close a trade, the notification offers a **Make PnL card** button
 
 1. Enter your username. It's remembered for next time.
 2. Keep the default background or upload any photo or video.
-3. Click **Download image (PNG)**, or **Download video** to record the card with your video playing behind it, sound included (up to 30 seconds).
+3. Click **Download image (PNG)**, or **Download video (MP4)** to export a 1920×1080 MP4 of the card with your whole video playing behind it, sound included (up to 3 minutes). MP4 export uses WebCodecs: Chrome, Edge, Safari 17+ or Firefox 130+.
 
 Everything is rendered in your browser; nothing is uploaded anywhere.
 

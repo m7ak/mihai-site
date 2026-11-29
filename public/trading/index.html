@@ -1093,7 +1093,7 @@ async function openPnl(t){if(!t)return;PN.t=t;$('pnlUser').value=S.user||'';open
   try{await Promise.all(['900 34px "Bodoni Moda"','800 40px "JetBrains Mono"','900 128px Inter'].map(f=>document.fonts.load(f)))}catch(e){}pnlLoop();if(PN.vid)PN.vid.play().catch(()=>{})}
 $('pnlFile').onchange=e=>{const f=e.target.files[0];if(!f)return;clearBg();PN.url=URL.createObjectURL(f);
   PN.file=f;if(f.type.startsWith('video/')){const v=document.createElement('video');v.src=PN.url;v.loop=true;v.playsInline=true;v.muted=true;v.crossOrigin='anonymous';PN.vid=v;$('pnlMuteL').hidden=false;
-    v.onloadeddata=()=>{v.play().catch(()=>{});pnlLoop();$('pnlMsg').textContent=L(`Video încărcat (${Math.round(v.duration||0)}s). „Descarcă video” face un MP4 Full HD cu tot clipul și sunetul lui.`,`Video loaded (${Math.round(v.duration||0)}s). "Download video" makes a Full HD MP4 of the whole clip, with its sound.`)};
+    v.onloadeddata=()=>{v.play().catch(()=>{});pnlLoop();$('pnlMsg').textContent=L(`Video încărcat${isFinite(v.duration)?' ('+Math.round(v.duration)+'s)':''}. „Descarcă video” face un MP4 Full HD cu tot clipul și sunetul lui.`,`Video loaded${isFinite(v.duration)?' ('+Math.round(v.duration)+'s)':''}. "Download video" makes a Full HD MP4 of the whole clip, with its sound.`)};
     v.onerror=()=>{$('pnlMsg').textContent=L('Browserul nu poate reda acest video. Încearcă MP4 sau WebM.','Your browser cannot play this video. Try MP4 or WebM.')}}
   else{const im=new Image();im.onload=()=>{PN.bg=im;drawCard();$('pnlMsg').textContent=L('Poză încărcată.','Photo loaded.')};im.src=PN.url}e.target.value=''};
 $('pnlDef').onclick=()=>{clearBg();drawCard();$('pnlMsg').textContent=''};
