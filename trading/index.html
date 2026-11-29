@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wall Street Trading — Paper Trading pe piața reală</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
+<style>
+:root{
+  --bg:#06080b;--p1:#0b0f14;--p2:#10161d;--p3:#161e27;--ln:#1d2732;--ln2:#283543;
+  --ink:#e8edf3;--mut:#8592a3;--dim:#5b6878;
+  --up:#16c784;--upd:rgba(22,199,132,.13);--dn:#f0465a;--dnd:rgba(240,70,90,.13);
+  --gold:#d4af37;--gold2:#f3d27a;--goldd:rgba(212,175,55,.12);
+  --mono:'JetBrains Mono',ui-monospace,monospace;
+}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Inter,system-ui,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.up{color:var(--up)}.dn{color:var(--dn)}.mut{color:var(--mut)}.gold{color:var(--gold)}
+
+/* HEADER */
+header{display:flex;align-items:center;gap:20px;padding:10px 18px;background:linear-gradient(180deg,#0d1218,#080b0f);border-bottom:1px solid var(--ln);flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit}
+.brand svg{width:42px;height:42px;flex:none}
+.brand b{display:block;font:900 23px/1 'Playfair Display',Georgia,serif;letter-spacing:.3px;background:linear-gradient(180deg,var(--gold2),var(--gold) 60%,#9c7a1c);-webkit-background-clip:text;background-clip:text;color:transparent}
+.brand small{display:block;font-size:11px;color:var(--mut);margin-top:3px}
+.stats{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
+.stat{background:var(--p2);border:1px solid var(--ln);border-radius:8px;padding:6px 12px;min-width:108px}
+.stat span{display:block;font-size:11px;color:var(--mut)}
+.stat b{font:600 15px var(--mono)}
+.hbtns{display:flex;gap:6px}
+.btn{height:38px;padding:0 14px;border-radius:8px;background:var(--p3);border:1px solid var(--ln2);font-weight:600;font-size:13px;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{border-color:var(--gold);color:var(--gold2)}
+.btn.g{background:linear-gradient(180deg,#e2c15a,#b8912a);color:#141005;border:0}
+.btn.g:hover{color:#000;filter:brightness(1.08)}
+
+/* TICKER */
+.tape{overflow:hidden;background:#05070a;border-bottom:1px solid var(--ln);height:32px;display:flex;align-items:center;mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent)}
+.tape-in{display:flex;gap:34px;white-space:nowrap;animation:tape 60s linear infinite;padding-left:20px}
+.tape:hover .tape-in{animation-play-state:paused}
+.tape-in span{font:12px var(--mono)}
+.tape-in b{color:var(--ink);font-weight:600;margin-right:6px}
+@keyframes tape{to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.tape-in{animation:none}}
+
+/* LAYOUT */
+main{display:grid;grid-template-columns:250px minmax(0,1fr) 320px;grid-template-rows:minmax(480px,62vh) auto;gap:8px;padding:8px}
+.panel{background:var(--p1);border:1px solid var(--ln);border-radius:10px;display:flex;flex-direction:column;overflow:hidden}
+.ph{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--ln);font-weight:600;font-size:13px}
+.tabs{display:flex;gap:2px;background:var(--p2);border-radius:8px;padding:3px}
+.tabs button{padding:6px 11px;border-radius:6px;font-size:12px;font-weight:600;color:var(--mut)}
+.tabs button.on{background:var(--p3);color:var(--ink);box-shadow:0 0 0 1px var(--ln2)}
+
+/* WATCHLIST */
+#watch{grid-row:1/2}
+.wl{flex:1;overflow:auto}
+.wr{display:grid;grid-template-columns:1fr auto;gap:2px 8px;padding:9px 12px;border-bottom:1px solid #121921;cursor:pointer;position:relative}
+.wr:hover{background:var(--p2)}
+.wr.on{background:var(--goldd);box-shadow:inset 3px 0 0 var(--gold)}
+.wr .s{font-weight:700;font-size:13px}
+.wr .n{font-size:11px;color:var(--dim)}
+.wr .p{text-align:right;font:600 13px var(--mono)}
+.wr .c{text-align:right;font:11px var(--mono)}
+.wr .x{position:absolute;right:4px;top:4px;opacity:0;font-size:12px;color:var(--dim);width:18px;height:18px}
+.wr:hover .x{opacity:1}
+.flashU{animation:fu .6s}.flashD{animation:fd .6s}
+@keyframes fu{from{background:rgba(22,199,132,.25)}}@keyframes fd{from{background:rgba(240,70,90,.25)}}
+.add{display:flex;gap:6px;padding:10px;border-top:1px solid var(--ln)}
+.add input{flex:1;height:36px;background:var(--p2);border:1px solid var(--ln2);border-radius:7px;padding:0 10px;font-size:13px;text-transform:uppercase}
+.add input::placeholder{text-transform:none}
+.add button{height:36px;width:36px;border-radius:7px;background:var(--p3);border:1px solid var(--ln2);font-size:18px}
+.note{padding:10px 12px;font-size:12px;color:var(--mut);line-height:1.5}
+.note a{color:var(--gold2)}
+
+/* CHART */
+#chartP{grid-row:1/2}
+.sh{display:flex;align-items:center;gap:14px;padding:10px 14px;border-bottom:1px solid var(--ln);flex-wrap:wrap}
+.sh h2{margin:0;font:700 20px 'Playfair Display',serif}
+.sh .kind{font-size:11px;padding:2px 7px;border-radius:5px;background:var(--p3);color:var(--mut);font-weight:600}
+.sh .px{font:600 22px var(--mono)}
+.sh .ch{font:13px var(--mono);padding:3px 8px;border-radius:6px}
+.live{display:inline-flex;align-items:center;gap:6px;font-size:11px;color:var(--mut)}
+.live i{width:7px;height:7px;border-radius:50%;background:var(--dim)}
+.live.ok i{background:var(--up);box-shadow:0 0 8px var(--up);animation:pulse 1.6s infinite}
+.live.warn i{background:var(--gold)}
+@keyframes pulse{50%{opacity:.35}}
+.tools{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
+.chip{height:30px;padding:0 10px;border-radius:6px;font:600 12px var(--mono);color:var(--mut);border:1px solid transparent}
+.chip:hover{color:var(--ink)}
+.chip.on{color:var(--gold2);border-color:rgba(212,175,55,.4);background:var(--goldd)}
+.chartbox{position:relative;flex:1;min-height:300px}
+#chart{position:absolute;inset:0}
+.overlay{position:absolute;inset:0;display:none;place-items:center;text-align:center;padding:24px;background:rgba(6,8,11,.85);z-index:5}
+.overlay.on{display:grid}
+.overlay div{max-width:440px}
+.overlay h3{font:700 22px 'Playfair Display',serif;margin:0 0 8px;color:var(--gold2)}
+.overlay p{color:var(--mut);margin:0 0 16px}
+.legend{position:absolute;left:12px;top:8px;z-index:3;font:11px var(--mono);color:var(--mut);pointer-events:none}
+.legend b{color:var(--ink);font-weight:600}
+
+/* ORDER */
+#order{grid-row:1/3}
+.ob{padding:14px;display:flex;flex-direction:column;gap:12px;overflow:auto}
+.side{display:grid;grid-template-columns:1fr 1fr;background:var(--p2);border-radius:9px;padding:4px;gap:4px}
+.side button{height:42px;border-radius:7px;font-weight:700;color:var(--mut)}
+.side button.on.l{background:var(--up);color:#03140c}
+.side button.on.s{background:var(--dn);color:#1a0306}
+label.f{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--mut)}
+.inp{display:flex;align-items:center;background:var(--p2);border:1px solid var(--ln2);border-radius:8px;height:44px;padding:0 12px}
+.inp:focus-within{border-color:var(--gold)}
+.inp input{flex:1;background:none;border:0;outline:0;font:600 16px var(--mono);width:100%}
+.inp input::placeholder{font:400 13px Inter;color:var(--dim)}
+.inp em{font-style:normal;font-size:12px;color:var(--dim)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pct{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.pct button{height:30px;border-radius:6px;background:var(--p2);border:1px solid var(--ln);font:600 11px var(--mono);color:var(--mut)}
+.pct button:hover{color:var(--gold2);border-color:var(--gold)}
+input[type=range]{width:100%;accent-color:var(--gold);height:24px}
+.levh{display:flex;justify-content:space-between;align-items:center}
+.levh b{font:700 15px var(--mono);color:var(--gold2)}
+.prev{background:var(--p2);border:1px solid var(--ln);border-radius:9px;padding:10px 12px;display:grid;grid-template-columns:1fr auto;gap:5px 10px;font-size:12px}
+.prev span{color:var(--mut)}.prev b{text-align:right;font:500 12px var(--mono)}
+.go{height:54px;border-radius:10px;font-weight:800;font-size:16px;letter-spacing:.3px;transition:filter .15s}
+.go.l{background:linear-gradient(180deg,#1fdc95,#10a86d);color:#02140b}
+.go.s{background:linear-gradient(180deg,#ff5d70,#cf2c40);color:#1d0207}
+.go:hover{filter:brightness(1.1)}
+.go:disabled{filter:grayscale(1) brightness(.6);cursor:not-allowed}
+.tip{font-size:12px;color:var(--mut);background:var(--goldd);border:1px solid rgba(212,175,55,.25);border-radius:9px;padding:10px 12px;line-height:1.5}
+.tip b{color:var(--gold2)}
+.err{font-size:12px;color:var(--dn);min-height:0}
+.link{color:var(--gold2);font-size:11px;font-weight:600;text-decoration:underline;text-underline-offset:2px}
+
+/* BOTTOM */
+#bottom{grid-column:1/3}
+.tbl{overflow:auto;max-height:340px}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{position:sticky;top:0;background:var(--p1);text-align:right;font-weight:600;color:var(--mut);font-size:11px;padding:9px 12px;border-bottom:1px solid var(--ln);white-space:nowrap}
+td{padding:9px 12px;border-bottom:1px solid #121921;text-align:right;font-family:var(--mono);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+td.sym{font-family:Inter;font-weight:700;cursor:pointer}
+.tag{font:700 10px Inter;padding:2px 6px;border-radius:4px;margin-left:6px}
+.tag.l{background:var(--upd);color:var(--up)}.tag.s{background:var(--dnd);color:var(--dn)}
+.sm{height:28px;padding:0 10px;border-radius:6px;background:var(--p3);border:1px solid var(--ln2);font:600 11px Inter;margin-left:4px}
+.sm:hover{border-color:var(--dn);color:var(--dn)}
+.empty{padding:34px;text-align:center;color:var(--dim)}
+.perf{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:12px;padding:12px}
+#eq{height:240px;position:relative}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-content:start}
+.kpi{background:var(--p2);border:1px solid var(--ln);border-radius:8px;padding:10px}
+.kpi span{font-size:11px;color:var(--mut);display:block}.kpi b{font:600 16px var(--mono)}
+
+/* MODAL */
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;place-items:center;z-index:50;padding:16px;backdrop-filter:blur(4px)}
+.modal.on{display:grid}
+.mc{background:var(--p1);border:1px solid var(--ln2);border-radius:14px;width:min(760px,100%);max-height:88vh;display:flex;flex-direction:column;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+.mh{display:flex;align-items:center;padding:16px 20px;border-bottom:1px solid var(--ln)}
+.mh h3{margin:0;font:700 22px 'Playfair Display',serif;color:var(--gold2)}
+.mh button{margin-left:auto;font-size:22px;width:40px;height:40px;color:var(--mut)}
+.mb{padding:18px 20px;overflow:auto;line-height:1.6}
+.mb p{margin:0 0 12px}
+.lessons{display:grid;grid-template-columns:200px minmax(0,1fr);gap:18px}
+.lessons nav{display:flex;flex-direction:column;gap:4px}
+.lessons nav button{text-align:left;padding:9px 11px;border-radius:7px;font-size:13px;color:var(--mut)}
+.lessons nav button.on{background:var(--goldd);color:var(--gold2)}
+.lesson h4{font:700 19px 'Playfair Display',serif;margin:0 0 10px}
+.lesson ul{padding-left:18px;margin:0 0 12px}
+.lesson .ex{background:var(--p2);border-left:3px solid var(--gold);padding:10px 14px;border-radius:0 8px 8px 0;font-size:13px;margin-bottom:12px}
+.mb .inp{margin:6px 0 12px}
+.toasts{position:fixed;right:16px;bottom:16px;display:flex;flex-direction:column;gap:8px;z-index:60}
+.toast{background:var(--p3);border:1px solid var(--ln2);border-left:4px solid var(--gold);border-radius:9px;padding:11px 14px;min-width:260px;max-width:340px;font-size:13px;box-shadow:0 10px 30px rgba(0,0,0,.5);animation:tin .25s}
+.toast.up{border-left-color:var(--up)}.toast.dn{border-left-color:var(--dn)}
+@keyframes tin{from{transform:translateY(12px);opacity:0}}
+footer{padding:14px 18px 24px;color:var(--dim);font-size:11.5px;text-align:center}
+footer a{color:var(--mut)}
+
+@media(max-width:1180px){
+  main{grid-template-columns:220px minmax(0,1fr);grid-template-rows:auto}
+  #watch,#chartP{grid-row:auto;height:60vh;min-height:440px}
+  #order{grid-column:1/3;grid-row:auto}
+  .ob{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));align-items:start}
+  #bottom{grid-column:1/3}
+}
+@media(max-width:760px){
+  main{grid-template-columns:minmax(0,1fr)}
+  #watch{height:300px;min-height:0;order:2}#chartP{height:62vh;min-height:400px;order:1}
+  #order{grid-column:auto;order:3}#bottom{grid-column:auto;order:4}
+  .stats{margin-left:0;width:100%}.stat{flex:1;min-width:46%}
+  .perf{grid-template-columns:minmax(0,1fr)}
+  .lessons{grid-template-columns:minmax(0,1fr)}.lessons nav{flex-direction:row;overflow-x:auto}.lessons nav button{flex:none}
+  .tools{margin-left:0}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <a class="brand" href="#" aria-label="Wall Street Trading">
+    <svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="gg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3d27a"/><stop offset="1" stop-color="#9c7a1c"/></linearGradient></defs>
+      <rect x="2" y="2" width="60" height="60" rx="12" fill="#0f141a" stroke="url(#gg)" stroke-width="2"/>
+      <path fill="url(#gg)" d="M12 22c2-7 7-9 11-8-3 2-4 5-3 7 3-2 8-3 12-3s9 1 12 3c1-2 0-5-3-7 4-1 9 1 11 8-2-1-4-1-6 0 1 3 1 7-1 10l3 9c-1 2-4 3-6 1l-3-6c-2 1-5 2-7 2v6c0 2-5 2-5 0v-6c-3 0-5-1-7-2l-3 6c-2 2-5 1-6-1l3-9c-2-3-2-7-1-10-2-1-4-1-6 0z"/>
+      <rect x="14" y="48" width="36" height="3" rx="1.5" fill="url(#gg)" opacity=".6"/></svg>
+    <span><b>Wall Street Trading</b><small>Paper trading pe piața reală · <span id="nyc" class="num"></span></small></span>
+  </a>
+  <div class="stats">
+    <div class="stat"><span>Valoare cont</span><b id="sEq" class="num">$1,000.00</b></div>
+    <div class="stat"><span>Cash disponibil</span><b id="sCash" class="num">$1,000.00</b></div>
+    <div class="stat"><span>P&amp;L deschis</span><b id="sU" class="num">$0.00</b></div>
+    <div class="stat"><span>Randament total</span><b id="sR" class="num">0.00%</b></div>
+  </div>
+  <div class="hbtns">
+    <button class="btn g" id="bAcad">Academie</button>
+    <button class="btn" id="bSet">Setări</button>
+  </div>
+</header>
+
+<div class="tape"><div class="tape-in" id="tape"></div></div>
+
+<main>
+  <section class="panel" id="watch">
+    <div class="ph">Piețe
+      <div class="tabs" style="margin-left:auto"><button data-k="crypto" class="on">Crypto</button><button data-k="stock">Acțiuni</button></div>
+    </div>
+    <div class="wl" id="wl"></div>
+    <div class="add"><input id="addIn" placeholder="Adaugă: SOL, NVDA…" aria-label="Adaugă simbol"><button id="addB" aria-label="Adaugă">+</button></div>
+  </section>
+
+  <section class="panel" id="chartP">
+    <div class="sh">
+      <h2 id="hSym">BTCUSDT</h2><span class="kind" id="hKind">CRYPTO</span>
+      <span class="px" id="hPx">—</span><span class="ch" id="hCh">—</span>
+      <span class="live" id="live"><i></i><span id="liveT">se conectează…</span></span>
+      <div class="tools">
+        <div class="tabs" id="tfs"></div>
+        <button class="chip" data-ind="sma">SMA 20</button>
+        <button class="chip" data-ind="ema">EMA 50</button>
+        <button class="chip" data-ind="vol">Volum</button>
+      </div>
+    </div>
+    <div class="chartbox">
+      <div class="legend" id="legend"></div>
+      <div id="chart"></div>
+      <div class="overlay" id="ov"><div><h3 id="ovH">Se încarcă</h3><p id="ovP"></p><button class="btn g" id="ovB" style="display:none">Adaugă cheia API</button></div></div>
+    </div>
+  </section>
+
+  <aside class="panel" id="order">
+    <div class="ph">Plasează ordin <span class="mut" style="margin-left:auto;font-weight:500" id="oSym">BTCUSDT</span></div>
+    <div class="ob">
+      <div>
+        <div class="side"><button class="l on" data-side="long">Long ▲ Buy</button><button class="s" data-side="short">Short ▼ Sell</button></div>
+      </div>
+      <div class="tabs" id="otype"><button data-t="market" class="on">Market</button><button data-t="limit">Limit</button><button data-t="stop">Stop</button></div>
+      <label class="f" id="fPrice" style="display:none">Preț de declanșare<div class="inp"><input id="iPrice" inputmode="decimal" type="number" step="any"><em>USD</em></div></label>
+      <label class="f">Sumă investită (marjă)<div class="inp"><input id="iAmt" inputmode="decimal" type="number" step="any" value="100" min="0"><em>USD</em></div></label>
+      <div class="pct"><button data-p=".1">10%</button><button data-p=".25">25%</button><button data-p=".5">50%</button><button data-p="1">MAX</button></div>
+      <div>
+        <div class="levh"><span class="mut" style="font-size:12px">Levier (efect de pârghie)</span><b id="levV">1x</b></div>
+        <input type="range" id="iLev" min="1" max="20" value="1" aria-label="Levier">
+      </div>
+      <div class="row2">
+        <label class="f">Stop-loss<div class="inp"><input id="iSL" type="number" step="any" inputmode="decimal" placeholder="opțional"></div></label>
+        <label class="f">Take-profit<div class="inp"><input id="iTP" type="number" step="any" inputmode="decimal" placeholder="opțional"></div></label>
+      </div>
+      <button class="link" id="autoR" style="align-self:flex-start">Completează automat SL -3% / TP +6%</button>
+      <div class="prev" id="prev"></div>
+      <div class="err" id="oErr"></div>
+      <button class="go l" id="go">Deschide LONG</button>
+      <div class="tip" id="tip"></div>
+    </div>
+  </aside>
+
+  <section class="panel" id="bottom">
+    <div class="ph">
+      <div class="tabs" id="btabs"><button data-b="pos" class="on">Poziții deschise</button><button data-b="ord">Ordine în așteptare</button><button data-b="hist">Istoric</button><button data-b="perf">Performanță</button></div>
+      <button class="sm" id="closeAll" style="margin-left:auto">Închide tot</button>
+    </div>
+    <div id="bview"></div>
+  </section>
+</main>
+
+<footer>Wall Street Trading este un simulator educațional. Banii sunt virtuali; prețurile vin de la <a href="https://www.binance.com" target="_blank" rel="noopener">Binance</a> (crypto, timp real) și <a href="https://twelvedata.com" target="_blank" rel="noopener">Twelve Data</a> (acțiuni SUA). Nu este consultanță financiară.</footer>
+
+<div class="modal" id="mAcad"><div class="mc"><div class="mh"><h3>Academia Wall Street</h3><button data-close aria-label="Închide">×</button></div><div class="mb"><div class="lessons"><nav id="lnav"></nav><div class="lesson" id="lbody"></div></div></div></div></div>
+
+<div class="modal" id="mSet"><div class="mc" style="width:min(560px,100%)"><div class="mh"><h3>Setări</h3><button data-close aria-label="Închide">×</button></div><div class="mb">
+  <p><b>Acțiuni reale (NYSE / NASDAQ).</b> Prețurile acțiunilor vin de la Twelve Data. Fă-ți un cont gratuit pe <a class="link" href="https://twelvedata.com/register" target="_blank" rel="noopener">twelvedata.com/register</a>, copiază cheia API din panou și lipește-o aici. Planul gratuit permite 8 cereri pe minut și 800 pe zi, așa că acțiunile se actualizează la ~20 de secunde.</p>
+  <label class="f">Cheie API Twelve Data<div class="inp"><input id="iKey" placeholder="ex. 3f9a…" autocomplete="off"></div></label>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn g" id="saveKey">Salvează cheia</button></div>
+  <hr style="border:0;border-top:1px solid var(--ln);margin:20px 0">
+  <p><b>Resetează contul.</b> Șterge pozițiile, ordinele și istoricul, și pornește din nou cu un capital nou.</p>
+  <label class="f">Capital de pornire<div class="inp"><input id="iStart" type="number" value="1000" min="100"><em>USD</em></div></label>
+  <button class="btn" id="resetB" style="border-color:var(--dn);color:var(--dn)">Resetează contul</button>
+  <p class="mut" style="font-size:12px;margin-top:14px">Datele contului se păstrează în acest browser.</p>
+</div></div></div>
+
+<div class="modal" id="mConf"><div class="mc" style="width:min(420px,100%)"><div class="mh"><h3 id="cfH">Confirmă</h3><button data-close aria-label="Închide">×</button></div><div class="mb"><p id="cfP"></p><div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" data-close>Anulează</button><button class="btn g" id="cfOk">Da, continuă</button></div></div></div></div>
+
+<div class="toasts" id="toasts"></div>
+
+<script>
+{
+/* ================= CONFIG ================= */
+const BAPI=['https://data-api.binance.vision','https://api.binance.com'];
+const BWS=['wss://data-stream.binance.vision','wss://stream.binance.com:9443'];
+const TF={'1m':{b:'1m',t:'1min',s:60},'5m':{b:'5m',t:'5min',s:300},'15m':{b:'15m',t:'15min',s:900},'1h':{b:'1h',t:'1h',s:3600},'4h':{b:'4h',t:'4h',s:14400},'1D':{b:'1d',t:'1day',s:86400}};
+const NAMES={BTCUSDT:'Bitcoin',ETHUSDT:'Ethereum',SOLUSDT:'Solana',BNBUSDT:'BNB',XRPUSDT:'XRP',DOGEUSDT:'Dogecoin',ADAUSDT:'Cardano',AVAXUSDT:'Avalanche',LINKUSDT:'Chainlink',
+  AAPL:'Apple',TSLA:'Tesla',NVDA:'NVIDIA',MSFT:'Microsoft',AMZN:'Amazon',META:'Meta',GOOGL:'Alphabet',SPY:'S&P 500 ETF',QQQ:'Nasdaq 100 ETF',AMD:'AMD',NFLX:'Netflix',JPM:'JPMorgan'};
+const LS='wst_v1';
+const DEF=()=>({cash:1000,start:1000,positions:[],orders:[],history:[],equity:[],
+  watch:{crypto:['BTCUSDT','ETHUSDT','SOLUSDT','BNBUSDT','XRPUSDT','DOGEUSDT'],stock:['AAPL','TSLA','NVDA','MSFT','AMZN','SPY']},
+  key:'',sym:'BTCUSDT',kind:'crypto',tf:'15m',ind:{sma:true,ema:false,vol:true},tab:'crypto'});
+
+/* ================= STATE ================= */
+let S;try{S=Object.assign(DEF(),JSON.parse(localStorage.getItem(LS)||'{}'))}catch(e){S=DEF()}
+let saveT;const save=()=>{clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}},250)};
+const P={};          // sym -> {p,chg,open?}
+const $=id=>document.getElementById(id);
+const uid=()=>Math.random().toString(36).slice(2,9);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const dec=p=>p>=1000?2:p>=1?2:p>=.1?4:p>=.001?6:8;
+const fp=p=>p==null||isNaN(p)?'—':Number(p).toLocaleString('en-US',{minimumFractionDigits:dec(Math.abs(p)),maximumFractionDigits:dec(Math.abs(p))});
+const usd=(n,sign)=>(sign&&n>0?'+':'')+(n<0?'-':'')+'$'+Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const pc=(n,sign=true)=>(sign&&n>0?'+':'')+n.toFixed(2)+'%';
+const cls=n=>n>0?'up':n<0?'dn':'mut';
+const fee=k=>k==='crypto'?0.001:0;
+const kindOf=s=>S.watch.stock.includes(s)?'stock':'crypto';
+const nm=s=>NAMES[s]||(s.endsWith('USDT')?s.replace('USDT','')+' / USDT':s);
+function toast(msg,t=''){const d=document.createElement('div');d.className='toast '+t;d.innerHTML=msg;$('toasts').appendChild(d);setTimeout(()=>d.remove(),4500)}
+
+/* ================= NY CLOCK / MARKET HOURS ================= */
+function nyParts(){const o={};new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',hourCycle:'h23',weekday:'short',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'}).formatToParts(new Date()).forEach(p=>o[p.type]=p.value);return o}
+function nyOpen(){const o=nyParts();if(o.weekday==='Sat'||o.weekday==='Sun')return false;const m=+o.hour*60+ +o.minute;return m>=570&&m<960}
+function nyEpoch(){const o=nyParts();return Date.UTC(+o.year,+o.month-1,+o.day,+o.hour,+o.minute,+o.second)/1000}
+function clock(){const o=nyParts();$('nyc').innerHTML=`New York ${o.hour}:${o.minute} · NYSE <span class="${nyOpen()?'up':'dn'}">${nyOpen()?'deschis':'închis'}</span>`}
+clock();setInterval(clock,15000);
+
+/* ================= DATA: CRYPTO (Binance) ================= */
+async function bget(path){let last;for(const b of BAPI){try{const r=await fetch(b+path);if(r.ok)return await r.json();last=new Error('Binance '+r.status)}catch(e){last=e}}throw last}
+async function cryptoBars(sym,tf){const d=await bget(`/api/v3/klines?symbol=${sym}&interval=${TF[tf].b}&limit=600`);return d.map(k=>({time:k[0]/1000,open:+k[1],high:+k[2],low:+k[3],close:+k[4],volume:+k[5]}))}
+let wsW,wsK,wsIdx=0;
+function openWS(path,onMsg,onState){let ws,dead=false,tries=0;const go=()=>{if(dead)return;ws=new WebSocket(BWS[wsIdx%BWS.length]+path);ws.onopen=()=>{tries=0;onState&&onState(true)};ws.onmessage=e=>{try{onMsg(JSON.parse(e.data))}catch(_){}};ws.onerror=()=>{};ws.onclose=()=>{onState&&onState(false);if(dead)return;tries++;if(tries>1)wsIdx++;setTimeout(go,Math.min(8000,1000*tries))}};go();return{close(){dead=true;try{ws.close()}catch(_){}}}}
+function watchCrypto(){wsW&&wsW.close();const l=S.watch.crypto;if(!l.length)return;
+  wsW=openWS('/stream?streams='+l.map(s=>s.toLowerCase()+'@miniTicker').join('/'),m=>{const d=m.data;if(!d)return;const c=+d.c,o=+d.o;price(d.s,c,(c-o)/o*100)});
+  bget('/api/v3/ticker/24hr?symbols='+encodeURIComponent(JSON.stringify(l))).then(a=>a.forEach(t=>price(t.symbol,+t.lastPrice,+t.priceChangePercent))).catch(()=>{})}
+
+/* ================= DATA: STOCKS (Twelve Data) ================= */
+async function td(path,params){if(!S.key)throw new Error('NOKEY');const u=new URL('https://api.twelvedata.com/'+path);for(const k in params)u.searchParams.set(k,params[k]);u.searchParams.set('apikey',S.key);const r=await fetch(u);const j=await r.json();if(j.status==='error')throw new Error(j.message||'Eroare Twelve Data');return j}
+async function stockBars(sym,tf){const j=await td('time_series',{symbol:sym,interval:TF[tf].t,outputsize:600});return(j.values||[]).map(v=>({time:Date.parse(v.datetime.length>10?v.datetime.replace(' ','T')+'Z':v.datetime+'T00:00:00Z')/1000,open:+v.open,high:+v.high,low:+v.low,close:+v.close,volume:+v.volume||0})).reverse()}
+async function stockQuotes(list){if(!S.key||!list.length)return;try{const j=await td('quote',{symbol:list.join(',')});const arr=list.length===1?{[list[0]]:j}:j;for(const s in arr){const q=arr[s];if(!q||q.status==='error'||q.close==null)continue;P[s]=P[s]||{};P[s].open=!!q.is_market_open;P[s].prev=+q.previous_close;price(s,+q.close,+q.percent_change)}}catch(e){if(e.message!=='NOKEY')console.warn(e)}}
+let stockT,quoteT;
+function pollStocks(){clearInterval(quoteT);const run=()=>{if(document.hidden)return;const need=[...new Set([...S.watch.stock,...S.positions.filter(p=>p.kind==='stock').map(p=>p.sym),...S.orders.filter(o=>o.kind==='stock').map(o=>o.sym)])];stockQuotes(need.slice(0,7))};run();quoteT=setInterval(run,nyOpen()?150000:600000)}
+function pollActiveStock(){clearInterval(stockT);if(S.kind!=='stock'||!S.key)return;const sym=S.sym;stockT=setInterval(async()=>{if(document.hidden||!nyOpen()||S.sym!==sym)return;try{const j=await td('price',{symbol:sym});const p=+j.price;if(!p)return;const pv=P[sym]&&P[sym].prev;price(sym,p,pv?(p-pv)/pv*100:(P[sym]?P[sym].chg:0));tickBar(p,nyEpoch(),0,false)}catch(e){}},20000)}
+
+/* ================= CHART ================= */
+const LW=window.LightweightCharts;let chart,cs,vs,smaS,emaS,eqChart,eqS,bars=[],lines=[];
+function initChart(){if(!LW){ov('Graficul nu s-a putut încărca','Verifică conexiunea la internet și reîncarcă pagina.');return}
+  chart=LW.createChart($('chart'),{autoSize:true,layout:{background:{type:'solid',color:'transparent'},textColor:'#8592a3',fontFamily:'JetBrains Mono',fontSize:11},
+    grid:{vertLines:{color:'rgba(255,255,255,.035)'},horzLines:{color:'rgba(255,255,255,.035)'}},rightPriceScale:{borderColor:'#1d2732'},
+    timeScale:{borderColor:'#1d2732',timeVisible:true,secondsVisible:false,rightOffset:6},crosshair:{mode:0,vertLine:{color:'#d4af3766',labelBackgroundColor:'#9c7a1c'},horzLine:{color:'#d4af3766',labelBackgroundColor:'#9c7a1c'}}});
+  cs=chart.addCandlestickSeries({upColor:'#16c784',downColor:'#f0465a',borderVisible:false,wickUpColor:'#16c784',wickDownColor:'#f0465a'});
+  vs=chart.addHistogramSeries({priceScaleId:'vol',priceFormat:{type:'volume'},lastValueVisible:false,priceLineVisible:false});
+  chart.priceScale('vol').applyOptions({scaleMargins:{top:.82,bottom:0}});
+  smaS=chart.addLineSeries({color:'#f3d27a',lineWidth:1.5,priceLineVisible:false,lastValueVisible:false,crosshairMarkerVisible:false});
+  emaS=chart.addLineSeries({color:'#6aa9ff',lineWidth:1.5,priceLineVisible:false,lastValueVisible:false,crosshairMarkerVisible:false});
+  chart.subscribeCrosshairMove(p=>{const d=p&&p.seriesData&&p.seriesData.get(cs);legend(d||bars[bars.length-1])})}
+function legend(b){if(!b){$('legend').innerHTML='';return}const c=b.close>=b.open?'up':'dn';$('legend').innerHTML=`D <b class="${c}">${fp(b.open)}</b> &nbsp;Max <b class="${c}">${fp(b.high)}</b> &nbsp;Min <b class="${c}">${fp(b.low)}</b> &nbsp;Î <b class="${c}">${fp(b.close)}</b>`}
+function ov(h,p,btn){$('ov').classList.toggle('on',!!h);if(h){$('ovH').textContent=h;$('ovP').textContent=p||'';$('ovB').style.display=btn?'':'none'}}
+function sma(n){const o=[];let s=0;bars.forEach((b,i)=>{s+=b.close;if(i>=n)s-=bars[i-n].close;if(i>=n-1)o.push({time:b.time,value:s/n})});return o}
+function ema(n){const o=[];const k=2/(n+1);let e;bars.forEach((b,i)=>{e=i?b.close*k+e*(1-k):b.close;if(i>=n-1)o.push({time:b.time,value:e})});return o}
+function drawInd(){if(!cs)return;smaS.setData(S.ind.sma?sma(20):[]);emaS.setData(S.ind.ema?ema(50):[]);vs.setData(S.ind.vol?bars.map(b=>({time:b.time,value:b.volume,color:b.close>=b.open?'rgba(22,199,132,.35)':'rgba(240,70,90,.35)'})):[])}
+let loadId=0;
+async function loadChart(){if(!cs)return;const id=++loadId,sym=S.sym,kind=S.kind;wsK&&wsK.close();clearInterval(stockT);bars=[];cs.setData([]);drawInd();
+  if(kind==='stock'&&!S.key){ov('Conectează acțiunile reale','Pentru prețuri reale NYSE/NASDAQ ai nevoie de o cheie API gratuită Twelve Data (durează un minut). Crypto funcționează imediat, fără cheie.',true);live('warn','fără cheie');return}
+  ov('Se încarcă '+sym,'Descarc lumânările reale…');
+  try{const b=kind==='crypto'?await cryptoBars(sym,S.tf):await stockBars(sym,S.tf);if(id!==loadId)return;bars=b;
+    const d=dec(b.length?b[b.length-1].close:1);cs.applyOptions({priceFormat:{type:'price',precision:d,minMove:10**-d}});
+    cs.setData(bars);drawInd();chart.timeScale().fitContent();chart.timeScale().scrollToRealTime();legend(bars[bars.length-1]);ov(null);drawLines();
+    if(bars.length&&!P[sym])price(sym,bars[bars.length-1].close,0);
+    if(kind==='crypto'){wsK=openWS(`/ws/${sym.toLowerCase()}@kline_${TF[S.tf].b}`,m=>{const k=m.k;if(!k||S.sym!==sym)return;tickBar(+k.c,k.t/1000,+k.v,true,{o:+k.o,h:+k.h,l:+k.l})},ok=>live(ok?'ok':'warn',ok?'LIVE · Binance':'reconectare…'))}
+    else{live(nyOpen()?'ok':'warn',nyOpen()?'Twelve Data · ~20s':'piață închisă');pollActiveStock()}
+  }catch(e){if(id!==loadId)return;ov('Nu am putut încărca datele',e.message==='NOKEY'?'Lipsește cheia API.':(/fetch|network/i.test(e.message)?'Nu am putut contacta serverul de date. Verifică conexiunea la internet (sau dacă Binance e blocat în rețeaua ta).':e.message+' — verifică simbolul sau limita API.'));live('warn','eroare')}}
+let indT=0;
+function tickBar(p,ts,vol,exact,k){if(!bars.length)return;const sec=TF[S.tf].s;let last=bars[bars.length-1];
+  if(exact){if(ts>last.time){last={time:ts,open:k.o,high:k.h,low:k.l,close:p,volume:vol};bars.push(last)}else if(ts===last.time){Object.assign(last,{open:k.o,high:k.h,low:k.l,close:p,volume:vol})}else return}
+  else{if(sec<86400&&ts>=last.time+sec){const t=last.time+sec*Math.floor((ts-last.time)/sec);last={time:t,open:p,high:p,low:p,close:p,volume:0};bars.push(last)}else{last.close=p;last.high=Math.max(last.high,p);last.low=Math.min(last.low,p)}}
+  cs.update(last);if(S.ind.vol)vs.update({time:last.time,value:last.volume,color:last.close>=last.open?'rgba(22,199,132,.35)':'rgba(240,70,90,.35)'});
+  if(Date.now()-indT>2000){indT=Date.now();if(S.ind.sma)smaS.setData(sma(20));if(S.ind.ema)emaS.setData(ema(50))}}
+function live(st,t){$('live').className='live '+st;$('liveT').textContent=t}
+function drawLines(){if(!cs)return;lines.forEach(l=>cs.removePriceLine(l));lines=[];const add=(price,color,title,style=2)=>price&&lines.push(cs.createPriceLine({price,color,lineWidth:1,lineStyle:style,axisLabelVisible:true,title}));
+  S.positions.filter(p=>p.sym===S.sym).forEach(p=>{add(p.entry,'#d4af37',(p.side==='long'?'LONG ':'SHORT ')+p.lev+'x',0);add(p.sl,'#f0465a','SL');add(p.tp,'#16c784','TP');if(p.lev>1)add(p.liq,'#ff8a00','LICHIDARE',1)});
+  S.orders.filter(o=>o.sym===S.sym).forEach(o=>add(o.price,'#8592a3',o.type.toUpperCase()+' '+(o.side==='long'?'BUY':'SELL')))}
+
+/* ================= PRICE TICK ================= */
+let rq=false;
+function price(sym,p,chg){if(!p||isNaN(p))return;const old=P[sym]&&P[sym].p;P[sym]=Object.assign(P[sym]||{},{p,chg:isNaN(chg)?0:chg});
+  const row=document.querySelector(`.wr[data-s="${CSS.escape(sym)}"]`);if(row){row.querySelector('.p').textContent=fp(p);const c=row.querySelector('.c');c.textContent=pc(P[sym].chg);c.className='c num '+cls(P[sym].chg);if(old&&old!==p){row.classList.remove('flashU','flashD');void row.offsetWidth;row.classList.add(p>old?'flashU':'flashD')}}
+  if(sym===S.sym){$('hPx').textContent=fp(p);const h=$('hCh');h.textContent=pc(P[sym].chg);h.className='ch '+cls(P[sym].chg);h.style.background=P[sym].chg>=0?'var(--upd)':'var(--dnd)';document.title=`${sym} ${fp(p)} · Wall Street Trading`}
+  triggers(sym,p);if(!rq){rq=true;requestAnimationFrame(()=>{rq=false;renderStats();if(btab==='pos')renderBottom();preview()})}}
+
+/* ================= TRADING ENGINE ================= */
+const liqPx=(side,e,lev)=>lev>1?(side==='long'?e*(1-0.95/lev):e*(1+0.95/lev)):(side==='short'?e*1.95:0);
+const upnl=p=>{const c=P[p.sym]?P[p.sym].p:p.entry;return(p.side==='long'?c-p.entry:p.entry-c)*p.qty};
+function equity(){return S.cash+S.positions.reduce((a,p)=>a+p.margin+upnl(p),0)+S.orders.reduce((a,o)=>a+o.margin,0)}
+function openPos(o,px){const notional=o.margin*o.lev,qty=notional/px,f=notional*fee(o.kind);
+  const pos={id:uid(),sym:o.sym,kind:o.kind,side:o.side,qty,entry:px,margin:o.margin,lev:o.lev,sl:o.sl||0,tp:o.tp||0,liq:liqPx(o.side,px,o.lev),fee:f,t:Date.now()};
+  S.positions.push(pos);S.cash-=f;toast(`<b>${o.side==='long'?'LONG':'SHORT'} ${esc(o.sym)}</b> deschis la ${fp(px)}<br><span class="mut">${qty.toPrecision(5)} unități · ${o.lev}x · ${usd(notional)}</span>`,o.side==='long'?'up':'dn');return pos}
+function closePos(id,px,reason='Manual',frac=1){const p=S.positions.find(x=>x.id===id);if(!p)return;const q=p.qty*frac,m=p.margin*frac;
+  let pnl=(p.side==='long'?px-p.entry:p.entry-px)*q;const f=q*px*fee(p.kind);let back=m+pnl-f;if(reason==='Lichidare'||back<0)back=Math.max(0,back);
+  S.cash+=back;const net=back-m-p.fee*frac;
+  S.history.unshift({sym:p.sym,side:p.side,qty:q,entry:p.entry,exit:px,lev:p.lev,pnl:net,pct:net/m*100,reason,t0:p.t,t1:Date.now()});S.history=S.history.slice(0,300);
+  if(frac>=0.999)S.positions=S.positions.filter(x=>x.id!==id);else{p.qty-=q;p.margin-=m;p.fee-=p.fee*frac}
+  toast(`<b>${esc(p.sym)} închis</b> · ${reason}<br><span class="${cls(net)}">${usd(net,true)} (${pc(net/m*100)})</span>`,net>=0?'up':'dn');snap(true);save();renderAll()}
+function triggers(sym,p){let ch=false;
+  for(const o of [...S.orders]){if(o.sym!==sym)continue;const hit=o.type==='limit'?(o.side==='long'?p<=o.price:p>=o.price):(o.side==='long'?p>=o.price:p<=o.price);
+    if(hit){S.orders=S.orders.filter(x=>x!==o);const f=o.margin*o.lev*fee(o.kind);if(S.cash<f){S.cash+=o.margin;toast('Ordin anulat: cash insuficient pentru comision','dn')}else{openPos(o,o.type==='limit'?o.price:p);toast(`Ordinul ${o.type.toUpperCase()} pe ${esc(sym)} a fost executat`,'')}ch=true}}
+  for(const x of [...S.positions]){if(x.sym!==sym)continue;const L=x.side==='long';
+    if(x.liq&&(L?p<=x.liq:p>=x.liq)){closePos(x.id,x.liq,'Lichidare');continue}
+    if(x.sl&&(L?p<=x.sl:p>=x.sl)){closePos(x.id,p,'Stop-loss');continue}
+    if(x.tp&&(L?p>=x.tp:p<=x.tp)){closePos(x.id,p,'Take-profit')}}
+  if(ch){save();renderAll()}}
+function snap(force){const t=Math.floor(Date.now()/1000),e=equity(),l=S.equity[S.equity.length-1];if(l&&t<=l.time)return;if(!force&&l&&t-l.time<60)return;S.equity.push({time:t,value:+e.toFixed(2)});if(S.equity.length>2000)S.equity.shift();save()}
+setInterval(()=>snap(false),60000);
+
+/* ================= ORDER PANEL ================= */
+const F={side:'long',type:'market'};
+function maxLev(){return S.kind==='crypto'?20:4}
+function readF(){return{amt:+$('iAmt').value||0,lev:+$('iLev').value,sl:+$('iSL').value||0,tp:+$('iTP').value||0,px:+$('iPrice').value||0}}
+function preview(){const p=P[S.sym]&&P[S.sym].p;const r=readF();const px=F.type==='market'?p:(r.px||p);const L=F.side==='long';
+  $('go').className='go '+(L?'l':'s');$('go').textContent=(F.type==='market'?'':'Plasează ')+(L?'LONG':'SHORT')+' '+S.sym;
+  if(!px){$('prev').innerHTML='<span>Aștept prețul…</span><b></b>';return}
+  const n=r.amt*r.lev,q=n/px,f=n*fee(S.kind),lq=liqPx(F.side,px,r.lev);
+  const rows=[['Preț execuție',fp(px)],['Valoare poziție',usd(n)],['Cantitate',q?q.toPrecision(6):'—'],['Comision',usd(f)],['Preț lichidare',lq?fp(lq):'niciunul'],['Risc până la SL',r.sl?usd(Math.abs((L?px-r.sl:r.sl-px)*q)):'—']];
+  if(r.tp)rows.push(['Profit la TP',usd(Math.abs((L?r.tp-px:px-r.tp)*q))]);
+  $('prev').innerHTML=rows.map(([a,b])=>`<span>${a}</span><b>${b}</b>`).join('');
+  const T={long:`<b>Long</b> = cumperi acum, speri să vinzi mai scump. Câștigi când ${esc(S.sym)} urcă.`,short:`<b>Short</b> = vinzi acum „împrumutat”, speri să răscumperi mai ieftin. Câștigi când ${esc(S.sym)} scade.`};
+  const ty={market:' Ordinul <b>Market</b> se execută imediat la prețul curent.',limit:` Ordinul <b>Limit</b> așteaptă un preț ${L?'mai mic':'mai mare'} decât cel actual.`,stop:` Ordinul <b>Stop</b> intră doar când prețul ${L?'urcă peste':'scade sub'} nivelul ales (breakout).`};
+  $('tip').innerHTML=T[F.side]+ty[F.type]+(r.lev>1?` Cu levier <b>${r.lev}x</b>, o mișcare de ${(100/r.lev).toFixed(1)}% împotriva ta îți șterge marja.`:'')}
+function submit(){const r=readF(),p=P[S.sym]&&P[S.sym].p,L=F.side==='long',e=$('oErr');e.textContent='';
+  if(!p)return e.textContent='Încă nu am prețul acestui simbol.';
+  if(r.amt<1)return e.textContent='Suma minimă este $1.';
+  const px=F.type==='market'?p:r.px;if(!px)return e.textContent='Introdu prețul de declanșare.';
+  if(F.type==='limit'&&(L?px>=p:px<=p))return e.textContent=`Un Limit ${L?'Buy':'Sell'} trebuie să fie ${L?'sub':'peste'} prețul actual (${fp(p)}).`;
+  if(F.type==='stop'&&(L?px<=p:px>=p))return e.textContent=`Un Stop ${L?'Buy':'Sell'} trebuie să fie ${L?'peste':'sub'} prețul actual (${fp(p)}).`;
+  if(r.sl&&(L?r.sl>=px:r.sl<=px))return e.textContent=`Stop-loss-ul trebuie să fie ${L?'sub':'peste'} prețul de intrare.`;
+  if(r.tp&&(L?r.tp<=px:r.tp>=px))return e.textContent=`Take-profit-ul trebuie să fie ${L?'peste':'sub'} prețul de intrare.`;
+  const f=r.amt*r.lev*fee(S.kind);if(r.amt+f>S.cash+1e-9)return e.textContent=`Cash insuficient. Ai ${usd(S.cash)} disponibil.`;
+  if(S.kind==='stock'&&F.type==='market'&&!nyOpen())return e.textContent='Bursa din New York e închisă (09:30–16:00 ET, L–V). Folosește un ordin Limit sau Stop, sau tranzacționează crypto 24/7.';
+  const o={id:uid(),sym:S.sym,kind:S.kind,side:F.side,type:F.type,price:px,margin:r.amt,lev:r.lev,sl:r.sl,tp:r.tp,t:Date.now()};
+  S.cash-=r.amt;if(F.type==='market'){S.cash+=0;openPos(o,p)}else{S.orders.push(o);toast(`Ordin ${F.type.toUpperCase()} plasat pe ${esc(S.sym)} la ${fp(px)}`)}
+  $('iSL').value='';$('iTP').value='';snap(true);save();renderAll()}
+
+/* ================= RENDER ================= */
+function renderWatch(){const l=S.watch[S.tab];
+  $('wl').innerHTML=(S.tab==='stock'&&!S.key?`<div class="note">Acțiunile au nevoie de o cheie gratuită Twelve Data. <a href="#" id="needKey">Adaug-o acum</a>.</div>`:'')+
+  l.map(s=>{const q=P[s]||{};return`<div class="wr${s===S.sym?' on':''}" data-s="${esc(s)}" tabindex="0"><span class="s">${esc(s.replace(/USDT$/,''))}</span><span class="p">${fp(q.p)}</span><span class="n">${esc(nm(s))}</span><span class="c num ${cls(q.chg||0)}">${q.chg!=null?pc(q.chg):'—'}</span><button class="x" data-rm="${esc(s)}" aria-label="Elimină">×</button></div>`}).join('')}
+function renderTape(){const all=[...S.watch.crypto,...S.watch.stock].filter(s=>P[s]);const h=all.map(s=>`<span><b>${esc(s.replace(/USDT$/,''))}</b>${fp(P[s].p)} <span class="${cls(P[s].chg)}">${P[s].chg>=0?'▲':'▼'} ${Math.abs(P[s].chg).toFixed(2)}%</span></span>`).join('');$('tape').innerHTML=h+h}
+setInterval(renderTape,5000);
+function renderStats(){const e=equity(),u=S.positions.reduce((a,p)=>a+upnl(p),0),r=(e-S.start)/S.start*100;
+  $('sEq').textContent=usd(e);$('sCash').textContent=usd(S.cash);$('sU').textContent=usd(u,true);$('sU').className='num '+cls(u);$('sR').textContent=pc(r);$('sR').className='num '+cls(r)}
+let btab='pos';
+const dt=t=>new Date(t).toLocaleString('ro-RO',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+function renderBottom(){const v=$('bview');$('closeAll').style.display=btab==='pos'&&S.positions.length?'':'none';
+  if(btab==='pos'){if(!S.positions.length){v.innerHTML='<div class="empty">Nicio poziție deschisă. Alege o piață și apasă Long sau Short.</div>';return}
+    v.innerHTML=`<div class="tbl"><table><thead><tr><th>Simbol</th><th>Cantitate</th><th>Intrare</th><th>Preț acum</th><th>Marjă</th><th>Lichidare</th><th>SL / TP</th><th>P&amp;L</th><th></th></tr></thead><tbody>${S.positions.map(p=>{const u=upnl(p),c=P[p.sym]&&P[p.sym].p;
+      return`<tr><td class="sym" data-go="${esc(p.sym)}">${esc(p.sym)}<span class="tag ${p.side==='long'?'l':'s'}">${p.side==='long'?'LONG':'SHORT'} ${p.lev}x</span></td><td>${p.qty.toPrecision(5)}</td><td>${fp(p.entry)}</td><td>${fp(c)}</td><td>${usd(p.margin)}</td><td>${p.liq?fp(p.liq):'—'}</td><td>${p.sl?fp(p.sl):'—'} / ${p.tp?fp(p.tp):'—'}</td><td class="${cls(u)}">${usd(u,true)}<br><small>${pc(u/p.margin*100)}</small></td><td><button class="sm" data-half="${p.id}">50%</button><button class="sm" data-close="${p.id}">Închide</button></td></tr>`}).join('')}</tbody></table></div>`}
+  else if(btab==='ord'){if(!S.orders.length){v.innerHTML='<div class="empty">Niciun ordin Limit sau Stop în așteptare.</div>';return}
+    v.innerHTML=`<div class="tbl"><table><thead><tr><th>Simbol</th><th>Tip</th><th>Preț țintă</th><th>Preț acum</th><th>Marjă</th><th>Levier</th><th>Plasat</th><th></th></tr></thead><tbody>${S.orders.map(o=>`<tr><td class="sym" data-go="${esc(o.sym)}">${esc(o.sym)}<span class="tag ${o.side==='long'?'l':'s'}">${o.side==='long'?'BUY':'SELL'}</span></td><td>${o.type.toUpperCase()}</td><td>${fp(o.price)}</td><td>${fp(P[o.sym]&&P[o.sym].p)}</td><td>${usd(o.margin)}</td><td>${o.lev}x</td><td>${dt(o.t)}</td><td><button class="sm" data-cancel="${o.id}">Anulează</button></td></tr>`).join('')}</tbody></table></div>`}
+  else if(btab==='hist'){if(!S.history.length){v.innerHTML='<div class="empty">Încă nu ai închis nicio tranzacție.</div>';return}
+    v.innerHTML=`<div class="tbl"><table><thead><tr><th>Simbol</th><th>Intrare</th><th>Ieșire</th><th>Cantitate</th><th>Motiv</th><th>Deschis</th><th>Închis</th><th>P&amp;L net</th></tr></thead><tbody>${S.history.map(h=>`<tr><td class="sym">${esc(h.sym)}<span class="tag ${h.side==='long'?'l':'s'}">${h.side==='long'?'LONG':'SHORT'} ${h.lev}x</span></td><td>${fp(h.entry)}</td><td>${fp(h.exit)}</td><td>${h.qty.toPrecision(5)}</td><td style="font-family:Inter">${esc(h.reason)}</td><td>${dt(h.t0)}</td><td>${dt(h.t1)}</td><td class="${cls(h.pnl)}">${usd(h.pnl,true)} <small>(${pc(h.pct)})</small></td></tr>`).join('')}</tbody></table></div>`}
+  else{const H=S.history,w=H.filter(h=>h.pnl>0),real=H.reduce((a,h)=>a+h.pnl,0),best=H.length?Math.max(...H.map(h=>h.pnl)):0,worst=H.length?Math.min(...H.map(h=>h.pnl)):0,gw=w.reduce((a,h)=>a+h.pnl,0),gl=-H.filter(h=>h.pnl<0).reduce((a,h)=>a+h.pnl,0);
+    v.innerHTML=`<div class="perf"><div id="eq"></div><div class="kpis">
+      <div class="kpi"><span>Valoare cont</span><b>${usd(equity())}</b></div><div class="kpi"><span>Profit realizat</span><b class="${cls(real)}">${usd(real,true)}</b></div>
+      <div class="kpi"><span>Tranzacții închise</span><b>${H.length}</b></div><div class="kpi"><span>Rată de câștig</span><b>${H.length?(w.length/H.length*100).toFixed(0)+'%':'—'}</b></div>
+      <div class="kpi"><span>Cea mai bună</span><b class="up">${usd(best,true)}</b></div><div class="kpi"><span>Cea mai slabă</span><b class="dn">${usd(worst,true)}</b></div>
+      <div class="kpi"><span>Profit factor</span><b>${gl?(gw/gl).toFixed(2):'—'}</b></div><div class="kpi"><span>Capital inițial</span><b>${usd(S.start)}</b></div></div></div>`;
+    if(LW){eqChart&&eqChart.remove();eqChart=LW.createChart($('eq'),{autoSize:true,layout:{background:{type:'solid',color:'transparent'},textColor:'#8592a3',fontFamily:'JetBrains Mono',fontSize:11},grid:{vertLines:{visible:false},horzLines:{color:'rgba(255,255,255,.04)'}},rightPriceScale:{borderVisible:false},timeScale:{borderVisible:false,timeVisible:true}});
+      eqS=eqChart.addAreaSeries({lineColor:'#d4af37',topColor:'rgba(212,175,55,.35)',bottomColor:'rgba(212,175,55,0)',lineWidth:2});snap(true);eqS.setData(S.equity);eqChart.timeScale().fitContent()}}}
+function renderHead(){$('hSym').textContent=S.sym;$('hKind').textContent=S.kind==='crypto'?'CRYPTO · 24/7':'ACȚIUNE · NYSE/NASDAQ';$('oSym').textContent=S.sym;const q=P[S.sym];$('hPx').textContent=q?fp(q.p):'—';$('hCh').textContent=q?pc(q.chg):'—';$('hCh').className='ch '+cls(q?q.chg:0);
+  const lv=$('iLev');lv.max=maxLev();if(+lv.value>maxLev())lv.value=maxLev();$('levV').textContent=lv.value+'x';
+  $('tfs').innerHTML=Object.keys(TF).map(t=>`<button data-tf="${t}" class="${t===S.tf?'on':''}">${t}</button>`).join('');
+  document.querySelectorAll('[data-ind]').forEach(b=>b.classList.toggle('on',!!S.ind[b.dataset.ind]))}
+function renderAll(){renderWatch();renderHead();renderStats();renderBottom();preview();drawLines();renderTape()}
+
+/* ================= ACTIONS ================= */
+function select(sym,kind){S.sym=sym;S.kind=kind||kindOf(sym);save();renderAll();loadChart()}
+document.querySelectorAll('#watch .tabs button').forEach(b=>b.onclick=()=>{S.tab=b.dataset.k;document.querySelectorAll('#watch .tabs button').forEach(x=>x.classList.toggle('on',x===b));$('addIn').placeholder=S.tab==='crypto'?'Adaugă: PEPE, LINK…':'Adaugă: NVDA, KO…';save();renderWatch()});
+$('wl').onclick=e=>{const rm=e.target.closest('[data-rm]');if(rm){e.stopPropagation();const s=rm.dataset.rm;if(S.positions.some(p=>p.sym===s))return toast('Ai o poziție deschisă pe '+esc(s),'dn');S.watch[S.tab]=S.watch[S.tab].filter(x=>x!==s);save();renderWatch();if(S.tab==='crypto')watchCrypto();return}
+  if(e.target.id==='needKey'){e.preventDefault();openM('mSet');return}const r=e.target.closest('.wr');if(r)select(r.dataset.s,S.tab)};
+$('wl').onkeydown=e=>{if(e.key==='Enter'){const r=e.target.closest('.wr');if(r)select(r.dataset.s,S.tab)}};
+async function addSym(){let s=$('addIn').value.trim().toUpperCase().replace(/[^A-Z0-9.\-]/g,'');if(!s)return;
+  if(S.tab==='crypto'){if(!/USDT$|BTC$|ETH$|USDC$/.test(s))s+='USDT';if(S.watch.crypto.includes(s))return select(s,'crypto');
+    try{const t=await bget('/api/v3/ticker/24hr?symbol='+s);S.watch.crypto.push(s);price(s,+t.lastPrice,+t.priceChangePercent);watchCrypto();select(s,'crypto')}catch(e){return toast('Simbolul '+esc(s)+' nu există pe Binance','dn')}}
+  else{if(!S.key)return openM('mSet');if(S.watch.stock.includes(s))return select(s,'stock');
+    try{const q=await td('quote',{symbol:s});if(q.close==null)throw 0;S.watch.stock.push(s);P[s]={open:!!q.is_market_open,prev:+q.previous_close};price(s,+q.close,+q.percent_change);select(s,'stock')}catch(e){return toast('Nu am găsit acțiunea '+esc(s)+(e&&e.message?' — '+esc(e.message):''),'dn')}}
+  $('addIn').value='';save()}
+$('addB').onclick=addSym;$('addIn').onkeydown=e=>{if(e.key==='Enter')addSym()};
+$('tfs').onclick=e=>{const b=e.target.closest('[data-tf]');if(!b)return;S.tf=b.dataset.tf;save();renderHead();loadChart()};
+document.querySelectorAll('[data-ind]').forEach(b=>b.onclick=()=>{S.ind[b.dataset.ind]=!S.ind[b.dataset.ind];save();renderHead();drawInd()});
+document.querySelectorAll('.side button').forEach(b=>b.onclick=()=>{F.side=b.dataset.side;document.querySelectorAll('.side button').forEach(x=>x.classList.toggle('on',x===b));preview()});
+$('otype').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;F.type=b.dataset.t;$('otype').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));$('fPrice').style.display=F.type==='market'?'none':'';const p=P[S.sym]&&P[S.sym].p;if(p&&F.type!=='market')$('iPrice').value=(+p.toFixed(dec(p)));preview()};
+document.querySelectorAll('.pct button').forEach(b=>b.onclick=()=>{const k=1+(+$('iLev').value)*fee(S.kind);$('iAmt').value=Math.floor(S.cash*(+b.dataset.p)/k*100)/100;preview()});
+['iAmt','iSL','iTP','iPrice'].forEach(i=>$(i).oninput=preview);
+$('iLev').oninput=()=>{$('levV').textContent=$('iLev').value+'x';preview()};
+$('autoR').onclick=()=>{const p=F.type==='market'?(P[S.sym]&&P[S.sym].p):+$('iPrice').value;if(!p)return;const L=F.side==='long',d=dec(p);$('iSL').value=+(p*(L?.97:1.03)).toFixed(d);$('iTP').value=+(p*(L?1.06:.94)).toFixed(d);preview()};
+$('go').onclick=submit;
+$('btabs').onclick=e=>{const b=e.target.closest('[data-b]');if(!b)return;btab=b.dataset.b;$('btabs').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));renderBottom()};
+$('bview').onclick=e=>{const t=e.target,px=id=>{const p=S.positions.find(x=>x.id===id);return p&&P[p.sym]?P[p.sym].p:null};
+  if(t.dataset.close){const p=px(t.dataset.close);if(p)closePos(t.dataset.close,p)}
+  else if(t.dataset.half){const p=px(t.dataset.half);if(p)closePos(t.dataset.half,p,'Parțial 50%',.5)}
+  else if(t.dataset.cancel){const o=S.orders.find(x=>x.id===t.dataset.cancel);if(o){S.cash+=o.margin;S.orders=S.orders.filter(x=>x!==o);save();renderAll();toast('Ordin anulat')}}
+  else{const g=t.closest('[data-go]');if(g)select(g.dataset.go)}};
+$('closeAll').onclick=()=>confirmM('Închide toate pozițiile',`Închizi ${S.positions.length} poziții la prețul de piață?`,()=>{[...S.positions].forEach(p=>P[p.sym]&&closePos(p.id,P[p.sym].p))});
+
+/* ================= MODALS ================= */
+function openM(id){$(id).classList.add('on');if(id==='mSet'){$('iKey').value=S.key;$('iStart').value=S.start}}
+document.querySelectorAll('.modal').forEach(m=>m.onclick=e=>{if(e.target===m||e.target.closest('[data-close]'))m.classList.remove('on')});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.modal.on').forEach(m=>m.classList.remove('on'))});
+let cfFn;function confirmM(h,p,fn){$('cfH').textContent=h;$('cfP').textContent=p;cfFn=fn;openM('mConf')}
+$('cfOk').onclick=()=>{$('mConf').classList.remove('on');cfFn&&cfFn()};
+$('bSet').onclick=()=>openM('mSet');$('ovB').onclick=()=>openM('mSet');
+$('saveKey').onclick=async()=>{const k=$('iKey').value.trim();S.key=k;save();if(!k){toast('Cheie ștearsă');return}
+  try{await td('price',{symbol:'AAPL'});toast('Cheia funcționează. Acțiunile reale sunt active.','up');$('mSet').classList.remove('on');pollStocks();renderWatch();if(S.kind==='stock')loadChart()}catch(e){toast('Cheia nu a fost acceptată: '+esc(e.message),'dn')}};
+$('resetB').onclick=()=>confirmM('Resetează contul','Toate pozițiile, ordinele și istoricul vor fi șterse. Continui?',()=>{const st=Math.max(100,+$('iStart').value||1000);Object.assign(S,{cash:st,start:st,positions:[],orders:[],history:[],equity:[]});snap(true);save();$('mSet').classList.remove('on');renderAll();toast('Cont resetat la '+usd(st),'up')});
+
+/* ================= ACADEMY ================= */
+const LESSONS=[
+ ['Cum funcționează simulatorul',`<p>Primești <b>$1.000 virtuali</b>. Prețurile sunt cele reale: crypto vine direct de la Binance, secundă cu secundă, iar acțiunile din SUA de la Twelve Data. Câștigurile și pierderile se calculează exact ca la un broker, doar că banii nu sunt reali.</p><ul><li>Alege o piață din stânga (Crypto merge 24/7, acțiunile doar când bursa e deschisă).</li><li>Alege <b>Long</b> sau <b>Short</b>, suma și, opțional, levierul.</li><li>Pune un <b>Stop-loss</b> ca să-ți limitezi pierderea.</li><li>Urmărește poziția jos, în „Poziții deschise”, și închide-o când vrei.</li></ul>`],
+ ['Long vs Short',`<p><b>Long</b> înseamnă că pariezi pe creștere: cumperi la 100 și vinzi la 110, adică +10%.</p><p><b>Short</b> înseamnă că pariezi pe scădere: brokerul îți împrumută activul, îl vinzi la 100, îl răscumperi la 90 și păstrezi diferența.</p><div class="ex">Exemplu: short pe TSLA cu $200 la $250. Prețul scade la $225 (−10%), deci câștigi $20. Dacă urcă la $275, pierzi $20.</div><p>La short, pierderea teoretică e nelimitată, pentru că prețul poate urca oricât. De aceea stop-loss-ul e obligatoriu în practică.</p>`],
+ ['Tipuri de ordine',`<ul><li><b>Market</b>: se execută imediat la prețul curent. E rapid, dar nu alegi tu prețul.</li><li><b>Limit</b>: „cumpără doar dacă scade la X” sau „vinde doar dacă urcă la X”. Îl folosești ca să intri la un preț mai bun.</li><li><b>Stop</b>: „intră doar dacă prețul sparge nivelul X”. Îl folosești pentru breakout-uri.</li><li><b>Stop-loss</b>: închide automat poziția în pierdere la un nivel ales de tine.</li><li><b>Take-profit</b>: închide automat poziția în profit.</li></ul>`],
+ ['Levierul (efectul de pârghie)',`<p>Levierul îți mărește poziția fără să pui mai mulți bani. Cu $100 la 10x controlezi $1.000.</p><div class="ex">BTC urcă 3%. La 1x câștigi $3, la 10x câștigi $30. Dar dacă BTC scade ~9,5%, la 10x pierzi toată marja de $100: asta e <b>lichidarea</b>.</div><p>Regula profesioniștilor e să folosească levier mic (1x–3x). Majoritatea conturilor de retail pierd bani tocmai din cauza levierului mare. Pe grafic, linia portocalie arată prețul de lichidare.</p>`],
+ ['Managementul riscului',`<ul><li><b>Regula 1–2%</b>: nu risca mai mult de 1–2% din cont pe o singură tranzacție. Cu $1.000, asta înseamnă $10–20 până la stop-loss.</li><li><b>Raport risc/profit</b> de cel puțin 1:2: dacă riști $10, ținta e $20. Butonul „SL −3% / TP +6%” face exact asta.</li><li>Nu muta stop-loss-ul mai departe când prețul merge împotriva ta.</li><li>Ține un jurnal: verifică tab-ul Performanță și rata de câștig.</li></ul>`],
+ ['Citirea lumânărilor',`<p>Fiecare lumânare arată o perioadă de timp (1m, 15m, 1h, 1D): prețul de <b>deschidere</b>, <b>închidere</b>, <b>maximul</b> și <b>minimul</b>.</p><ul><li><span class="up">Verde</span>: s-a închis mai sus decât a deschis.</li><li><span class="dn">Roșu</span>: s-a închis mai jos.</li><li>Fitilele (liniile subțiri) arată cât de departe a mers prețul înainte să fie respins.</li></ul><div class="ex">Un fitil lung în jos după o scădere arată adesea că cumpărătorii au intrat în forță, un posibil semnal de revenire.</div>`],
+ ['Medii mobile și volum',`<p><b>SMA 20</b> (linia aurie) e media ultimelor 20 de lumânări. <b>EMA 50</b> (albastră) reacționează mai repede la prețurile recente.</p><ul><li>Prețul peste medie înseamnă de obicei trend ascendent, iar sub medie trend descendent.</li><li>Când media rapidă o taie în sus pe cea lentă, apare un semnal clasic de cumpărare („golden cross”).</li><li><b>Volumul</b> confirmă mișcarea: o spargere cu volum mare e mai credibilă decât una cu volum mic.</li></ul>`],
+ ['Crypto vs acțiuni',`<ul><li><b>Crypto</b> se tranzacționează 24/7, e foarte volatil (mișcări de 5–10% pe zi sunt normale) și are comision simulat de 0,1%.</li><li><b>Acțiunile</b> se tranzacționează doar 09:30–16:00 ora New York-ului (16:30–23:00 ora României), luni–vineri. Comisionul e 0, ca la brokerii moderni, iar levierul maxim e 4x.</li><li>Când bursa e închisă, poți plasa ordine Limit sau Stop, care se execută la redeschidere.</li></ul>`]];
+let li=0;function renderL(){$('lnav').innerHTML=LESSONS.map((l,i)=>`<button data-l="${i}" class="${i===li?'on':''}">${i+1}. ${l[0]}</button>`).join('');$('lbody').innerHTML=`<h4>${LESSONS[li][0]}</h4>${LESSONS[li][1]}<div style="display:flex;gap:8px;margin-top:14px">${li>0?'<button class="btn" data-nav="-1">← Înapoi</button>':''}${li<LESSONS.length-1?'<button class="btn g" data-nav="1">Lecția următoare →</button>':'<button class="btn g" data-close>Începe să tranzacționezi</button>'}</div>`}
+$('lnav').onclick=e=>{const b=e.target.closest('[data-l]');if(b){li=+b.dataset.l;renderL()}};
+$('lbody').onclick=e=>{const b=e.target.closest('[data-nav]');if(b){li+=+b.dataset.nav;renderL()}};
+$('bAcad').onclick=()=>{renderL();openM('mAcad')};
+
+/* ================= BOOT ================= */
+document.querySelectorAll('#watch .tabs button').forEach(x=>x.classList.toggle('on',x.dataset.k===S.tab));
+if(!S.equity.length)snap(true);
+initChart();renderAll();loadChart();watchCrypto();pollStocks();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.kind==='stock')pollActiveStock()});
+try{if(!localStorage.getItem(LS+'_seen')){localStorage.setItem(LS+'_seen','1');setTimeout(()=>{renderL();openM('mAcad')},800)}}catch(e){}
+}
+</script>
+</body>
+</html>
