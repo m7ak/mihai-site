@@ -359,6 +359,42 @@ footer{font-family:var(--serif);font-style:italic;font-size:13px}
 @keyframes spin{to{transform:rotate(360deg)}}
 @keyframes blip{0%,100%{opacity:0}8%{opacity:1}40%{opacity:.15}}
 
+
+/* ================= WOLF SKIN: excess meets old money ================= */
+:root{--cash:#85bb65;--cash2:#b9e29c;--champ:#f7e7c1;--sunset:#ff8a3d}
+#city{position:fixed;left:0;right:0;bottom:0;height:42vh;z-index:0;pointer-events:none;opacity:.5}
+#city svg{width:100%;height:100%;display:block}
+header,.bar,main,#radar,footer{position:relative;z-index:2}
+header{background:
+  repeating-radial-gradient(circle at 0 120%,rgba(133,187,101,.06) 0 1px,transparent 1px 6px),
+  repeating-radial-gradient(circle at 100% -20%,rgba(212,175,55,.06) 0 1px,transparent 1px 7px),
+  linear-gradient(180deg,rgba(20,24,30,.97),rgba(8,10,13,.97))}
+.ph{background-image:repeating-linear-gradient(135deg,rgba(133,187,101,.035) 0 1px,transparent 1px 5px),linear-gradient(180deg,rgba(212,175,55,.07),transparent)}
+.stat:first-child{border-top-color:var(--cash);box-shadow:0 0 22px rgba(133,187,101,.12)}
+.stat:first-child b{color:var(--cash2);text-shadow:0 0 14px rgba(133,187,101,.35)}
+.stat:first-child span::before{content:"$ ";font-style:normal;color:var(--cash)}
+#errbox{position:fixed;left:16px;bottom:16px;z-index:99;max-width:520px;background:#2a0b10;border:1px solid #f0465a;border-radius:10px;padding:12px 14px;font:12px/1.5 var(--mono);color:#ffd5da;box-shadow:0 10px 40px rgba(0,0,0,.6)}
+#errbox b{font-family:Inter;color:#fff}
+#errbox button{margin-top:8px;height:30px;padding:0 10px;border-radius:6px;background:#f0465a;color:#fff;font:600 12px Inter}
+#errbox #errX{background:#3a1a20}
+#rain{position:fixed;inset:0;z-index:86;pointer-events:none}
+.rainbtn{color:var(--cash2)!important;border-color:rgba(133,187,101,.4)!important}
+
+/* INTRO: golden hour over Manhattan */
+#intro{background:linear-gradient(180deg,#0b0f1d 0%,#22213a 28%,#6b3346 52%,#d9653b 72%,#f7b25a 86%,#ffd98a 100%)!important}
+#intro .sky{position:absolute;inset:0;background:radial-gradient(ellipse 60% 40% at 50% 92%,rgba(255,226,150,.85),transparent 70%)}
+#intro .sun{position:absolute;left:50%;bottom:16%;width:min(380px,60vw);aspect-ratio:1;border-radius:50%;transform:translateX(-50%);background:radial-gradient(circle,#fff4cf,#ffc764 55%,rgba(255,150,60,0) 72%);filter:blur(2px)}
+#intro .icity{position:absolute;left:0;right:0;bottom:0;height:46%}
+#intro .icity svg{width:100%;height:100%;display:block}
+#intro .stack{position:absolute;bottom:4%;width:min(300px,28vw);filter:drop-shadow(0 20px 30px rgba(0,0,0,.6))}
+#intro .stack.l{left:3%}#intro .stack.r{right:3%}
+#intro .in{z-index:2;margin-bottom:14vh;padding:28px 34px;border-radius:20px;background:radial-gradient(ellipse at center,rgba(5,6,10,.72),rgba(5,6,10,.25) 70%,transparent)}
+#intro .kick{color:#ffe3a6}
+#intro .sub{color:#fff3dc;text-shadow:0 2px 12px rgba(0,0,0,.6)}
+#intro .hint{color:#ffdca0}
+#intro .bull,#intro .beam{display:none}
+@media(max-width:760px){#intro .stack{width:34vw;bottom:2%}}
+
 /* INTRO */
 #intro{position:fixed;inset:0;z-index:80;display:grid;place-items:center;text-align:center;padding:24px;overflow:hidden;
   background:radial-gradient(ellipse at 50% 30%,rgba(212,175,55,.2),transparent 55%),radial-gradient(ellipse at 50% 120%,rgba(130,18,32,.35),transparent 60%),repeating-linear-gradient(90deg,rgba(212,175,55,.04) 0 1px,transparent 1px 28px),#050608;
@@ -400,6 +436,7 @@ footer{font-family:var(--serif);font-style:italic;font-size:13px}
   </div>
   <div class="hbtns">
     <button class="btn g" id="bAcad">Academie</button>
+    <button class="btn rainbtn" id="bRain" title="Fă să plouă cu bani">Make it rain</button>
     <button class="btn" id="bSet">Setări</button>
   </div>
 </header>
@@ -530,8 +567,12 @@ footer{font-family:var(--serif);font-style:italic;font-size:13px}
 <div class="modal" id="mConf"><div class="mc" style="width:min(420px,100%)"><div class="mh"><h3 id="cfH">Confirmă</h3><button data-close aria-label="Închide">×</button></div><div class="mb"><p id="cfP"></p><div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" data-close>Anulează</button><button class="btn g" id="cfOk">Da, continuă</button></div></div></div></div>
 
 <div class="toasts" id="toasts"></div>
+<div id="city" aria-hidden="true"></div>
+<canvas id="rain" aria-hidden="true"></canvas>
 
 <div id="intro" hidden>
+  <div class="sky"></div><div class="sun"></div><div class="icity" id="icity"></div>
+  <svg class="stack l" id="stackL" viewBox="0 0 300 240" aria-hidden="true"></svg><svg class="stack r" id="stackR" viewBox="0 0 300 240" aria-hidden="true"></svg>
   <div class="beam"></div>
   <svg class="bull" viewBox="10 12 44 34" aria-hidden="true"><path fill="#d4af37" d="M12 22c2-7 7-9 11-8-3 2-4 5-3 7 3-2 8-3 12-3s9 1 12 3c1-2 0-5-3-7 4-1 9 1 11 8-2-1-4-1-6 0 1 3 1 7-1 10l3 9c-1 2-4 3-6 1l-3-6c-2 1-5 2-7 2v6c0 2-5 2-5 0v-6c-3 0-5-1-7-2l-3 6c-2 2-5 1-6-1l3-9c-2-3-2-7-1-10-2-1-4-1-6 0z"/></svg>
   <div class="in">
@@ -546,6 +587,14 @@ footer{font-family:var(--serif);font-style:italic;font-size:13px}
 
 <script>
 {
+/* ================= ERROR REPORTER ================= */
+const ERRS=[];
+function report(m){ERRS.push(m);try{console.error('[WST]',m)}catch(_){}let b=document.getElementById('errbox');if(!b){b=document.createElement('div');b.id='errbox';document.body.appendChild(b)}
+  b.innerHTML='<b>Ceva nu a mers la încărcare</b><br>'+ERRS.slice(-4).map(x=>String(x).replace(/[<>&]/g,'')).join('<br>')+'<br><button id="errReset">Resetează datele locale și reîncarcă</button> <button id="errX">Ascunde</button>';
+  document.getElementById('errReset').onclick=()=>{try{localStorage.removeItem('wst_v1')}catch(_){}location.reload()};document.getElementById('errX').onclick=()=>b.remove()}
+window.addEventListener('error',e=>report((e.message||'eroare')+(e.lineno?' · linia '+e.lineno:'')+(e.filename&&!/trading/.test(e.filename)?' · '+e.filename:'')));
+window.addEventListener('unhandledrejection',e=>{const r=e.reason;if(r&&r.name==='AbortError')return;report('Promisiune: '+((r&&r.message)||r))});
+try{if(/[?&]reset=1/.test(location.search))localStorage.removeItem('wst_v1')}catch(_){}
 /* ================= CONFIG ================= */
 const BAPI=['https://data-api.binance.vision','https://api.binance.com'];
 const BWS=['wss://data-stream.binance.vision','wss://stream.binance.com:9443'];
@@ -687,7 +736,7 @@ function drawInd(){if(!cs)return;smaS.setData(S.ind.sma?sma(20):[]);emaS.setData
 let loadId=0;
 function stopStreams(){wsK&&wsK.close();wsB&&wsB.close();wsK=wsB=null;clearInterval(stockT);clearInterval(memeT);$('book').innerHTML=''}
 function dexFrame(on){const f=$('dexf');if(on&&isDex(S.sym)){const[,c,a]=S.sym.split(':');const src=`https://dexscreener.com/${c}/${a}?embed=1&theme=dark&info=0&trades=0`;if(f.dataset.src!==src){f.src=src;f.dataset.src=src}f.classList.add('on')}else f.classList.remove('on')}
-async function loadChart(){if(!cs)return;const id=++loadId,sym=S.sym,kind=S.kind;stopStreams();bars=[];cs.setData([]);drawInd();legend(null);dexFrame(kind==='meme'&&S.ind.dex);
+async function loadChart(){if(!cs){ov('Graficul nu a pornit','Biblioteca de grafice nu s-a inițializat. Apasă Ctrl+F5; dacă persistă, trimite-mi o captură cu caseta roșie de erori.');return}const id=++loadId,sym=S.sym,kind=S.kind;stopStreams();bars=[];cs.setData([]);drawInd();legend(null);dexFrame(kind==='meme'&&S.ind.dex);
   $('book').classList.toggle('on',kind==='crypto'&&S.ind.book);
   if(kind==='stock'&&!S.key){ov('Conectează acțiunile reale','Pentru prețuri reale NYSE/NASDAQ ai nevoie de o cheie API gratuită Twelve Data (durează un minut). Crypto și memecoins funcționează imediat, fără cheie.',true);live('warn','fără cheie');return}
   ov('Se încarcă '+label(sym),'Descarc lumânările reale…');
@@ -746,7 +795,7 @@ function closePos(id,px,reason='Manual',frac=1){const p=S.positions.find(x=>x.id
   S.cash+=back;const net=back-m-p.fee*frac;
   S.history.unshift({sym:p.sym,lbl:label(p.sym),kind:p.kind,side:p.side,qty:q,entry:p.entry,exit:px,lev:p.lev,pnl:net,pct:net/m*100,reason,t0:p.t,t1:Date.now()});S.history=S.history.slice(0,500);
   if(frac>=0.999)S.positions=S.positions.filter(x=>x.id!==id);else{p.qty-=q;p.margin-=m;p.fee-=p.fee*frac}
-  beep(net>=0?1040:330);toast(`<b>${esc(label(p.sym))} închis</b> · ${esc(reason)}<br><span class="${cls(net)}">${usd(net,true)} (${pc(net/m*100)})</span>`,net>=0?'up':'dn');snap(true);save();renderAll()}
+  beep(net>=0?1040:330);if(net>0)makeItRain(Math.min(120,30+Math.round(net/m*400)));toast(`<b>${esc(label(p.sym))} închis</b> · ${esc(reason)}<br><span class="${cls(net)}">${usd(net,true)} (${pc(net/m*100)})</span>`,net>=0?'up':'dn');snap(true);save();renderAll()}
 function triggers(sym,p,old){let ch=false;
   for(const o of [...S.orders]){if(o.sym!==sym)continue;const hit=o.type==='limit'?(o.side==='long'?p<=o.price:p>=o.price):(o.side==='long'?p>=o.price:p<=o.price);
     if(hit){S.orders=S.orders.filter(x=>x!==o);const f=o.margin*o.lev*fee(o.kind);if(S.cash<f){S.cash+=o.margin;toast('Ordin anulat: cash insuficient pentru comision','dn')}else{S.cash+=0;openPos(o,o.type==='limit'?o.price:p);toast(`Ordinul ${o.type.toUpperCase()} pe ${esc(label(sym))} a fost executat`)}ch=true}}
@@ -845,7 +894,7 @@ function renderHead(){$('hSym').innerHTML=(isDex(S.sym)&&M(S.sym).icon?`<img cla
   const meme=S.kind==='meme';const sb=document.querySelectorAll('.side button');sb[0].textContent=meme?'Cumpără ▲':'Long ▲ Buy';sb[1].textContent=meme?'Vinde ▼':'Short ▼ Sell';
   $('tfs').innerHTML=Object.keys(TF).map(t=>`<button data-tf="${t}" class="${t===S.tf?'on':''}">${t}</button>`).join('');
   document.querySelectorAll('[data-ind]').forEach(b=>b.classList.toggle('on',!!S.ind[b.dataset.ind]));$('cBook').style.display=S.kind==='crypto'?'':'none';$('cDex').style.display=meme?'':'none';renderMI()}
-function renderAll(){renderWatch();renderHead();renderStats();renderBottom();preview();drawLines();renderTape()}
+function renderAll(){for(const [n,f] of [['listă',renderWatch],['antet',renderHead],['cont',renderStats],['poziții',renderBottom],['ordin',preview],['linii',drawLines],['bandă',renderTape]]){try{f()}catch(e){report(n+': '+e.message)}}}
 
 /* ================= RADAR ================= */
 const RD={tab:'trend',chain:'all',q:'',rows:[],sort:'vol',dir:-1,t:0,busy:false,err:''};
@@ -859,7 +908,7 @@ async function loadRadar(force){if(RD.busy)return;if(!force&&Date.now()-RD.t<250
     RD.rows=Object.values(best).map(p=>{if(!(p.info&&p.info.imageUrl)&&MM['icon:'+p.chainId+':'+p.baseToken.address])p.info=Object.assign({},p.info,{imageUrl:MM['icon:'+p.chainId+':'+p.baseToken.address]});return applyPair(p,true)}).filter(Boolean);
     RD.t=Date.now();$('rInfo').textContent=`${RD.rows.length} monede · actualizat ${new Date().toLocaleTimeString('ro-RO')}`}
   catch(e){RD.err=errTxt(e);$('rInfo').textContent='Nu am putut contacta DexScreener: '+RD.err}
-  RD.busy=false;renderRadar()}
+  RD.busy=false;try{renderRadar()}catch(e){report('radar: '+e.message);$('rt').innerHTML='<div class="empty">Eroare la afișare: '+esc(e.message)+'</div>'}}
 const RS={vol:id=>P[id].vol,liq:id=>P[id].liq,mc:id=>P[id].mc,m5:id=>P[id].m5||0,h1:id=>P[id].h1||0,h6:id=>P[id].h6||0,h24:id=>P[id].chg||0,age:id=>-(M(id).created||0),tx:id=>((P[id].tx||{}).buys||0)+((P[id].tx||{}).sells||0)};
 function renderRadar(){const chains=[...new Set(RD.rows.map(id=>M(id).chain))].filter(Boolean);if(RD.chain!=='all'&&!chains.includes(RD.chain))RD.chain='all';
   $('chains').innerHTML=['all',...chains].map(c=>`<button data-c="${esc(c)}" class="${c===RD.chain?'on':''}">${c==='all'?'Toate':esc(c)}</button>`).join('');
@@ -927,7 +976,7 @@ document.querySelectorAll('.modal').forEach(m=>m.onclick=e=>{if(e.target===m||e.
 document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.modal.on').forEach(m=>m.classList.remove('on'))});
 let cfFn;function confirmM(h,p,fn){$('cfH').textContent=h;$('cfP').textContent=p;cfFn=fn;openM('mConf')}
 $('cfOk').onclick=()=>{$('mConf').classList.remove('on');cfFn&&cfFn()};
-$('bSet').onclick=()=>openM('mSet');$('ovB').onclick=()=>openM('mSet');
+$('bSet').onclick=()=>openM('mSet');$('bRain').onclick=()=>{makeItRain(100);beep(1200)};$('ovB').onclick=()=>openM('mSet');
 $('iSnd').onchange=()=>{S.snd=$('iSnd').checked;save()};
 $('bAlert').onclick=()=>{const p=P[S.sym]&&P[S.sym].p;$('alTxt').textContent=`${label(S.sym)} costă acum ${fp(p)}. Primești o notificare cu sunet când prețul atinge nivelul ales.`;$('iAl').value=p?+(p*1.05).toFixed(dec(p)):'';openM('mAlert');setTimeout(()=>$('iAl').focus(),50)};
 $('alOk').onclick=()=>{const v=+$('iAl').value,p=P[S.sym]&&P[S.sym].p;if(!v||!p)return;if(isDex(S.sym))keep(S.sym);S.alerts.push({id:uid(),sym:S.sym,price:v,dir:v>p?'up':'down',t:Date.now()});save();$('mAlert').classList.remove('on');renderAll();toast(`Alertă setată: ${esc(label(S.sym))} ${v>p?'peste':'sub'} ${fp(v)}`)};
@@ -953,13 +1002,41 @@ $('bAcad').onclick=()=>{renderL();openM('mAcad')};
 
 function bell(){if(!S.snd)return;try{actx=actx||new AudioContext();const t=actx.currentTime;[[440,1],[880,.55],[1320,.3],[1760,.18],[2640,.1]].forEach(([f,a])=>{for(let k=0;k<3;k++){const o=actx.createOscillator(),g=actx.createGain(),st=t+k*.42;o.type='sine';o.frequency.value=f*(1+k*.002);g.gain.setValueAtTime(0,st);g.gain.linearRampToValueAtTime(.09*a,st+.008);g.gain.exponentialRampToValueAtTime(.0001,st+2.4);o.connect(g).connect(actx.destination);o.start(st);o.stop(st+2.5)}})}catch(e){}}
 let showIntro=false;try{showIntro=!sessionStorage.getItem('wst_in')}catch(e){}
-if(showIntro){$('intro').hidden=false;$('enter').onclick=()=>{bell();try{sessionStorage.setItem('wst_in','1')}catch(e){}$('intro').classList.add('out');setTimeout(()=>{$('intro').hidden=true;try{if(!localStorage.getItem(LS+'_seen')){localStorage.setItem(LS+'_seen','1');renderL();openM('mAcad')}}catch(e){}},1000)}}
+if(showIntro){$('intro').hidden=false;$('enter').onclick=()=>{bell();try{sessionStorage.setItem('wst_in','1')}catch(e){}$('intro').classList.add('out');makeItRain(90);setTimeout(()=>{$('intro').hidden=true;try{if(!localStorage.getItem(LS+'_seen')){localStorage.setItem(LS+'_seen','1');renderL();openM('mAcad')}}catch(e){}},1000)}}
+
+/* ================= ART: skyline, cash stacks, money rain ================= */
+function rng(seed){return()=>(seed=(seed*16807)%2147483647)/2147483647}
+function skyline(seed,dark){const r=rng(seed),W=1600,H=400;let x=0,b='';
+  while(x<W){const w=28+r()*70,hh=70+r()*(r()<.12?300:190),y=H-hh,c=dark?`hsl(225,${18+r()*10|0}%,${5+r()*5|0}%)`:`hsl(${250+r()*30|0},30%,${10+r()*8|0}%)`;
+    b+=`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${hh.toFixed(1)}" fill="${c}"/>`;
+    if(r()<.18){const sw=w*.3;b+=`<rect x="${(x+w/2-sw/2).toFixed(1)}" y="${(y-24).toFixed(1)}" width="${sw.toFixed(1)}" height="24" fill="${c}"/><rect x="${(x+w/2-1).toFixed(1)}" y="${(y-60).toFixed(1)}" width="2" height="36" fill="${c}"/>`}
+    for(let wy=y+10;wy<H-8;wy+=12)for(let wx=x+5;wx<x+w-6;wx+=9)if(r()<(dark?.16:.3))b+=`<rect x="${wx.toFixed(1)}" y="${wy.toFixed(1)}" width="4" height="6" fill="${r()<.85?'#ffd27a':'#fff4d6'}" opacity="${(.35+r()*.55).toFixed(2)}"/>`;
+    x+=w+(r()<.3?4:1)}
+  return`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg">${b}</svg>`}
+function stacksSVG(){let s='<defs><linearGradient id="bill" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9ccc7e"/><stop offset=".5" stop-color="#6f9d55"/><stop offset="1" stop-color="#4c7a3a"/></linearGradient><linearGradient id="band" x1="0" x2="1"><stop offset="0" stop-color="#b8912a"/><stop offset=".5" stop-color="#f6dd8f"/><stop offset="1" stop-color="#a37f22"/></linearGradient></defs>';
+  const st=(x,y,n)=>{let g='';for(let i=0;i<n;i++){const yy=y-i*7;g+=`<rect x="${x}" y="${yy}" width="120" height="9" rx="1.5" fill="url(#bill)" stroke="#2f4f24" stroke-width=".8"/><rect x="${x+2}" y="${yy+2}" width="116" height="1" fill="#cfe8b9" opacity=".35"/>`}
+    const top=y-(n-1)*7-46;g+=`<rect x="${x}" y="${top}" width="120" height="52" rx="3" fill="url(#bill)" stroke="#2f4f24"/><rect x="${x+6}" y="${top+6}" width="108" height="40" rx="2" fill="none" stroke="#2f4f24" stroke-opacity=".5"/><ellipse cx="${x+60}" cy="${top+26}" rx="15" ry="17" fill="#5d8a47" stroke="#2f4f24" stroke-opacity=".6"/><text x="${x+60}" y="${top+33}" font-family="Bodoni Moda,Georgia,serif" font-weight="900" font-size="20" text-anchor="middle" fill="#e9f5dc">$</text><text x="${x+14}" y="${top+20}" font-family="Georgia,serif" font-weight="700" font-size="11" fill="#2f4f24">100</text><text x="${x+106}" y="${top+42}" font-family="Georgia,serif" font-weight="700" font-size="11" text-anchor="end" fill="#2f4f24">100</text>`;
+    g+=`<rect x="${x+48}" y="${top-2}" width="24" height="${(n-1)*7+64}" fill="url(#band)" opacity=".95"/><text x="${x+60}" y="${top+(n*7)/2+30}" font-family="Inter,sans-serif" font-weight="800" font-size="6.5" text-anchor="middle" fill="#3b2b06" transform="rotate(-90 ${x+60} ${top+(n*7)/2+30})">$10,000</text>`;return g};
+  return s+st(150,226,9)+st(20,226,6)+st(85,160,6)}
+function paintArt(){try{$('city').innerHTML=skyline(7,true);$('icity').innerHTML=skyline(42,false);const sv=stacksSVG();$('stackL').innerHTML=sv;$('stackR').innerHTML=sv}catch(e){report('ilustrații: '+e.message)}}
+let rainOn=false;
+function makeItRain(n=70){if(rainOn||matchMedia('(prefers-reduced-motion: reduce)').matches)return;const c=$('rain'),x=c.getContext('2d');if(!x)return;rainOn=true;const dpr=Math.min(2,devicePixelRatio||1);
+  const fit=()=>{c.width=innerWidth*dpr;c.height=innerHeight*dpr};fit();
+  const B=Array.from({length:n},()=>({x:Math.random()*innerWidth,y:-40-Math.random()*innerHeight*.9,vx:(Math.random()-.5)*1.6,vy:2+Math.random()*3,a:Math.random()*6.28,va:(Math.random()-.5)*.12,f:Math.random()*6.28,s:.7+Math.random()*.6}));
+  const t0=performance.now();
+  const bill=(b)=>{x.save();x.translate(b.x*dpr,b.y*dpr);x.rotate(b.a);x.scale(b.s*dpr*Math.abs(Math.cos(b.f))+.15*dpr,b.s*dpr);
+    const g=x.createLinearGradient(-30,-13,30,13);g.addColorStop(0,'#a9d48b');g.addColorStop(.5,'#6f9d55');g.addColorStop(1,'#4c7a3a');x.fillStyle=g;x.fillRect(-30,-13,60,26);
+    x.strokeStyle='#2f4f24';x.lineWidth=1;x.strokeRect(-30,-13,60,26);x.strokeRect(-26,-9,52,18);x.fillStyle='#5d8a47';x.beginPath();x.ellipse(0,0,7,8,0,0,6.28);x.fill();
+    x.fillStyle='#e9f5dc';x.font='900 11px Georgia';x.textAlign='center';x.fillText('$',0,4);x.fillStyle='#2f4f24';x.font='700 6px Georgia';x.fillText('100',-20,-3);x.fillText('100',20,8);x.restore()};
+  const tick=now=>{x.clearRect(0,0,c.width,c.height);let alive=0;for(const b of B){b.x+=b.vx+Math.sin(b.f)*.6;b.y+=b.vy;b.a+=b.va;b.f+=.08;if(b.y<innerHeight+40){alive++;bill(b)}}
+    if(alive&&now-t0<9000)requestAnimationFrame(tick);else{x.clearRect(0,0,c.width,c.height);rainOn=false}};requestAnimationFrame(tick)}
 /* ================= BOOT ================= */
 if(!S.equity.length)snap(true);
 if(isDex(S.sym)&&!S.meta[S.sym]){S.sym='BTCUSDT';S.kind='crypto'}
-initChart();renderAll();loadChart();watchCrypto();pollStocks();market();setInterval(market,300000);
-pairsFor(memeIds());seedMemes();if(S.tab==='top')loadTop().then(renderWatch);
-showView();
+const step=(n,f)=>{try{const r=f();if(r&&r.catch)r.catch(e=>report(n+': '+(e&&e.message||e)))}catch(e){report(n+': '+(e&&e.message||e))}};
+step('ilustrații',paintArt);step('grafic',initChart);step('interfață',renderAll);step('date grafic',loadChart);step('Binance live',watchCrypto);step('acțiuni',pollStocks);step('piață',market);setInterval(()=>step('piață',market),300000);
+step('memecoins',()=>pairsFor(memeIds()));step('memecoins start',seedMemes);if(S.tab==='top')step('top',()=>loadTop().then(renderWatch));
+step('vizualizare',showView);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.kind==='stock')pollActiveStock()});
 if(!showIntro)try{if(!localStorage.getItem(LS+'_seen')){localStorage.setItem(LS+'_seen','1');setTimeout(()=>{renderL();openM('mAcad')},800)}}catch(e){}
 }
