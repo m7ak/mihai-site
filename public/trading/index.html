@@ -1117,10 +1117,10 @@ $('pnlVid').onclick=async()=>{const btn=$('pnlVid'),msg=$('pnlMsg');if(PN.busy){
     let ab=null;if($('pnlSnd').checked&&PN.file){try{const ctx=new (window.OfflineAudioContext||window.AudioContext)(2,1,48000);ab=await ctx.decodeAudioData(await PN.file.arrayBuffer())}catch(e){ab=null}}
     let acfg=null,am=null;if(ab&&window.AudioEncoder&&window.AudioData){[acfg,am]=await pickAudioCfg(ab.sampleRate,Math.min(2,ab.numberOfChannels));if(!acfg)ab=null}
     muxer=new MM_.Muxer({target:new MM_.ArrayBufferTarget(),video:{codec:'avc',width:1920,height:1080,frameRate:FPS},audio:acfg?{codec:am,numberOfChannels:acfg.numberOfChannels,sampleRate:acfg.sampleRate}:undefined,fastStart:'in-memory',firstTimestampBehavior:'offset'});
-    let encErr=null;
-    enc=new VideoEncoder({output:(ch,meta)=>{try{muxer.addVideoChunk(ch,meta)}catch(e){encErr=e}},error:e=>encErr=e});enc.configure(vcfg);
+    let encErr=null;const vCh=[],aCh=[];
+    enc=new VideoEncoder({output:(ch,meta)=>{try{const b=new Uint8Array(ch.byteLength);ch.copyTo(b);vCh.push({b,type:ch.type,pts:ch.timestamp,meta})}catch(e){encErr=e}},error:e=>encErr=e});enc.configure(vcfg);
     if(acfg){let aTs=0;const defDur=Math.round((am==='aac'?1024:960)/acfg.sampleRate*1e6);
-      aenc=new AudioEncoder({output:(ch,meta)=>{try{const d=ch.duration>0?ch.duration:defDur,buf=new Uint8Array(ch.byteLength);ch.copyTo(buf);muxer.addAudioChunkRaw(buf,ch.type,aTs,d,meta);aTs+=d}catch(e){encErr=e}},error:e=>encErr=e});aenc.configure(acfg);
+      aenc=new AudioEncoder({output:(ch,meta)=>{try{const d=ch.duration>0?ch.duration:defDur,buf=new Uint8Array(ch.byteLength);ch.copyTo(buf);aCh.push({b:buf,type:ch.type,ts:aTs,d,meta});aTs+=d}catch(e){encErr=e}},error:e=>encErr=e});aenc.configure(acfg);
       const chs=acfg.numberOfChannels,sr=ab.sampleRate,total=Math.min(ab.length,Math.floor(dur*sr)),N=4096;const data=[...Array(chs)].map((_,i)=>ab.getChannelData(Math.min(i,ab.numberOfChannels-1)));
       for(let o=0;o<total;o+=N){const n=Math.min(N,total-o),buf=new Float32Array(n*chs);for(let ci=0;ci<chs;ci++)buf.set(data[ci].subarray(o,o+n),ci*n);const a=new AudioData({format:'f32-planar',sampleRate:sr,numberOfFrames:n,numberOfChannels:chs,timestamp:Math.round(o/sr*1e6),data:buf});aenc.encode(a);a.close()}}
     const total=Math.max(1,Math.round(dur*FPS)),fd=Math.round(1e6/FPS);let i=0;const t0=performance.now();
@@ -1128,7 +1128,12 @@ $('pnlVid').onclick=async()=>{const btn=$('pnlVid'),msg=$('pnlMsg');if(PN.busy){
       const fr=new VideoFrame(c,{timestamp:i*fd,duration:fd});enc.encode(fr,{keyFrame:i%(FPS*2)===0});fr.close();
       while(enc.encodeQueueSize>6)await sleep(4);
       if(i%6===0){const pct=Math.round(i/total*100),el=(performance.now()-t0)/1000,eta=i?Math.round(el/i*(total-i)):0;btn.textContent=L(`Randez ${pct}% · încă ~${eta}s (apasă ca să oprești)`,`Rendering ${pct}% · ~${eta}s left (click to stop)`)}}
-    if(encErr)throw encErr;await enc.flush();if(aenc)await aenc.flush();if(encErr)throw encErr;muxer.finalize();
+    if(encErr)throw encErr;await enc.flush();if(aenc)await aenc.flush();if(encErr)throw encErr;
+    /* Write in decode order with our own monotonic DTS; handles encoders that emit B-frames (out-of-order timestamps). */
+    let D=0;vCh.forEach((k,n)=>{D=Math.max(D,n*fd-k.pts)});
+    vCh.forEach((k,n)=>{const pts=k.pts+D;muxer.addVideoChunkRaw(k.b,k.type,pts,fd,k.meta,pts-n*fd)});
+    aCh.forEach(k=>muxer.addAudioChunkRaw(k.b,k.type,k.ts+D,k.d,k.meta));
+    muxer.finalize();
     const b=new Blob([muxer.target.buffer],{type:'video/mp4'});dl(b,fname('mp4'));makeItRain(40);
     msg.textContent=L(`MP4 descărcat: 1920×1080 · ${FPS} fps · ${(i/FPS).toFixed(1)}s${aenc?' · cu sunet':''} (${(b.size/1048576).toFixed(1)} MB).`,`MP4 downloaded: 1920×1080 · ${FPS} fps · ${(i/FPS).toFixed(1)}s${aenc?' · with sound':''} (${(b.size/1048576).toFixed(1)} MB).`)}
   catch(e){msg.textContent=L('Exportul video a eșuat: ','Video export failed: ')+(e&&e.message||e);report('video: '+(e&&e.message||e))}
