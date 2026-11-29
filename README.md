@@ -1,6 +1,6 @@
-# Wall Street Trading
+# Mak Street Trading
 
-![Wall Street Trading](docs/promo.png)
+![Mak Street Trading](docs/promo.png)
 
 **Paper trading on the real market.** Start with $1,000 in virtual cash and trade crypto, memecoins and US stocks on live, real prices, with zero risk.
 
@@ -31,7 +31,7 @@ npx serve public
 ```
 public/
   index.html          mihai.lol landing page
-  trading/index.html  Wall Street Trading (the whole simulator in a single file)
+  trading/index.html  Mak Street Trading (the whole simulator in a single file)
   404.html
 docs/promo.png        the image above
 wrangler.jsonc        Cloudflare Worker with static assets (auto-deploys on push to main)
