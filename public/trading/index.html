@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Wall Street Trading — Paper Trading pe piața reală</title>
+<meta name="description" content="Simulator de trading pe prețuri reale: crypto Binance, memecoins DexScreener, acțiuni NYSE/NASDAQ. Începi cu $1.000 virtuali.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
@@ -11,104 +12,142 @@
 :root{
   --bg:#06080b;--p1:#0b0f14;--p2:#10161d;--p3:#161e27;--ln:#1d2732;--ln2:#283543;
   --ink:#e8edf3;--mut:#8592a3;--dim:#5b6878;
-  --up:#16c784;--upd:rgba(22,199,132,.13);--dn:#f0465a;--dnd:rgba(240,70,90,.13);
-  --gold:#d4af37;--gold2:#f3d27a;--goldd:rgba(212,175,55,.12);
+  --up:#16c784;--upd:rgba(22,199,132,.13);--dn:#f0465a;--dnd:rgba(240,70,90,.13);--or:#ff9f1a;
+  --gold:#d4af37;--gold2:#f3d27a;--goldd:rgba(212,175,55,.12);--meme:#b67cff;
   --mono:'JetBrains Mono',ui-monospace,monospace;
 }
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%}
+html,body{min-height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Inter,system-ui,sans-serif;overflow-x:clip}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none}
+a{color:inherit}
 :focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .num{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
-.up{color:var(--up)}.dn{color:var(--dn)}.mut{color:var(--mut)}.gold{color:var(--gold)}
+.up{color:var(--up)}.dn{color:var(--dn)}.mut{color:var(--mut)}.gold{color:var(--gold)}.or{color:var(--or)}
+img.ic{width:20px;height:20px;border-radius:50%;object-fit:cover;background:var(--p3);flex:none;vertical-align:middle}
 
 /* HEADER */
-header{display:flex;align-items:center;gap:20px;padding:10px 18px;background:linear-gradient(180deg,#0d1218,#080b0f);border-bottom:1px solid var(--ln);flex-wrap:wrap}
-.brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit}
+header{display:flex;align-items:center;gap:18px;padding:10px 18px;background:linear-gradient(180deg,#0d1218,#080b0f);border-bottom:1px solid var(--ln);flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none}
 .brand svg{width:42px;height:42px;flex:none}
-.brand b{display:block;font:900 23px/1 'Playfair Display',Georgia,serif;letter-spacing:.3px;background:linear-gradient(180deg,var(--gold2),var(--gold) 60%,#9c7a1c);-webkit-background-clip:text;background-clip:text;color:transparent}
+.brand b{display:block;font:900 23px/1 'Playfair Display',Georgia,serif;background:linear-gradient(180deg,var(--gold2),var(--gold) 60%,#9c7a1c);-webkit-background-clip:text;background-clip:text;color:transparent}
 .brand small{display:block;font-size:11px;color:var(--mut);margin-top:3px}
+.views{display:flex;gap:4px;background:var(--p2);border:1px solid var(--ln);border-radius:10px;padding:4px}
+.views a{padding:8px 14px;border-radius:7px;text-decoration:none;font-weight:600;font-size:13px;color:var(--mut)}
+.views a.on{background:var(--p3);color:var(--gold2);box-shadow:0 0 0 1px var(--ln2)}
+.views a .dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--meme);margin-left:6px;vertical-align:middle;box-shadow:0 0 6px var(--meme)}
 .stats{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
-.stat{background:var(--p2);border:1px solid var(--ln);border-radius:8px;padding:6px 12px;min-width:108px}
+.stat{background:var(--p2);border:1px solid var(--ln);border-radius:8px;padding:6px 12px;min-width:104px}
 .stat span{display:block;font-size:11px;color:var(--mut)}
 .stat b{font:600 15px var(--mono)}
 .hbtns{display:flex;gap:6px}
-.btn{height:38px;padding:0 14px;border-radius:8px;background:var(--p3);border:1px solid var(--ln2);font-weight:600;font-size:13px;display:inline-flex;align-items:center;gap:6px}
+.btn{height:38px;padding:0 14px;border-radius:8px;background:var(--p3);border:1px solid var(--ln2);font-weight:600;font-size:13px;display:inline-flex;align-items:center;gap:6px;text-decoration:none;white-space:nowrap}
 .btn:hover{border-color:var(--gold);color:var(--gold2)}
 .btn.g{background:linear-gradient(180deg,#e2c15a,#b8912a);color:#141005;border:0}
 .btn.g:hover{color:#000;filter:brightness(1.08)}
+.btn.sm2{height:32px;padding:0 10px;font-size:12px}
 
-/* TICKER */
-.tape{overflow:hidden;background:#05070a;border-bottom:1px solid var(--ln);height:32px;display:flex;align-items:center;mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent)}
-.tape-in{display:flex;gap:34px;white-space:nowrap;animation:tape 60s linear infinite;padding-left:20px}
+/* MARKET BAR + TAPE */
+.bar{display:flex;align-items:stretch;background:#05070a;border-bottom:1px solid var(--ln);height:34px}
+.mbar{display:flex;align-items:center;gap:16px;padding:0 14px;border-right:1px solid var(--ln);font-size:12px;white-space:nowrap;flex:none}
+.mbar b{font:600 12px var(--mono)}
+.fg{display:inline-flex;align-items:center;gap:6px}
+.fg i{width:30px;height:6px;border-radius:3px;background:linear-gradient(90deg,var(--dn),var(--or),var(--gold),var(--up));position:relative}
+.fg i::after{content:"";position:absolute;top:-3px;left:var(--x,50%);width:3px;height:12px;background:#fff;border-radius:2px;transform:translateX(-50%)}
+.tape{flex:1;overflow:hidden;display:flex;align-items:center;mask-image:linear-gradient(90deg,transparent,#000 3%,#000 97%,transparent)}
+.tape-in{flex:none;display:flex;gap:34px;white-space:nowrap;animation:tape 70s linear infinite;padding-left:20px}
 .tape:hover .tape-in{animation-play-state:paused}
-.tape-in span{font:12px var(--mono)}
+.tape-in>span{font:12px var(--mono);flex:none}
 .tape-in b{color:var(--ink);font-weight:600;margin-right:6px}
 @keyframes tape{to{transform:translateX(-50%)}}
-@media (prefers-reduced-motion:reduce){.tape-in{animation:none}}
 
 /* LAYOUT */
-main{display:grid;grid-template-columns:250px minmax(0,1fr) 320px;grid-template-rows:minmax(480px,62vh) auto;gap:8px;padding:8px}
+main{display:grid;grid-template-columns:262px minmax(0,1fr) 320px;grid-template-rows:minmax(520px,64vh) auto;gap:8px;padding:8px}
+main[hidden],#radar[hidden]{display:none}
 .panel{background:var(--p1);border:1px solid var(--ln);border-radius:10px;display:flex;flex-direction:column;overflow:hidden}
-.ph{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--ln);font-weight:600;font-size:13px}
-.tabs{display:flex;gap:2px;background:var(--p2);border-radius:8px;padding:3px}
-.tabs button{padding:6px 11px;border-radius:6px;font-size:12px;font-weight:600;color:var(--mut)}
+.ph{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--ln);font-weight:600;font-size:13px;flex-wrap:wrap}
+.tabs{display:flex;gap:2px;background:var(--p2);border-radius:8px;padding:3px;flex-wrap:wrap}
+.tabs button{padding:6px 10px;border-radius:6px;font-size:12px;font-weight:600;color:var(--mut);white-space:nowrap}
 .tabs button.on{background:var(--p3);color:var(--ink);box-shadow:0 0 0 1px var(--ln2)}
+.tabs button.mm.on{color:var(--meme)}
+#wtabs{flex-wrap:nowrap;width:100%}#wtabs button{flex:1;padding:6px 4px;font-size:11.5px}
 
 /* WATCHLIST */
-#watch{grid-row:1/2}
 .wl{flex:1;overflow:auto}
-.wr{display:grid;grid-template-columns:1fr auto;gap:2px 8px;padding:9px 12px;border-bottom:1px solid #121921;cursor:pointer;position:relative}
+.wr{display:grid;grid-template-columns:auto 1fr auto;gap:1px 9px;align-items:center;padding:8px 12px;border-bottom:1px solid #121921;cursor:pointer;position:relative}
+.wr>img,.wr>.av{grid-row:1/3}
+.av{width:22px;height:22px;border-radius:50%;background:var(--p3);display:grid;place-items:center;font:700 10px Inter;color:var(--gold2)}
 .wr:hover{background:var(--p2)}
 .wr.on{background:var(--goldd);box-shadow:inset 3px 0 0 var(--gold)}
-.wr .s{font-weight:700;font-size:13px}
-.wr .n{font-size:11px;color:var(--dim)}
+.wr .s{font-weight:700;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wr .n{font-size:11px;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .wr .p{text-align:right;font:600 13px var(--mono)}
 .wr .c{text-align:right;font:11px var(--mono)}
-.wr .x{position:absolute;right:4px;top:4px;opacity:0;font-size:12px;color:var(--dim);width:18px;height:18px}
+.wr .x{position:absolute;right:3px;top:3px;opacity:0;font-size:12px;color:var(--dim);width:18px;height:18px}
 .wr:hover .x{opacity:1}
+.grp{padding:8px 12px 4px;font-size:11px;font-weight:700;color:var(--mut);background:var(--p2);position:sticky;top:0;z-index:1}
 .flashU{animation:fu .6s}.flashD{animation:fd .6s}
 @keyframes fu{from{background:rgba(22,199,132,.25)}}@keyframes fd{from{background:rgba(240,70,90,.25)}}
 .add{display:flex;gap:6px;padding:10px;border-top:1px solid var(--ln)}
-.add input{flex:1;height:36px;background:var(--p2);border:1px solid var(--ln2);border-radius:7px;padding:0 10px;font-size:13px;text-transform:uppercase}
-.add input::placeholder{text-transform:none}
+.add input{flex:1;height:36px;background:var(--p2);border:1px solid var(--ln2);border-radius:7px;padding:0 10px;font-size:13px}
 .add button{height:36px;width:36px;border-radius:7px;background:var(--p3);border:1px solid var(--ln2);font-size:18px}
-.note{padding:10px 12px;font-size:12px;color:var(--mut);line-height:1.5}
-.note a{color:var(--gold2)}
+.note{padding:12px;font-size:12px;color:var(--mut);line-height:1.5}
+.note a,.note button{color:var(--gold2);text-decoration:underline;font-size:12px;padding:0}
 
 /* CHART */
-#chartP{grid-row:1/2}
-.sh{display:flex;align-items:center;gap:14px;padding:10px 14px;border-bottom:1px solid var(--ln);flex-wrap:wrap}
-.sh h2{margin:0;font:700 20px 'Playfair Display',serif}
-.sh .kind{font-size:11px;padding:2px 7px;border-radius:5px;background:var(--p3);color:var(--mut);font-weight:600}
-.sh .px{font:600 22px var(--mono)}
-.sh .ch{font:13px var(--mono);padding:3px 8px;border-radius:6px}
-.live{display:inline-flex;align-items:center;gap:6px;font-size:11px;color:var(--mut)}
+.sh{display:flex;align-items:center;gap:12px;padding:10px 14px;border-bottom:1px solid var(--ln);flex-wrap:wrap}
+.sh h2{margin:0;font:700 20px 'Playfair Display',serif;display:flex;align-items:center;gap:8px}
+.sh h2 img{width:26px;height:26px}
+.kind{font-size:11px;padding:2px 7px;border-radius:5px;background:var(--p3);color:var(--mut);font-weight:600;white-space:nowrap}
+.kind.meme{color:var(--meme);background:rgba(182,124,255,.12)}
+.px{font:600 22px var(--mono)}
+.ch{font:13px var(--mono);padding:3px 8px;border-radius:6px}
+.live{display:inline-flex;align-items:center;gap:6px;font-size:11px;color:var(--mut);white-space:nowrap}
 .live i{width:7px;height:7px;border-radius:50%;background:var(--dim)}
 .live.ok i{background:var(--up);box-shadow:0 0 8px var(--up);animation:pulse 1.6s infinite}
 .live.warn i{background:var(--gold)}
 @keyframes pulse{50%{opacity:.35}}
-.tools{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
-.chip{height:30px;padding:0 10px;border-radius:6px;font:600 12px var(--mono);color:var(--mut);border:1px solid transparent}
+.tools{display:flex;gap:4px;padding:6px 10px;border-bottom:1px solid var(--ln);flex-wrap:wrap;align-items:center}
+.chip{height:28px;padding:0 9px;border-radius:6px;font:600 11.5px var(--mono);color:var(--mut);border:1px solid transparent;white-space:nowrap}
 .chip:hover{color:var(--ink)}
 .chip.on{color:var(--gold2);border-color:rgba(212,175,55,.4);background:var(--goldd)}
-.chartbox{position:relative;flex:1;min-height:300px}
-#chart{position:absolute;inset:0}
-.overlay{position:absolute;inset:0;display:none;place-items:center;text-align:center;padding:24px;background:rgba(6,8,11,.85);z-index:5}
+.sep{width:1px;height:20px;background:var(--ln2);margin:0 4px}
+.mi{display:none;gap:6px 18px;padding:8px 14px;border-bottom:1px solid var(--ln);font-size:12px;flex-wrap:wrap;align-items:center;background:linear-gradient(90deg,rgba(182,124,255,.06),transparent)}
+.mi.on{display:flex}
+.mi span{color:var(--mut)}.mi b{font:600 12px var(--mono);color:var(--ink);margin-left:4px}
+.mi a,.mi button.lk{color:var(--gold2);font-size:12px;font-weight:600;text-decoration:none;border:1px solid var(--ln2);border-radius:6px;padding:3px 8px}
+.risk{font:700 11px Inter;padding:3px 8px;border-radius:5px;white-space:nowrap;cursor:help}
+.risk.r0{background:var(--upd);color:var(--up)}.risk.r1{background:rgba(255,159,26,.14);color:var(--or)}.risk.r2{background:var(--dnd);color:var(--dn)}
+.chartbox{position:relative;flex:1;min-height:300px;display:flex}
+.cwrap{position:relative;flex:1}
+#chart,#dexf{position:absolute;inset:0}
+#dexf{border:0;width:100%;height:100%;display:none;background:var(--p1);z-index:4}
+#dexf.on{display:block}
+.book{width:236px;border-left:1px solid var(--ln);overflow:hidden;display:none;flex-direction:column;font:11.5px var(--mono);padding:6px 0}
+.book.on{display:flex}
+.bh{display:flex;justify-content:space-between;padding:4px 10px;color:var(--dim);font:600 10.5px Inter}
+.br{display:flex;justify-content:space-between;padding:1.5px 10px;position:relative}
+.br i{position:absolute;right:0;top:0;bottom:0;opacity:.16}
+.br.a span:first-of-type{color:var(--dn)}.br.a i{background:var(--dn)}
+.br.b span:first-of-type{color:var(--up)}.br.b i{background:var(--up)}
+.br span{position:relative}
+.bsp{padding:6px 10px;font-size:14px;font-weight:600;border-block:1px solid var(--ln);margin:3px 0}
+.overlay{position:absolute;inset:0;display:none;place-items:center;text-align:center;padding:24px;background:rgba(6,8,11,.86);z-index:5}
 .overlay.on{display:grid}
-.overlay div{max-width:440px}
+.overlay div{max-width:460px}
 .overlay h3{font:700 22px 'Playfair Display',serif;margin:0 0 8px;color:var(--gold2)}
 .overlay p{color:var(--mut);margin:0 0 16px}
 .legend{position:absolute;left:12px;top:8px;z-index:3;font:11px var(--mono);color:var(--mut);pointer-events:none}
 .legend b{color:var(--ink);font-weight:600}
 
 /* ORDER */
-#order{grid-row:1/3}
+#watch{grid-column:1;grid-row:1}#chartP{grid-column:2;grid-row:1}
+#order{grid-column:3;grid-row:1/3}
 .ob{padding:14px;display:flex;flex-direction:column;gap:12px;overflow:auto}
 .side{display:grid;grid-template-columns:1fr 1fr;background:var(--p2);border-radius:9px;padding:4px;gap:4px}
 .side button{height:42px;border-radius:7px;font-weight:700;color:var(--mut)}
+.side button:disabled{opacity:.35;cursor:not-allowed}
 .side button.on.l{background:var(--up);color:#03140c}
 .side button.on.s{background:var(--dn);color:#1a0306}
 label.f{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--mut)}
@@ -126,28 +165,27 @@ input[type=range]{width:100%;accent-color:var(--gold);height:24px}
 .levh b{font:700 15px var(--mono);color:var(--gold2)}
 .prev{background:var(--p2);border:1px solid var(--ln);border-radius:9px;padding:10px 12px;display:grid;grid-template-columns:1fr auto;gap:5px 10px;font-size:12px}
 .prev span{color:var(--mut)}.prev b{text-align:right;font:500 12px var(--mono)}
-.go{height:54px;border-radius:10px;font-weight:800;font-size:16px;letter-spacing:.3px;transition:filter .15s}
+.go{height:54px;border-radius:10px;font-weight:800;font-size:16px;transition:filter .15s}
 .go.l{background:linear-gradient(180deg,#1fdc95,#10a86d);color:#02140b}
 .go.s{background:linear-gradient(180deg,#ff5d70,#cf2c40);color:#1d0207}
 .go:hover{filter:brightness(1.1)}
-.go:disabled{filter:grayscale(1) brightness(.6);cursor:not-allowed}
 .tip{font-size:12px;color:var(--mut);background:var(--goldd);border:1px solid rgba(212,175,55,.25);border-radius:9px;padding:10px 12px;line-height:1.5}
 .tip b{color:var(--gold2)}
-.err{font-size:12px;color:var(--dn);min-height:0}
+.err{font-size:12px;color:var(--dn)}
 .link{color:var(--gold2);font-size:11px;font-weight:600;text-decoration:underline;text-underline-offset:2px}
 
 /* BOTTOM */
-#bottom{grid-column:1/3}
-.tbl{overflow:auto;max-height:340px}
+#bottom{grid-column:1/3;grid-row:2}
+.tbl{overflow:auto;max-height:360px}
 table{width:100%;border-collapse:collapse;font-size:12.5px}
-th{position:sticky;top:0;background:var(--p1);text-align:right;font-weight:600;color:var(--mut);font-size:11px;padding:9px 12px;border-bottom:1px solid var(--ln);white-space:nowrap}
+th{position:sticky;top:0;background:var(--p1);text-align:right;font-weight:600;color:var(--mut);font-size:11px;padding:9px 12px;border-bottom:1px solid var(--ln);white-space:nowrap;z-index:1}
 td{padding:9px 12px;border-bottom:1px solid #121921;text-align:right;font-family:var(--mono);white-space:nowrap}
 th:first-child,td:first-child{text-align:left}
 td.sym{font-family:Inter;font-weight:700;cursor:pointer}
 .tag{font:700 10px Inter;padding:2px 6px;border-radius:4px;margin-left:6px}
-.tag.l{background:var(--upd);color:var(--up)}.tag.s{background:var(--dnd);color:var(--dn)}
+.tag.l{background:var(--upd);color:var(--up)}.tag.s{background:var(--dnd);color:var(--dn)}.tag.m{background:rgba(182,124,255,.14);color:var(--meme)}
 .sm{height:28px;padding:0 10px;border-radius:6px;background:var(--p3);border:1px solid var(--ln2);font:600 11px Inter;margin-left:4px}
-.sm:hover{border-color:var(--dn);color:var(--dn)}
+.sm:hover{border-color:var(--gold);color:var(--gold2)}
 .empty{padding:34px;text-align:center;color:var(--dim)}
 .perf{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:12px;padding:12px}
 #eq{height:240px;position:relative}
@@ -155,23 +193,48 @@ td.sym{font-family:Inter;font-weight:700;cursor:pointer}
 .kpi{background:var(--p2);border:1px solid var(--ln);border-radius:8px;padding:10px}
 .kpi span{font-size:11px;color:var(--mut);display:block}.kpi b{font:600 16px var(--mono)}
 
+/* RADAR */
+#radar{padding:8px}
+.rhead{display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap;padding:18px 14px 14px}
+.rhead h1{margin:0;font:900 clamp(28px,4vw,40px)/1.05 'Playfair Display',serif}
+.rhead h1 span{color:var(--meme)}
+.rhead p{margin:6px 0 0;color:var(--mut);max-width:640px}
+.rctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 12px;border-bottom:1px solid var(--ln)}
+.rctl .inp{height:38px;min-width:220px;flex:1;max-width:360px}
+.rctl .inp input{font:500 14px Inter}
+.chains{display:flex;gap:4px;flex-wrap:wrap}
+.chains button{height:30px;padding:0 10px;border-radius:15px;border:1px solid var(--ln2);font-size:12px;font-weight:600;color:var(--mut)}
+.chains button.on{border-color:var(--meme);color:var(--meme);background:rgba(182,124,255,.1)}
+#rt th button{font:inherit;color:inherit;padding:0}
+#rt th button.on{color:var(--gold2)}
+#rt td .tk{display:flex;align-items:center;gap:10px;font-family:Inter}
+#rt td .tk b{font-weight:700}
+#rt td .tk small{display:block;color:var(--dim);font-size:11px;max-width:160px;overflow:hidden;text-overflow:ellipsis}
+#rt tr:hover td{background:var(--p2)}
+.chn{font:600 10px Inter;padding:1px 5px;border-radius:4px;background:var(--p3);color:var(--mut);margin-left:4px;text-transform:capitalize}
+.star{font-size:16px;color:var(--dim);width:30px;height:30px}
+.star.on{color:var(--gold2)}
+.rfoot{padding:10px 14px;color:var(--dim);font-size:11.5px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+
 /* MODAL */
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;place-items:center;z-index:50;padding:16px;backdrop-filter:blur(4px)}
 .modal.on{display:grid}
-.mc{background:var(--p1);border:1px solid var(--ln2);border-radius:14px;width:min(760px,100%);max-height:88vh;display:flex;flex-direction:column;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+.mc{background:var(--p1);border:1px solid var(--ln2);border-radius:14px;width:min(780px,100%);max-height:88vh;display:flex;flex-direction:column;box-shadow:0 30px 80px rgba(0,0,0,.6)}
 .mh{display:flex;align-items:center;padding:16px 20px;border-bottom:1px solid var(--ln)}
 .mh h3{margin:0;font:700 22px 'Playfair Display',serif;color:var(--gold2)}
 .mh button{margin-left:auto;font-size:22px;width:40px;height:40px;color:var(--mut)}
 .mb{padding:18px 20px;overflow:auto;line-height:1.6}
 .mb p{margin:0 0 12px}
-.lessons{display:grid;grid-template-columns:200px minmax(0,1fr);gap:18px}
-.lessons nav{display:flex;flex-direction:column;gap:4px}
-.lessons nav button{text-align:left;padding:9px 11px;border-radius:7px;font-size:13px;color:var(--mut)}
+.lessons{display:grid;grid-template-columns:210px minmax(0,1fr);gap:18px}
+.lessons nav{display:flex;flex-direction:column;gap:3px}
+.lessons nav button{text-align:left;padding:8px 11px;border-radius:7px;font-size:13px;color:var(--mut)}
 .lessons nav button.on{background:var(--goldd);color:var(--gold2)}
 .lesson h4{font:700 19px 'Playfair Display',serif;margin:0 0 10px}
 .lesson ul{padding-left:18px;margin:0 0 12px}
 .lesson .ex{background:var(--p2);border-left:3px solid var(--gold);padding:10px 14px;border-radius:0 8px 8px 0;font-size:13px;margin-bottom:12px}
 .mb .inp{margin:6px 0 12px}
+.chk{display:flex;gap:10px;align-items:center;margin:6px 0 14px;font-size:13px}
+.chk input{width:18px;height:18px;accent-color:var(--gold)}
 .toasts{position:fixed;right:16px;bottom:16px;display:flex;flex-direction:column;gap:8px;z-index:60}
 .toast{background:var(--p3);border:1px solid var(--ln2);border-left:4px solid var(--gold);border-radius:9px;padding:11px 14px;min-width:260px;max-width:340px;font-size:13px;box-shadow:0 10px 30px rgba(0,0,0,.5);animation:tin .25s}
 .toast.up{border-left-color:var(--up)}.toast.dn{border-left-color:var(--dn)}
@@ -180,33 +243,38 @@ footer{padding:14px 18px 24px;color:var(--dim);font-size:11.5px;text-align:cente
 footer a{color:var(--mut)}
 
 @media(max-width:1180px){
-  main{grid-template-columns:220px minmax(0,1fr);grid-template-rows:auto}
-  #watch,#chartP{grid-row:auto;height:60vh;min-height:440px}
-  #order{grid-column:1/3;grid-row:auto}
+  main{grid-template-columns:230px minmax(0,1fr);grid-template-rows:auto}
+  #watch,#chartP{height:64vh;min-height:480px}
+  #order{grid-column:1/3;grid-row:2}#bottom{grid-row:3}
   .ob{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));align-items:start}
   #bottom{grid-column:1/3}
+  .book{width:200px}
 }
 @media(max-width:760px){
   main{grid-template-columns:minmax(0,1fr)}
-  #watch{height:300px;min-height:0;order:2}#chartP{height:62vh;min-height:400px;order:1}
-  #order{grid-column:auto;order:3}#bottom{grid-column:auto;order:4}
+  #watch,#chartP,#order,#bottom{grid-column:1;grid-row:auto}
+  #watch{height:320px;min-height:0;order:2}#chartP{height:70vh;min-height:460px;order:1}
+  #order{order:3}#bottom{order:4}
   .stats{margin-left:0;width:100%}.stat{flex:1;min-width:46%}
   .perf{grid-template-columns:minmax(0,1fr)}
   .lessons{grid-template-columns:minmax(0,1fr)}.lessons nav{flex-direction:row;overflow-x:auto}.lessons nav button{flex:none}
-  .tools{margin-left:0}
+  .book{display:none!important}
+  .mbar .hide-s{display:none}
 }
+@media (prefers-reduced-motion:reduce){.tape-in{animation:none}.live.ok i{animation:none}}
 </style>
 </head>
 <body>
 
 <header>
-  <a class="brand" href="#" aria-label="Wall Street Trading">
+  <a class="brand" href="#terminal" aria-label="Wall Street Trading">
     <svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="gg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3d27a"/><stop offset="1" stop-color="#9c7a1c"/></linearGradient></defs>
       <rect x="2" y="2" width="60" height="60" rx="12" fill="#0f141a" stroke="url(#gg)" stroke-width="2"/>
       <path fill="url(#gg)" d="M12 22c2-7 7-9 11-8-3 2-4 5-3 7 3-2 8-3 12-3s9 1 12 3c1-2 0-5-3-7 4-1 9 1 11 8-2-1-4-1-6 0 1 3 1 7-1 10l3 9c-1 2-4 3-6 1l-3-6c-2 1-5 2-7 2v6c0 2-5 2-5 0v-6c-3 0-5-1-7-2l-3 6c-2 2-5 1-6-1l3-9c-2-3-2-7-1-10-2-1-4-1-6 0z"/>
       <rect x="14" y="48" width="36" height="3" rx="1.5" fill="url(#gg)" opacity=".6"/></svg>
     <span><b>Wall Street Trading</b><small>Paper trading pe piața reală · <span id="nyc" class="num"></span></small></span>
   </a>
+  <nav class="views"><a href="#terminal" id="vT" class="on">Terminal</a><a href="#meme-radar" id="vR">Meme Radar<span class="dot"></span></a></nav>
   <div class="stats">
     <div class="stat"><span>Valoare cont</span><b id="sEq" class="num">$1,000.00</b></div>
     <div class="stat"><span>Cash disponibil</span><b id="sCash" class="num">$1,000.00</b></div>
@@ -219,47 +287,57 @@ footer a{color:var(--mut)}
   </div>
 </header>
 
-<div class="tape"><div class="tape-in" id="tape"></div></div>
+<div class="bar">
+  <div class="mbar" id="mbar"><span class="mut">Se încarcă piața…</span></div>
+  <div class="tape"><div class="tape-in" id="tape"></div></div>
+</div>
 
-<main>
+<main id="terminal">
   <section class="panel" id="watch">
-    <div class="ph">Piețe
-      <div class="tabs" style="margin-left:auto"><button data-k="crypto" class="on">Crypto</button><button data-k="stock">Acțiuni</button></div>
-    </div>
+    <div class="ph"><div class="tabs" id="wtabs"><button data-k="crypto">Crypto</button><button data-k="meme" class="mm">Meme</button><button data-k="stock">Acțiuni</button><button data-k="top">Top 24h</button></div></div>
     <div class="wl" id="wl"></div>
-    <div class="add"><input id="addIn" placeholder="Adaugă: SOL, NVDA…" aria-label="Adaugă simbol"><button id="addB" aria-label="Adaugă">+</button></div>
+    <div class="add" id="addBox"><input id="addIn" aria-label="Adaugă simbol"><button id="addB" aria-label="Adaugă">+</button></div>
   </section>
 
   <section class="panel" id="chartP">
     <div class="sh">
-      <h2 id="hSym">BTCUSDT</h2><span class="kind" id="hKind">CRYPTO</span>
+      <h2 id="hSym">BTC</h2><span class="kind" id="hKind">CRYPTO</span>
       <span class="px" id="hPx">—</span><span class="ch" id="hCh">—</span>
       <span class="live" id="live"><i></i><span id="liveT">se conectează…</span></span>
-      <div class="tools">
-        <div class="tabs" id="tfs"></div>
-        <button class="chip" data-ind="sma">SMA 20</button>
-        <button class="chip" data-ind="ema">EMA 50</button>
-        <button class="chip" data-ind="vol">Volum</button>
-      </div>
+      <button class="btn sm2" id="bAlert" style="margin-left:auto">+ Alertă preț</button>
+    </div>
+    <div class="mi" id="mi"></div>
+    <div class="tools">
+      <div class="tabs" id="tfs"></div><span class="sep"></span>
+      <button class="chip" data-ind="sma">SMA 20</button>
+      <button class="chip" data-ind="ema">EMA 50</button>
+      <button class="chip" data-ind="bb">Bollinger</button>
+      <button class="chip" data-ind="rsi">RSI 14</button>
+      <button class="chip" data-ind="vol">Volum</button>
+      <span class="sep"></span>
+      <button class="chip" data-ind="book" id="cBook">Order book</button>
+      <button class="chip" data-ind="dex" id="cDex">Grafic DexScreener</button>
     </div>
     <div class="chartbox">
-      <div class="legend" id="legend"></div>
-      <div id="chart"></div>
-      <div class="overlay" id="ov"><div><h3 id="ovH">Se încarcă</h3><p id="ovP"></p><button class="btn g" id="ovB" style="display:none">Adaugă cheia API</button></div></div>
+      <div class="cwrap">
+        <div class="legend" id="legend"></div>
+        <div id="chart"></div>
+        <iframe id="dexf" title="Grafic DexScreener" loading="lazy"></iframe>
+        <div class="overlay" id="ov"><div><h3 id="ovH">Se încarcă</h3><p id="ovP"></p><button class="btn g" id="ovB" style="display:none">Adaugă cheia API</button></div></div>
+      </div>
+      <div class="book" id="book"></div>
     </div>
   </section>
 
   <aside class="panel" id="order">
     <div class="ph">Plasează ordin <span class="mut" style="margin-left:auto;font-weight:500" id="oSym">BTCUSDT</span></div>
     <div class="ob">
-      <div>
-        <div class="side"><button class="l on" data-side="long">Long ▲ Buy</button><button class="s" data-side="short">Short ▼ Sell</button></div>
-      </div>
+      <div class="side"><button class="l on" data-side="long">Long ▲ Buy</button><button class="s" data-side="short" id="bShort">Short ▼ Sell</button></div>
       <div class="tabs" id="otype"><button data-t="market" class="on">Market</button><button data-t="limit">Limit</button><button data-t="stop">Stop</button></div>
       <label class="f" id="fPrice" style="display:none">Preț de declanșare<div class="inp"><input id="iPrice" inputmode="decimal" type="number" step="any"><em>USD</em></div></label>
       <label class="f">Sumă investită (marjă)<div class="inp"><input id="iAmt" inputmode="decimal" type="number" step="any" value="100" min="0"><em>USD</em></div></label>
       <div class="pct"><button data-p=".1">10%</button><button data-p=".25">25%</button><button data-p=".5">50%</button><button data-p="1">MAX</button></div>
-      <div>
+      <div id="levBox">
         <div class="levh"><span class="mut" style="font-size:12px">Levier (efect de pârghie)</span><b id="levV">1x</b></div>
         <input type="range" id="iLev" min="1" max="20" value="1" aria-label="Levier">
       </div>
@@ -277,26 +355,51 @@ footer a{color:var(--mut)}
 
   <section class="panel" id="bottom">
     <div class="ph">
-      <div class="tabs" id="btabs"><button data-b="pos" class="on">Poziții deschise</button><button data-b="ord">Ordine în așteptare</button><button data-b="hist">Istoric</button><button data-b="perf">Performanță</button></div>
-      <button class="sm" id="closeAll" style="margin-left:auto">Închide tot</button>
+      <div class="tabs" id="btabs"><button data-b="pos" class="on">Poziții deschise</button><button data-b="ord">Ordine</button><button data-b="alr">Alerte</button><button data-b="hist">Istoric</button><button data-b="perf">Performanță</button></div>
+      <span style="margin-left:auto"></span>
+      <button class="sm" id="csvB">Export CSV</button>
+      <button class="sm" id="closeAll">Închide tot</button>
     </div>
     <div id="bview"></div>
   </section>
 </main>
 
-<footer>Wall Street Trading este un simulator educațional. Banii sunt virtuali; prețurile vin de la <a href="https://www.binance.com" target="_blank" rel="noopener">Binance</a> (crypto, timp real) și <a href="https://twelvedata.com" target="_blank" rel="noopener">Twelve Data</a> (acțiuni SUA). Nu este consultanță financiară.</footer>
+<section id="radar" hidden>
+  <div class="rhead">
+    <div><h1>Meme <span>Radar</span></h1><p>Memecoins reale, direct de pe DEX-uri (Solana, Base, Ethereum, BSC și altele), prin DexScreener. Dai click pe orice monedă ca s-o tranzacționezi pe hârtie, cu impact de preț calculat din lichiditatea reală a pool-ului.</p></div>
+  </div>
+  <div class="panel">
+    <div class="rctl">
+      <div class="tabs" id="rtabs"><button data-r="trend" class="on">Trending</button><button data-r="boost">Boost-uri noi</button><button data-r="new">Profile noi</button><button data-r="search">Căutare</button></div>
+      <div class="inp" id="rsBox"><input id="rsIn" placeholder="Caută: pepe, bonk, adresă contract…" aria-label="Caută memecoin"></div>
+      <div class="chains" id="chains"></div>
+      <button class="btn sm2" id="rRef" style="margin-left:auto">Reîmprospătează</button>
+    </div>
+    <div class="tbl" style="max-height:none" id="rt"></div>
+    <div class="rfoot"><span id="rInfo"></span><span>Date: DexScreener · grafice: GeckoTerminal. Memecoins sunt extrem de riscante; multe ajung la zero.</span></div>
+  </div>
+</section>
+
+<footer>Wall Street Trading este un simulator educațional. Banii sunt virtuali; prețurile vin de la <a href="https://www.binance.com" target="_blank" rel="noopener">Binance</a>, <a href="https://dexscreener.com" target="_blank" rel="noopener">DexScreener</a>, <a href="https://www.geckoterminal.com" target="_blank" rel="noopener">GeckoTerminal</a> și <a href="https://twelvedata.com" target="_blank" rel="noopener">Twelve Data</a>. Nu este consultanță financiară.</footer>
 
 <div class="modal" id="mAcad"><div class="mc"><div class="mh"><h3>Academia Wall Street</h3><button data-close aria-label="Închide">×</button></div><div class="mb"><div class="lessons"><nav id="lnav"></nav><div class="lesson" id="lbody"></div></div></div></div></div>
 
 <div class="modal" id="mSet"><div class="mc" style="width:min(560px,100%)"><div class="mh"><h3>Setări</h3><button data-close aria-label="Închide">×</button></div><div class="mb">
-  <p><b>Acțiuni reale (NYSE / NASDAQ).</b> Prețurile acțiunilor vin de la Twelve Data. Fă-ți un cont gratuit pe <a class="link" href="https://twelvedata.com/register" target="_blank" rel="noopener">twelvedata.com/register</a>, copiază cheia API din panou și lipește-o aici. Planul gratuit permite 8 cereri pe minut și 800 pe zi, așa că acțiunile se actualizează la ~20 de secunde.</p>
+  <p><b>Acțiuni reale (NYSE / NASDAQ).</b> Prețurile acțiunilor vin de la Twelve Data. Fă-ți un cont gratuit pe <a class="link" href="https://twelvedata.com/register" target="_blank" rel="noopener">twelvedata.com/register</a> și lipește aici cheia API. Planul gratuit permite 8 cereri pe minut, așa că acțiunile se actualizează la ~20 de secunde.</p>
   <label class="f">Cheie API Twelve Data<div class="inp"><input id="iKey" placeholder="ex. 3f9a…" autocomplete="off"></div></label>
-  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn g" id="saveKey">Salvează cheia</button></div>
-  <hr style="border:0;border-top:1px solid var(--ln);margin:20px 0">
-  <p><b>Resetează contul.</b> Șterge pozițiile, ordinele și istoricul, și pornește din nou cu un capital nou.</p>
+  <button class="btn g" id="saveKey">Salvează cheia</button>
+  <label class="chk" style="margin-top:18px"><input type="checkbox" id="iSnd"> Sunet la execuții și alerte</label>
+  <hr style="border:0;border-top:1px solid var(--ln);margin:18px 0">
+  <p><b>Resetează contul.</b> Șterge pozițiile, ordinele, alertele și istoricul, și pornește din nou.</p>
   <label class="f">Capital de pornire<div class="inp"><input id="iStart" type="number" value="1000" min="100"><em>USD</em></div></label>
   <button class="btn" id="resetB" style="border-color:var(--dn);color:var(--dn)">Resetează contul</button>
   <p class="mut" style="font-size:12px;margin-top:14px">Datele contului se păstrează în acest browser.</p>
+</div></div></div>
+
+<div class="modal" id="mAlert"><div class="mc" style="width:min(420px,100%)"><div class="mh"><h3>Alertă de preț</h3><button data-close aria-label="Închide">×</button></div><div class="mb">
+  <p class="mut" id="alTxt"></p>
+  <label class="f">Anunță-mă când prețul ajunge la<div class="inp"><input id="iAl" type="number" step="any" inputmode="decimal"><em>USD</em></div></label>
+  <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" data-close>Anulează</button><button class="btn g" id="alOk">Setează alerta</button></div>
 </div></div></div>
 
 <div class="modal" id="mConf"><div class="mc" style="width:min(420px,100%)"><div class="mh"><h3 id="cfH">Confirmă</h3><button data-close aria-label="Închide">×</button></div><div class="mb"><p id="cfP"></p><div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" data-close>Anulează</button><button class="btn g" id="cfOk">Da, continuă</button></div></div></div></div>
@@ -308,139 +411,224 @@ footer a{color:var(--mut)}
 /* ================= CONFIG ================= */
 const BAPI=['https://data-api.binance.vision','https://api.binance.com'];
 const BWS=['wss://data-stream.binance.vision','wss://stream.binance.com:9443'];
-const TF={'1m':{b:'1m',t:'1min',s:60},'5m':{b:'5m',t:'5min',s:300},'15m':{b:'15m',t:'15min',s:900},'1h':{b:'1h',t:'1h',s:3600},'4h':{b:'4h',t:'4h',s:14400},'1D':{b:'1d',t:'1day',s:86400}};
-const NAMES={BTCUSDT:'Bitcoin',ETHUSDT:'Ethereum',SOLUSDT:'Solana',BNBUSDT:'BNB',XRPUSDT:'XRP',DOGEUSDT:'Dogecoin',ADAUSDT:'Cardano',AVAXUSDT:'Avalanche',LINKUSDT:'Chainlink',
-  AAPL:'Apple',TSLA:'Tesla',NVDA:'NVIDIA',MSFT:'Microsoft',AMZN:'Amazon',META:'Meta',GOOGL:'Alphabet',SPY:'S&P 500 ETF',QQQ:'Nasdaq 100 ETF',AMD:'AMD',NFLX:'Netflix',JPM:'JPMorgan'};
+const DS='https://api.dexscreener.com';
+const GT='https://api.geckoterminal.com/api/v2';
+const TF={'1m':{b:'1m',t:'1min',g:['minute',1],s:60},'5m':{b:'5m',t:'5min',g:['minute',5],s:300},'15m':{b:'15m',t:'15min',g:['minute',15],s:900},'1h':{b:'1h',t:'1h',g:['hour',1],s:3600},'4h':{b:'4h',t:'4h',g:['hour',4],s:14400},'1D':{b:'1d',t:'1day',g:['day',1],s:86400}};
+const GN={solana:'solana',ethereum:'eth',bsc:'bsc',base:'base',arbitrum:'arbitrum',polygon:'polygon_pos',avalanche:'avax',optimism:'optimism',sui:'sui-network',ton:'ton',tron:'tron',blast:'blast',abstract:'abstract',sonic:'sonic',hyperevm:'hyperevm',pulsechain:'pulsechain',cronos:'cro',linea:'linea',zksync:'zksync',mantle:'mantle',apechain:'apechain',berachain:'berachain'};
+const NAMES={BTCUSDT:'Bitcoin',ETHUSDT:'Ethereum',SOLUSDT:'Solana',BNBUSDT:'BNB',XRPUSDT:'XRP',DOGEUSDT:'Dogecoin',ADAUSDT:'Cardano',AVAXUSDT:'Avalanche',LINKUSDT:'Chainlink',PEPEUSDT:'Pepe',SHIBUSDT:'Shiba Inu',WIFUSDT:'dogwifhat',BONKUSDT:'Bonk',SUIUSDT:'Sui',TONUSDT:'Toncoin',TRXUSDT:'TRON',
+  AAPL:'Apple',TSLA:'Tesla',NVDA:'NVIDIA',MSFT:'Microsoft',AMZN:'Amazon',META:'Meta',GOOGL:'Alphabet',SPY:'S&P 500 ETF',QQQ:'Nasdaq 100 ETF',AMD:'AMD',NFLX:'Netflix',JPM:'JPMorgan',COIN:'Coinbase',MSTR:'MicroStrategy'};
+const MEME_SEED=['BONK','WIF','POPCAT','FARTCOIN','PENGU','BRETT','MOODENG','PNUT'];
 const LS='wst_v1';
-const DEF=()=>({cash:1000,start:1000,positions:[],orders:[],history:[],equity:[],
-  watch:{crypto:['BTCUSDT','ETHUSDT','SOLUSDT','BNBUSDT','XRPUSDT','DOGEUSDT'],stock:['AAPL','TSLA','NVDA','MSFT','AMZN','SPY']},
-  key:'',sym:'BTCUSDT',kind:'crypto',tf:'15m',ind:{sma:true,ema:false,vol:true},tab:'crypto'});
+const DEF=()=>({cash:1000,start:1000,positions:[],orders:[],history:[],equity:[],alerts:[],meta:{},
+  watch:{crypto:['BTCUSDT','ETHUSDT','SOLUSDT','BNBUSDT','XRPUSDT','DOGEUSDT','PEPEUSDT'],meme:[],stock:['AAPL','TSLA','NVDA','MSFT','AMZN','SPY']},
+  key:'',sym:'BTCUSDT',kind:'crypto',tf:'15m',ind:{sma:true,ema:false,bb:false,rsi:false,vol:true,book:true,dex:false},tab:'crypto',snd:true,seeded:false});
 
 /* ================= STATE ================= */
-let S;try{S=Object.assign(DEF(),JSON.parse(localStorage.getItem(LS)||'{}'))}catch(e){S=DEF()}
+let S;try{const d=DEF(),o=JSON.parse(localStorage.getItem(LS)||'{}');S=Object.assign(d,o);S.watch=Object.assign(d.watch,o.watch||{});S.ind=Object.assign(d.ind,o.ind||{})}catch(e){S=DEF()}
 let saveT;const save=()=>{clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}},250)};
-const P={};          // sym -> {p,chg,open?}
+const P={},MM={};
 const $=id=>document.getElementById(id);
 const uid=()=>Math.random().toString(36).slice(2,9);
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const dec=p=>p>=1000?2:p>=1?2:p>=.1?4:p>=.001?6:8;
-const fp=p=>p==null||isNaN(p)?'—':Number(p).toLocaleString('en-US',{minimumFractionDigits:dec(Math.abs(p)),maximumFractionDigits:dec(Math.abs(p))});
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeUrl=u=>/^https:\/\//i.test(u||'')?esc(u):'#';
+const dec=p=>{p=Math.abs(+p);if(!p||!isFinite(p))return 2;if(p>=10)return 2;if(p>=1)return 4;if(p>=.1)return 5;return Math.min(12,Math.ceil(-Math.log10(p))+3)};
+const fp=p=>p==null||isNaN(p)?'—':Number(p).toLocaleString('en-US',{minimumFractionDigits:dec(p),maximumFractionDigits:dec(p)});
 const usd=(n,sign)=>(sign&&n>0?'+':'')+(n<0?'-':'')+'$'+Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
-const pc=(n,sign=true)=>(sign&&n>0?'+':'')+n.toFixed(2)+'%';
+const kf=n=>{n=+n||0;const a=Math.abs(n);return '$'+(a>=1e12?(n/1e12).toFixed(2)+'T':a>=1e9?(n/1e9).toFixed(2)+'B':a>=1e6?(n/1e6).toFixed(2)+'M':a>=1e3?(n/1e3).toFixed(1)+'K':n.toFixed(0))};
+const pc=(n,sign=true)=>n==null||isNaN(n)?'—':(sign&&n>0?'+':'')+(+n).toFixed(2)+'%';
 const cls=n=>n>0?'up':n<0?'dn':'mut';
-const fee=k=>k==='crypto'?0.001:0;
-const kindOf=s=>S.watch.stock.includes(s)?'stock':'crypto';
-const nm=s=>NAMES[s]||(s.endsWith('USDT')?s.replace('USDT','')+' / USDT':s);
-function toast(msg,t=''){const d=document.createElement('div');d.className='toast '+t;d.innerHTML=msg;$('toasts').appendChild(d);setTimeout(()=>d.remove(),4500)}
+const ageF=ms=>{if(!ms)return'—';const m=(Date.now()-ms)/6e4;return m<60?Math.max(1,Math.round(m))+'m':m<1440?Math.round(m/60)+'h':m<43200?Math.round(m/1440)+'z':Math.round(m/43200)+'l'};
+const isDex=s=>String(s).startsWith('dex:');
+const kindOf=s=>isDex(s)?'meme':S.watch.stock.includes(s)?'stock':'crypto';
+const M=s=>S.meta[s]||MM[s]||{};
+const label=s=>isDex(s)?(M(s).sym||'?'):s.replace(/USDT$/,'');
+const nm=s=>isDex(s)?(M(s).name||'')+' · '+(M(s).chain||''):NAMES[s]||(s.endsWith('USDT')?s.replace('USDT','')+' / USDT':s);
+const fee=k=>k==='crypto'?0.001:k==='meme'?0.003:0;
+const maxLev=()=>S.kind==='crypto'?20:S.kind==='stock'?4:1;
+const icon=s=>isDex(s)&&M(s).icon?`<img class="ic" src="${safeUrl(M(s).icon)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">`:`<span class="av">${esc(label(s).slice(0,3))}</span>`;
+function toast(msg,t=''){const d=document.createElement('div');d.className='toast '+t;d.innerHTML=msg;$('toasts').appendChild(d);setTimeout(()=>d.remove(),5000)}
+let actx;function beep(f=880){if(!S.snd)return;try{actx=actx||new AudioContext();const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=f;g.gain.setValueAtTime(.08,actx.currentTime);g.gain.exponentialRampToValueAtTime(.0001,actx.currentTime+.25);o.connect(g).connect(actx.destination);o.start();o.stop(actx.currentTime+.26)}catch(e){}}
 
-/* ================= NY CLOCK / MARKET HOURS ================= */
+/* ================= NY CLOCK ================= */
 function nyParts(){const o={};new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',hourCycle:'h23',weekday:'short',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'}).formatToParts(new Date()).forEach(p=>o[p.type]=p.value);return o}
 function nyOpen(){const o=nyParts();if(o.weekday==='Sat'||o.weekday==='Sun')return false;const m=+o.hour*60+ +o.minute;return m>=570&&m<960}
 function nyEpoch(){const o=nyParts();return Date.UTC(+o.year,+o.month-1,+o.day,+o.hour,+o.minute,+o.second)/1000}
 function clock(){const o=nyParts();$('nyc').innerHTML=`New York ${o.hour}:${o.minute} · NYSE <span class="${nyOpen()?'up':'dn'}">${nyOpen()?'deschis':'închis'}</span>`}
 clock();setInterval(clock,15000);
 
-/* ================= DATA: CRYPTO (Binance) ================= */
+/* ================= DATA: BINANCE ================= */
 async function bget(path){let last;for(const b of BAPI){try{const r=await fetch(b+path);if(r.ok)return await r.json();last=new Error('Binance '+r.status)}catch(e){last=e}}throw last}
 async function cryptoBars(sym,tf){const d=await bget(`/api/v3/klines?symbol=${sym}&interval=${TF[tf].b}&limit=600`);return d.map(k=>({time:k[0]/1000,open:+k[1],high:+k[2],low:+k[3],close:+k[4],volume:+k[5]}))}
-let wsW,wsK,wsIdx=0;
-function openWS(path,onMsg,onState){let ws,dead=false,tries=0;const go=()=>{if(dead)return;ws=new WebSocket(BWS[wsIdx%BWS.length]+path);ws.onopen=()=>{tries=0;onState&&onState(true)};ws.onmessage=e=>{try{onMsg(JSON.parse(e.data))}catch(_){}};ws.onerror=()=>{};ws.onclose=()=>{onState&&onState(false);if(dead)return;tries++;if(tries>1)wsIdx++;setTimeout(go,Math.min(8000,1000*tries))}};go();return{close(){dead=true;try{ws.close()}catch(_){}}}}
+let wsW,wsK,wsB,wsIdx=0;
+function openWS(path,onMsg,onState){let ws,dead=false,tries=0;const go=()=>{if(dead)return;try{ws=new WebSocket(BWS[wsIdx%BWS.length]+path)}catch(e){return}ws.onopen=()=>{tries=0;onState&&onState(true)};ws.onmessage=e=>{try{onMsg(JSON.parse(e.data))}catch(_){}};ws.onclose=()=>{onState&&onState(false);if(dead)return;tries++;if(tries>1)wsIdx++;setTimeout(go,Math.min(8000,1000*tries))}};go();return{close(){dead=true;try{ws.close()}catch(_){}}}}
 function watchCrypto(){wsW&&wsW.close();const l=S.watch.crypto;if(!l.length)return;
   wsW=openWS('/stream?streams='+l.map(s=>s.toLowerCase()+'@miniTicker').join('/'),m=>{const d=m.data;if(!d)return;const c=+d.c,o=+d.o;price(d.s,c,(c-o)/o*100)});
   bget('/api/v3/ticker/24hr?symbols='+encodeURIComponent(JSON.stringify(l))).then(a=>a.forEach(t=>price(t.symbol,+t.lastPrice,+t.priceChangePercent))).catch(()=>{})}
+let TOP={t:0,g:[],l:[]};
+async function loadTop(){if(Date.now()-TOP.t<60000)return;try{const a=await bget('/api/v3/ticker/24hr');const f=a.filter(t=>/USDT$/.test(t.symbol)&&!/(UP|DOWN|BULL|BEAR)USDT$/.test(t.symbol)&&!/^(USDC|FDUSD|TUSD|USDP|DAI|EUR|BUSD|USD1)USDT$/.test(t.symbol)&&+t.quoteVolume>3e6&&+t.lastPrice>0).map(t=>({s:t.symbol,p:+t.lastPrice,c:+t.priceChangePercent,v:+t.quoteVolume}));
+  f.sort((a,b)=>b.c-a.c);TOP={t:Date.now(),g:f.slice(0,12),l:f.slice(-12).reverse()};f.forEach(t=>{if(!P[t.s])P[t.s]={p:t.p,chg:t.c}})}catch(e){}}
+
+/* ================= DATA: DEXSCREENER / GECKOTERMINAL ================= */
+async function ds(path){const r=await fetch(DS+path);if(!r.ok)throw new Error('DexScreener '+r.status);return r.json()}
+const dexId=p=>`dex:${p.chainId}:${p.pairAddress}`;
+function applyPair(p,quiet){if(!p||!p.pairAddress||!p.baseToken)return null;const id=dexId(p),inf=p.info||{};
+  const meta={sym:p.baseToken.symbol,name:p.baseToken.name,chain:p.chainId,pair:p.pairAddress,token:p.baseToken.address,quote:p.quoteToken&&p.quoteToken.symbol,dex:p.dexId,url:p.url,icon:inf.imageUrl||(MM[id]&&MM[id].icon)||'',created:p.pairCreatedAt||0,
+    links:[...(inf.websites||[]).map(w=>({l:w.label||'Website',u:w.url})),...(inf.socials||[]).map(s=>({l:s.type==='twitter'?'X':s.type,u:s.url}))].slice(0,4)};
+  MM[id]=meta;if(S.meta[id])S.meta[id]=meta;
+  const ch=p.priceChange||{};P[id]=Object.assign(P[id]||{},{liq:(p.liquidity&&p.liquidity.usd)||0,fdv:p.fdv||0,mc:p.marketCap||p.fdv||0,vol:(p.volume&&p.volume.h24)||0,tx:(p.txns&&p.txns.h24)||{},m5:ch.m5,h1:ch.h1,h6:ch.h6});
+  if(quiet){P[id].p=+p.priceUsd;P[id].chg=+(ch.h24||0)}else price(id,+p.priceUsd,+(ch.h24||0));return id}
+const keep=id=>{if(MM[id]&&!S.meta[id])S.meta[id]=MM[id]};
+async function pairsFor(ids){const by={};ids.forEach(id=>{const[,c,a]=id.split(':');(by[c]=by[c]||[]).push(a)});
+  for(const c in by)for(let i=0;i<by[c].length;i+=30){try{const j=await ds(`/latest/dex/pairs/${c}/${by[c].slice(i,i+30).join(',')}`);(j.pairs||(j.pair?[j.pair]:[])).forEach(p=>applyPair(p))}catch(e){}}}
+function memeIds(){return[...new Set([...S.watch.meme,...S.positions.filter(p=>p.kind==='meme').map(p=>p.sym),...S.orders.filter(o=>o.kind==='meme').map(o=>o.sym),...S.alerts.filter(a=>isDex(a.sym)).map(a=>a.sym)])]}
+setInterval(()=>{if(!document.hidden)pairsFor(memeIds().filter(id=>id!==S.sym))},15000);
+async function bestPair(q){const j=await ds('/latest/dex/search?q='+encodeURIComponent(q));const ps=(j.pairs||[]).filter(p=>p.priceUsd);const ex=ps.filter(p=>p.baseToken.symbol.toUpperCase()===q.toUpperCase()||p.baseToken.address.toLowerCase()===q.toLowerCase());const l=(ex.length?ex:ps).sort((a,b)=>((b.liquidity||{}).usd||0)-((a.liquidity||{}).usd||0));return l[0]}
+async function seedMemes(){if(S.seeded)return;S.seeded=true;save();const ids=[];for(const q of MEME_SEED){try{const p=await bestPair(q);if(p){const id=applyPair(p);keep(id);if(!S.watch.meme.includes(id))ids.push(id)}}catch(e){}}S.watch.meme.push(...ids);save();if(S.tab==='meme')renderWatch()}
+async function memeBars(id,tf){const[,c,a]=id.split(':');const n=GN[c];if(!n)throw new Error('NOCHART');const[t,ag]=TF[tf].g;
+  const r=await fetch(`${GT}/networks/${n}/pools/${a}/ohlcv/${t}?aggregate=${ag}&limit=500&currency=usd`,{headers:{accept:'application/json'}});if(!r.ok)throw new Error('NOCHART');
+  const l=((((await r.json()).data||{}).attributes||{}).ohlcv_list)||[];if(l.length<3)throw new Error('NOCHART');
+  return l.map(k=>({time:+k[0],open:+k[1],high:+k[2],low:+k[3],close:+k[4],volume:+k[5]})).sort((x,y)=>x.time-y.time).filter((b,i,arr)=>!i||b.time!==arr[i-1].time)}
+function risk(id){const q=P[id]||{},m=M(id),r=[];const age=m.created?(Date.now()-m.created)/36e5:999;
+  if(q.liq<10000)r.push('lichiditate sub $10K: o vânzare mică mișcă prețul enorm');else if(q.liq<75000)r.push('lichiditate mică ('+kf(q.liq)+')');
+  if(age<24)r.push('pool creat acum '+ageF(m.created));else if(age<24*7)r.push('monedă de mai puțin de o săptămână');
+  if(q.fdv&&q.liq&&q.fdv/q.liq>40)r.push('FDV de '+Math.round(q.fdv/q.liq)+'x lichiditatea');
+  const t=q.tx||{};if(t.sells>20&&t.sells>t.buys*1.8)r.push('vânzări mult peste cumpărări în 24h');
+  if(!(m.links||[]).length)r.push('fără site sau rețele sociale');
+  const lv=q.liq<10000||r.length>=3?2:r.length?1:0;return{lv,t:['Risc scăzut','Risc mediu','Risc ridicat'][lv],r}}
+const riskB=id=>{const k=risk(id);return`<span class="risk r${k.lv}" title="${esc(k.r.join(' · ')||'Lichiditate bună, monedă matură, socials prezente')}">${k.t}</span>`};
 
 /* ================= DATA: STOCKS (Twelve Data) ================= */
 async function td(path,params){if(!S.key)throw new Error('NOKEY');const u=new URL('https://api.twelvedata.com/'+path);for(const k in params)u.searchParams.set(k,params[k]);u.searchParams.set('apikey',S.key);const r=await fetch(u);const j=await r.json();if(j.status==='error')throw new Error(j.message||'Eroare Twelve Data');return j}
 async function stockBars(sym,tf){const j=await td('time_series',{symbol:sym,interval:TF[tf].t,outputsize:600});return(j.values||[]).map(v=>({time:Date.parse(v.datetime.length>10?v.datetime.replace(' ','T')+'Z':v.datetime+'T00:00:00Z')/1000,open:+v.open,high:+v.high,low:+v.low,close:+v.close,volume:+v.volume||0})).reverse()}
-async function stockQuotes(list){if(!S.key||!list.length)return;try{const j=await td('quote',{symbol:list.join(',')});const arr=list.length===1?{[list[0]]:j}:j;for(const s in arr){const q=arr[s];if(!q||q.status==='error'||q.close==null)continue;P[s]=P[s]||{};P[s].open=!!q.is_market_open;P[s].prev=+q.previous_close;price(s,+q.close,+q.percent_change)}}catch(e){if(e.message!=='NOKEY')console.warn(e)}}
-let stockT,quoteT;
+async function stockQuotes(list){if(!S.key||!list.length)return;try{const j=await td('quote',{symbol:list.join(',')});const arr=list.length===1?{[list[0]]:j}:j;for(const s in arr){const q=arr[s];if(!q||q.status==='error'||q.close==null)continue;P[s]=P[s]||{};P[s].prev=+q.previous_close;price(s,+q.close,+q.percent_change)}}catch(e){}}
+let stockT,quoteT,memeT;
 function pollStocks(){clearInterval(quoteT);const run=()=>{if(document.hidden)return;const need=[...new Set([...S.watch.stock,...S.positions.filter(p=>p.kind==='stock').map(p=>p.sym),...S.orders.filter(o=>o.kind==='stock').map(o=>o.sym)])];stockQuotes(need.slice(0,7))};run();quoteT=setInterval(run,nyOpen()?150000:600000)}
 function pollActiveStock(){clearInterval(stockT);if(S.kind!=='stock'||!S.key)return;const sym=S.sym;stockT=setInterval(async()=>{if(document.hidden||!nyOpen()||S.sym!==sym)return;try{const j=await td('price',{symbol:sym});const p=+j.price;if(!p)return;const pv=P[sym]&&P[sym].prev;price(sym,p,pv?(p-pv)/pv*100:(P[sym]?P[sym].chg:0));tickBar(p,nyEpoch(),0,false)}catch(e){}},20000)}
+function memeLive(id){clearInterval(memeT);live('ok','DexScreener · ~5s');const[,c,a]=id.split(':');const run=async()=>{if(document.hidden||S.sym!==id)return;try{const j=await ds(`/latest/dex/pairs/${c}/${a}`);const p=(j.pairs||[])[0]||j.pair;if(p){applyPair(p);tickBar(+p.priceUsd,Date.now()/1000,0,false);renderMI()}}catch(e){live('warn','reconectare…')}};run();memeT=setInterval(run,5000)}
+
+/* ================= MARKET BAR ================= */
+let FG=null,GL=null;
+const FGR={'Extreme Fear':'Frică extremă','Fear':'Frică','Neutral':'Neutru','Greed':'Lăcomie','Extreme Greed':'Lăcomie extremă'};
+async function market(){try{const d=(await (await fetch('https://api.alternative.me/fng/?limit=1')).json()).data[0];FG={v:+d.value,c:d.value_classification}}catch(e){}
+  try{const j=(await (await fetch('https://api.coingecko.com/api/v3/global')).json()).data;GL={cap:j.total_market_cap.usd,ch:j.market_cap_change_percentage_24h_usd,btc:j.market_cap_percentage.btc}}catch(e){}
+  const h=[];if(FG)h.push(`<span class="fg" title="Indicele Fear &amp; Greed: 0 = frică extremă, 100 = lăcomie extremă"><span class="mut">Fear &amp; Greed</span><i style="--x:${FG.v}%"></i><b>${FG.v}</b><span class="${FG.v<45?'dn':FG.v>55?'up':'mut'}">${esc(FGR[FG.c]||FG.c)}</span></span>`);
+  if(GL)h.push(`<span class="hide-s"><span class="mut">Cap. crypto</span> <b>${kf(GL.cap)}</b> <span class="${cls(GL.ch)}">${pc(GL.ch)}</span></span><span class="hide-s"><span class="mut">Dom. BTC</span> <b>${GL.btc.toFixed(1)}%</b></span>`);
+  $('mbar').innerHTML=h.join('')||'<span class="mut">Piață crypto</span>'}
 
 /* ================= CHART ================= */
-const LW=window.LightweightCharts;let chart,cs,vs,smaS,emaS,eqChart,eqS,bars=[],lines=[];
+const LW=window.LightweightCharts;let chart,cs,vs,smaS,emaS,bbU,bbL,rsiS,eqChart,bars=[],lines=[];
+const lineOpt=c=>({color:c,lineWidth:1.5,priceLineVisible:false,lastValueVisible:false,crosshairMarkerVisible:false});
 function initChart(){if(!LW){ov('Graficul nu s-a putut încărca','Verifică conexiunea la internet și reîncarcă pagina.');return}
   chart=LW.createChart($('chart'),{autoSize:true,layout:{background:{type:'solid',color:'transparent'},textColor:'#8592a3',fontFamily:'JetBrains Mono',fontSize:11},
     grid:{vertLines:{color:'rgba(255,255,255,.035)'},horzLines:{color:'rgba(255,255,255,.035)'}},rightPriceScale:{borderColor:'#1d2732'},
     timeScale:{borderColor:'#1d2732',timeVisible:true,secondsVisible:false,rightOffset:6},crosshair:{mode:0,vertLine:{color:'#d4af3766',labelBackgroundColor:'#9c7a1c'},horzLine:{color:'#d4af3766',labelBackgroundColor:'#9c7a1c'}}});
   cs=chart.addCandlestickSeries({upColor:'#16c784',downColor:'#f0465a',borderVisible:false,wickUpColor:'#16c784',wickDownColor:'#f0465a'});
   vs=chart.addHistogramSeries({priceScaleId:'vol',priceFormat:{type:'volume'},lastValueVisible:false,priceLineVisible:false});
-  chart.priceScale('vol').applyOptions({scaleMargins:{top:.82,bottom:0}});
-  smaS=chart.addLineSeries({color:'#f3d27a',lineWidth:1.5,priceLineVisible:false,lastValueVisible:false,crosshairMarkerVisible:false});
-  emaS=chart.addLineSeries({color:'#6aa9ff',lineWidth:1.5,priceLineVisible:false,lastValueVisible:false,crosshairMarkerVisible:false});
-  chart.subscribeCrosshairMove(p=>{const d=p&&p.seriesData&&p.seriesData.get(cs);legend(d||bars[bars.length-1])})}
+  smaS=chart.addLineSeries(lineOpt('#f3d27a'));emaS=chart.addLineSeries(lineOpt('#6aa9ff'));
+  bbU=chart.addLineSeries(lineOpt('rgba(182,124,255,.75)'));bbL=chart.addLineSeries(lineOpt('rgba(182,124,255,.75)'));
+  rsiS=chart.addLineSeries(Object.assign(lineOpt('#ff9f1a'),{priceScaleId:'rsi',lastValueVisible:true,priceFormat:{type:'price',precision:1,minMove:.1}}));
+  rsiS.createPriceLine({price:70,color:'rgba(240,70,90,.5)',lineWidth:1,lineStyle:2,axisLabelVisible:false});rsiS.createPriceLine({price:30,color:'rgba(22,199,132,.5)',lineWidth:1,lineStyle:2,axisLabelVisible:false});
+  margins();chart.subscribeCrosshairMove(p=>{const d=p&&p.seriesData&&p.seriesData.get(cs);legend(d||bars[bars.length-1])})}
+function margins(){if(!cs)return;const r=S.ind.rsi;cs.priceScale().applyOptions({scaleMargins:{top:.06,bottom:r?.34:.18}});chart.priceScale('vol').applyOptions({scaleMargins:{top:r?.68:.84,bottom:r?.22:0}});chart.priceScale('rsi').applyOptions({scaleMargins:{top:.8,bottom:.02},visible:!!r,borderColor:'#1d2732'})}
 function legend(b){if(!b){$('legend').innerHTML='';return}const c=b.close>=b.open?'up':'dn';$('legend').innerHTML=`D <b class="${c}">${fp(b.open)}</b> &nbsp;Max <b class="${c}">${fp(b.high)}</b> &nbsp;Min <b class="${c}">${fp(b.low)}</b> &nbsp;Î <b class="${c}">${fp(b.close)}</b>`}
 function ov(h,p,btn){$('ov').classList.toggle('on',!!h);if(h){$('ovH').textContent=h;$('ovP').textContent=p||'';$('ovB').style.display=btn?'':'none'}}
 function sma(n){const o=[];let s=0;bars.forEach((b,i)=>{s+=b.close;if(i>=n)s-=bars[i-n].close;if(i>=n-1)o.push({time:b.time,value:s/n})});return o}
 function ema(n){const o=[];const k=2/(n+1);let e;bars.forEach((b,i)=>{e=i?b.close*k+e*(1-k):b.close;if(i>=n-1)o.push({time:b.time,value:e})});return o}
-function drawInd(){if(!cs)return;smaS.setData(S.ind.sma?sma(20):[]);emaS.setData(S.ind.ema?ema(50):[]);vs.setData(S.ind.vol?bars.map(b=>({time:b.time,value:b.volume,color:b.close>=b.open?'rgba(22,199,132,.35)':'rgba(240,70,90,.35)'})):[])}
+function bb(n=20,k=2){const u=[],d=[];for(let i=n-1;i<bars.length;i++){let s=0,v=0;for(let j=i-n+1;j<=i;j++)s+=bars[j].close;const m=s/n;for(let j=i-n+1;j<=i;j++)v+=(bars[j].close-m)**2;const sd=Math.sqrt(v/n);u.push({time:bars[i].time,value:m+k*sd});d.push({time:bars[i].time,value:m-k*sd})}return[u,d]}
+function rsi(n=14){const o=[];let g=0,l=0;for(let i=1;i<bars.length;i++){const d=bars[i].close-bars[i-1].close,G=Math.max(d,0),L=Math.max(-d,0);if(i<=n){g+=G;l+=L;if(i<n)continue;g/=n;l/=n}else{g=(g*(n-1)+G)/n;l=(l*(n-1)+L)/n}o.push({time:bars[i].time,value:l?100-100/(1+g/l):100})}return o}
+const volD=b=>({time:b.time,value:b.volume,color:b.close>=b.open?'rgba(22,199,132,.35)':'rgba(240,70,90,.35)'});
+function drawInd(){if(!cs)return;smaS.setData(S.ind.sma?sma(20):[]);emaS.setData(S.ind.ema?ema(50):[]);const[u,d]=S.ind.bb?bb():[[],[]];bbU.setData(u);bbL.setData(d);rsiS.setData(S.ind.rsi?rsi():[]);vs.setData(S.ind.vol?bars.map(volD):[]);margins()}
 let loadId=0;
-async function loadChart(){if(!cs)return;const id=++loadId,sym=S.sym,kind=S.kind;wsK&&wsK.close();clearInterval(stockT);bars=[];cs.setData([]);drawInd();
-  if(kind==='stock'&&!S.key){ov('Conectează acțiunile reale','Pentru prețuri reale NYSE/NASDAQ ai nevoie de o cheie API gratuită Twelve Data (durează un minut). Crypto funcționează imediat, fără cheie.',true);live('warn','fără cheie');return}
-  ov('Se încarcă '+sym,'Descarc lumânările reale…');
-  try{const b=kind==='crypto'?await cryptoBars(sym,S.tf):await stockBars(sym,S.tf);if(id!==loadId)return;bars=b;
-    const d=dec(b.length?b[b.length-1].close:1);cs.applyOptions({priceFormat:{type:'price',precision:d,minMove:10**-d}});
+function stopStreams(){wsK&&wsK.close();wsB&&wsB.close();wsK=wsB=null;clearInterval(stockT);clearInterval(memeT);$('book').innerHTML=''}
+function dexFrame(on){const f=$('dexf');if(on&&isDex(S.sym)){const[,c,a]=S.sym.split(':');const src=`https://dexscreener.com/${c}/${a}?embed=1&theme=dark&info=0&trades=0`;if(f.dataset.src!==src){f.src=src;f.dataset.src=src}f.classList.add('on')}else f.classList.remove('on')}
+async function loadChart(){if(!cs)return;const id=++loadId,sym=S.sym,kind=S.kind;stopStreams();bars=[];cs.setData([]);drawInd();dexFrame(kind==='meme'&&S.ind.dex);
+  $('book').classList.toggle('on',kind==='crypto'&&S.ind.book);
+  if(kind==='stock'&&!S.key){ov('Conectează acțiunile reale','Pentru prețuri reale NYSE/NASDAQ ai nevoie de o cheie API gratuită Twelve Data (durează un minut). Crypto și memecoins funcționează imediat, fără cheie.',true);live('warn','fără cheie');return}
+  ov('Se încarcă '+label(sym),'Descarc lumânările reale…');
+  try{let b=null;if(kind==='crypto')b=await cryptoBars(sym,S.tf);else if(kind==='stock')b=await stockBars(sym,S.tf);else{try{b=await memeBars(sym,S.tf)}catch(e){b=null}}
+    if(id!==loadId)return;
+    if(kind==='meme'&&!b){ov(null);dexFrame(true);memeLive(sym);toast('Folosesc graficul DexScreener pentru '+esc(label(sym))+' (GeckoTerminal nu are date sau limita a fost atinsă).');return}
+    bars=b;const d=dec(b.length?b[b.length-1].close:1);cs.applyOptions({priceFormat:{type:'price',precision:d,minMove:10**-d}});
     cs.setData(bars);drawInd();chart.timeScale().fitContent();chart.timeScale().scrollToRealTime();legend(bars[bars.length-1]);ov(null);drawLines();
-    if(bars.length&&!P[sym])price(sym,bars[bars.length-1].close,0);
-    if(kind==='crypto'){wsK=openWS(`/ws/${sym.toLowerCase()}@kline_${TF[S.tf].b}`,m=>{const k=m.k;if(!k||S.sym!==sym)return;tickBar(+k.c,k.t/1000,+k.v,true,{o:+k.o,h:+k.h,l:+k.l})},ok=>live(ok?'ok':'warn',ok?'LIVE · Binance':'reconectare…'))}
-    else{live(nyOpen()?'ok':'warn',nyOpen()?'Twelve Data · ~20s':'piață închisă');pollActiveStock()}
-  }catch(e){if(id!==loadId)return;ov('Nu am putut încărca datele',e.message==='NOKEY'?'Lipsește cheia API.':(/fetch|network/i.test(e.message)?'Nu am putut contacta serverul de date. Verifică conexiunea la internet (sau dacă Binance e blocat în rețeaua ta).':e.message+' — verifică simbolul sau limita API.'));live('warn','eroare')}}
+    if(bars.length&&!(P[sym]&&P[sym].p))price(sym,bars[bars.length-1].close,0);
+    if(kind==='crypto'){wsK=openWS(`/ws/${sym.toLowerCase()}@kline_${TF[S.tf].b}`,m=>{const k=m.k;if(!k||S.sym!==sym)return;if(!S.watch.crypto.includes(sym))price(sym,+k.c,P[sym]?P[sym].chg:0);tickBar(+k.c,k.t/1000,+k.v,true,{o:+k.o,h:+k.h,l:+k.l})},ok=>live(ok?'ok':'warn',ok?'LIVE · Binance':'reconectare…'));if(S.ind.book)startBook(sym)}
+    else if(kind==='stock'){live(nyOpen()?'ok':'warn',nyOpen()?'Twelve Data · ~20s':'piață închisă');pollActiveStock()}
+    else memeLive(sym)
+  }catch(e){if(id!==loadId)return;ov('Nu am putut încărca datele',e.message==='NOKEY'?'Lipsește cheia API.':/fetch|network/i.test(e.message)?'Nu am putut contacta serverul de date. Verifică conexiunea la internet.':e.message+' — verifică simbolul sau limita API.');live('warn','eroare')}}
 let indT=0;
-function tickBar(p,ts,vol,exact,k){if(!bars.length)return;const sec=TF[S.tf].s;let last=bars[bars.length-1];
-  if(exact){if(ts>last.time){last={time:ts,open:k.o,high:k.h,low:k.l,close:p,volume:vol};bars.push(last)}else if(ts===last.time){Object.assign(last,{open:k.o,high:k.h,low:k.l,close:p,volume:vol})}else return}
-  else{if(sec<86400&&ts>=last.time+sec){const t=last.time+sec*Math.floor((ts-last.time)/sec);last={time:t,open:p,high:p,low:p,close:p,volume:0};bars.push(last)}else{last.close=p;last.high=Math.max(last.high,p);last.low=Math.min(last.low,p)}}
-  cs.update(last);if(S.ind.vol)vs.update({time:last.time,value:last.volume,color:last.close>=last.open?'rgba(22,199,132,.35)':'rgba(240,70,90,.35)'});
-  if(Date.now()-indT>2000){indT=Date.now();if(S.ind.sma)smaS.setData(sma(20));if(S.ind.ema)emaS.setData(ema(50))}}
+function tickBar(p,ts,vol,exact,k){if(!bars.length||!p)return;const sec=TF[S.tf].s;let last=bars[bars.length-1];
+  if(exact){if(ts>last.time){last={time:ts,open:k.o,high:k.h,low:k.l,close:p,volume:vol};bars.push(last)}else if(ts===last.time)Object.assign(last,{open:k.o,high:k.h,low:k.l,close:p,volume:vol});else return}
+  else{if(sec<86400&&ts>=last.time+sec){const t=last.time+sec*Math.floor((ts-last.time)/sec);last={time:t,open:last.close,high:Math.max(p,last.close),low:Math.min(p,last.close),close:p,volume:0};bars.push(last)}else{last.close=p;last.high=Math.max(last.high,p);last.low=Math.min(last.low,p)}}
+  cs.update(last);if(S.ind.vol)vs.update(volD(last));
+  if(Date.now()-indT>2000){indT=Date.now();drawInd()}}
 function live(st,t){$('live').className='live '+st;$('liveT').textContent=t}
-function drawLines(){if(!cs)return;lines.forEach(l=>cs.removePriceLine(l));lines=[];const add=(price,color,title,style=2)=>price&&lines.push(cs.createPriceLine({price,color,lineWidth:1,lineStyle:style,axisLabelVisible:true,title}));
+function drawLines(){if(!cs)return;lines.forEach(l=>{try{cs.removePriceLine(l)}catch(e){}});lines=[];const add=(price,color,title,style=2)=>price&&lines.push(cs.createPriceLine({price,color,lineWidth:1,lineStyle:style,axisLabelVisible:true,title}));
   S.positions.filter(p=>p.sym===S.sym).forEach(p=>{add(p.entry,'#d4af37',(p.side==='long'?'LONG ':'SHORT ')+p.lev+'x',0);add(p.sl,'#f0465a','SL');add(p.tp,'#16c784','TP');if(p.lev>1)add(p.liq,'#ff8a00','LICHIDARE',1)});
-  S.orders.filter(o=>o.sym===S.sym).forEach(o=>add(o.price,'#8592a3',o.type.toUpperCase()+' '+(o.side==='long'?'BUY':'SELL')))}
+  S.orders.filter(o=>o.sym===S.sym).forEach(o=>add(o.price,'#8592a3',o.type.toUpperCase()+' '+(o.side==='long'?'BUY':'SELL')));
+  S.alerts.filter(a=>a.sym===S.sym).forEach(a=>add(a.price,'#b67cff','ALERTĂ',3))}
+
+/* ================= ORDER BOOK ================= */
+let BK={b:[],a:[],t:[]},bkT=0;
+function startBook(sym){wsB&&wsB.close();BK={b:[],a:[],t:[]};const s=sym.toLowerCase();$('book').innerHTML='<div class="bh"><span>Se conectează…</span></div>';
+  wsB=openWS(`/stream?streams=${s}@depth20@100ms/${s}@aggTrade`,m=>{const d=m.data;if(!d||S.sym!==sym)return;if(String(m.stream).includes('depth')){BK.b=d.bids||[];BK.a=d.asks||[]}else{BK.t.unshift({p:+d.p,q:+d.q,s:d.m});if(BK.t.length>30)BK.t.length=30}if(Date.now()-bkT>300){bkT=Date.now();drawBook()}})}
+const qty=q=>q>=1e4?q.toLocaleString('en-US',{maximumFractionDigits:0}):q>=1?q.toLocaleString('en-US',{maximumFractionDigits:4}):q.toPrecision(4);
+const qf=q=>q>=1000?(q/1000).toFixed(1)+'K':q>=1?q.toFixed(3):q.toPrecision(3);
+function drawBook(){const el=$('book');if(!BK.a.length||!BK.b.length)return;const a=BK.a.slice(0,11).reverse(),b=BK.b.slice(0,11);const mx=Math.max(...a.map(x=>+x[1]),...b.map(x=>+x[1]));
+  const row=(x,c)=>`<div class="br ${c}"><i style="width:${(+x[1]/mx*100).toFixed(1)}%"></i><span>${fp(+x[0])}</span><span>${qf(+x[1])}</span></div>`;const ba=+BK.a[0][0],bb_=+BK.b[0][0];
+  el.innerHTML=`<div class="bh"><span>Preț</span><span>Cantitate</span></div>${a.map(x=>row(x,'a')).join('')}<div class="bsp">${fp((ba+bb_)/2)} <small class="mut" style="font-size:10px">spread ${((ba-bb_)/ba*100).toFixed(3)}%</small></div>${b.map(x=>row(x,'b')).join('')}<div class="bh" style="margin-top:8px"><span>Tranzacții live</span><span>Cant.</span></div>${BK.t.slice(0,12).map(t=>`<div class="br"><span class="${t.s?'dn':'up'}">${fp(t.p)}</span><span>${qf(t.q)}</span></div>`).join('')}`}
 
 /* ================= PRICE TICK ================= */
 let rq=false;
 function price(sym,p,chg){if(!p||isNaN(p))return;const old=P[sym]&&P[sym].p;P[sym]=Object.assign(P[sym]||{},{p,chg:isNaN(chg)?0:chg});
   const row=document.querySelector(`.wr[data-s="${CSS.escape(sym)}"]`);if(row){row.querySelector('.p').textContent=fp(p);const c=row.querySelector('.c');c.textContent=pc(P[sym].chg);c.className='c num '+cls(P[sym].chg);if(old&&old!==p){row.classList.remove('flashU','flashD');void row.offsetWidth;row.classList.add(p>old?'flashU':'flashD')}}
-  if(sym===S.sym){$('hPx').textContent=fp(p);const h=$('hCh');h.textContent=pc(P[sym].chg);h.className='ch '+cls(P[sym].chg);h.style.background=P[sym].chg>=0?'var(--upd)':'var(--dnd)';document.title=`${sym} ${fp(p)} · Wall Street Trading`}
-  triggers(sym,p);if(!rq){rq=true;requestAnimationFrame(()=>{rq=false;renderStats();if(btab==='pos')renderBottom();preview()})}}
+  if(sym===S.sym){$('hPx').textContent=fp(p);const h=$('hCh');h.textContent=pc(P[sym].chg);h.className='ch '+cls(P[sym].chg);h.style.background=P[sym].chg>=0?'var(--upd)':'var(--dnd)';document.title=`${label(sym)} ${fp(p)} · Wall Street Trading`}
+  triggers(sym,p,old);if(!rq){rq=true;requestAnimationFrame(()=>{rq=false;renderStats();if(btab==='pos')renderBottom();preview()})}}
 
 /* ================= TRADING ENGINE ================= */
 const liqPx=(side,e,lev)=>lev>1?(side==='long'?e*(1-0.95/lev):e*(1+0.95/lev)):(side==='short'?e*1.95:0);
-const upnl=p=>{const c=P[p.sym]?P[p.sym].p:p.entry;return(p.side==='long'?c-p.entry:p.entry-c)*p.qty};
+const upnl=p=>{const c=P[p.sym]&&P[p.sym].p?P[p.sym].p:p.entry;return(p.side==='long'?c-p.entry:p.entry-c)*p.qty};
+const impact=(sym,notional)=>{const L=P[sym]&&P[sym].liq;return L?Math.min(.5,notional/(L/2)):.01};
 function equity(){return S.cash+S.positions.reduce((a,p)=>a+p.margin+upnl(p),0)+S.orders.reduce((a,o)=>a+o.margin,0)}
-function openPos(o,px){const notional=o.margin*o.lev,qty=notional/px,f=notional*fee(o.kind);
-  const pos={id:uid(),sym:o.sym,kind:o.kind,side:o.side,qty,entry:px,margin:o.margin,lev:o.lev,sl:o.sl||0,tp:o.tp||0,liq:liqPx(o.side,px,o.lev),fee:f,t:Date.now()};
-  S.positions.push(pos);S.cash-=f;toast(`<b>${o.side==='long'?'LONG':'SHORT'} ${esc(o.sym)}</b> deschis la ${fp(px)}<br><span class="mut">${qty.toPrecision(5)} unități · ${o.lev}x · ${usd(notional)}</span>`,o.side==='long'?'up':'dn');return pos}
-function closePos(id,px,reason='Manual',frac=1){const p=S.positions.find(x=>x.id===id);if(!p)return;const q=p.qty*frac,m=p.margin*frac;
-  let pnl=(p.side==='long'?px-p.entry:p.entry-px)*q;const f=q*px*fee(p.kind);let back=m+pnl-f;if(reason==='Lichidare'||back<0)back=Math.max(0,back);
+function openPos(o,px){const notional=o.margin*o.lev;let imp=0;if(o.kind==='meme'){imp=impact(o.sym,notional);px=px*(1+imp)}const qty_=notional/px,f=notional*fee(o.kind);
+  if(o.kind==='meme')keep(o.sym);
+  const pos={id:uid(),sym:o.sym,kind:o.kind,side:o.side,qty:qty_,entry:px,margin:o.margin,lev:o.lev,sl:o.sl||0,tp:o.tp||0,liq:liqPx(o.side,px,o.lev),fee:f,t:Date.now()};
+  S.positions.push(pos);S.cash-=f;beep(o.side==='long'?880:520);
+  toast(`<b>${o.side==='long'?'LONG':'SHORT'} ${esc(label(o.sym))}</b> deschis la ${fp(px)}<br><span class="mut">${qty(qty_)} unități · ${o.lev}x · ${usd(notional)}${imp>.001?' · impact '+(imp*100).toFixed(2)+'%':''}</span>`,o.side==='long'?'up':'dn');return pos}
+function closePos(id,px,reason='Manual',frac=1){const p=S.positions.find(x=>x.id===id);if(!p||!px)return;const q=p.qty*frac,m=p.margin*frac;
+  if(p.kind==='meme'&&reason!=='Lichidare')px=px*(1-impact(p.sym,q*px));
+  const pnl=(p.side==='long'?px-p.entry:p.entry-px)*q;const f=q*px*fee(p.kind);let back=m+pnl-f;if(back<0)back=0;
   S.cash+=back;const net=back-m-p.fee*frac;
-  S.history.unshift({sym:p.sym,side:p.side,qty:q,entry:p.entry,exit:px,lev:p.lev,pnl:net,pct:net/m*100,reason,t0:p.t,t1:Date.now()});S.history=S.history.slice(0,300);
+  S.history.unshift({sym:p.sym,lbl:label(p.sym),kind:p.kind,side:p.side,qty:q,entry:p.entry,exit:px,lev:p.lev,pnl:net,pct:net/m*100,reason,t0:p.t,t1:Date.now()});S.history=S.history.slice(0,500);
   if(frac>=0.999)S.positions=S.positions.filter(x=>x.id!==id);else{p.qty-=q;p.margin-=m;p.fee-=p.fee*frac}
-  toast(`<b>${esc(p.sym)} închis</b> · ${reason}<br><span class="${cls(net)}">${usd(net,true)} (${pc(net/m*100)})</span>`,net>=0?'up':'dn');snap(true);save();renderAll()}
-function triggers(sym,p){let ch=false;
+  beep(net>=0?1040:330);toast(`<b>${esc(label(p.sym))} închis</b> · ${esc(reason)}<br><span class="${cls(net)}">${usd(net,true)} (${pc(net/m*100)})</span>`,net>=0?'up':'dn');snap(true);save();renderAll()}
+function triggers(sym,p,old){let ch=false;
   for(const o of [...S.orders]){if(o.sym!==sym)continue;const hit=o.type==='limit'?(o.side==='long'?p<=o.price:p>=o.price):(o.side==='long'?p>=o.price:p<=o.price);
-    if(hit){S.orders=S.orders.filter(x=>x!==o);const f=o.margin*o.lev*fee(o.kind);if(S.cash<f){S.cash+=o.margin;toast('Ordin anulat: cash insuficient pentru comision','dn')}else{openPos(o,o.type==='limit'?o.price:p);toast(`Ordinul ${o.type.toUpperCase()} pe ${esc(sym)} a fost executat`,'')}ch=true}}
+    if(hit){S.orders=S.orders.filter(x=>x!==o);const f=o.margin*o.lev*fee(o.kind);if(S.cash<f){S.cash+=o.margin;toast('Ordin anulat: cash insuficient pentru comision','dn')}else{S.cash+=0;openPos(o,o.type==='limit'?o.price:p);toast(`Ordinul ${o.type.toUpperCase()} pe ${esc(label(sym))} a fost executat`)}ch=true}}
   for(const x of [...S.positions]){if(x.sym!==sym)continue;const L=x.side==='long';
     if(x.liq&&(L?p<=x.liq:p>=x.liq)){closePos(x.id,x.liq,'Lichidare');continue}
     if(x.sl&&(L?p<=x.sl:p>=x.sl)){closePos(x.id,p,'Stop-loss');continue}
-    if(x.tp&&(L?p>=x.tp:p<=x.tp)){closePos(x.id,p,'Take-profit')}}
+    if(x.tp&&(L?p>=x.tp:p<=x.tp))closePos(x.id,p,'Take-profit')}
+  for(const a of [...S.alerts]){if(a.sym!==sym)continue;if(a.dir==='up'?p>=a.price:p<=a.price){S.alerts=S.alerts.filter(x=>x!==a);beep(1320);toast(`<b>Alertă: ${esc(label(sym))}</b> a ${a.dir==='up'?'urcat la':'coborât la'} ${fp(p)}`,a.dir==='up'?'up':'dn');ch=true}}
   if(ch){save();renderAll()}}
-function snap(force){const t=Math.floor(Date.now()/1000),e=equity(),l=S.equity[S.equity.length-1];if(l&&t<=l.time)return;if(!force&&l&&t-l.time<60)return;S.equity.push({time:t,value:+e.toFixed(2)});if(S.equity.length>2000)S.equity.shift();save()}
+function snap(force){const t=Math.floor(Date.now()/1000),e=equity(),l=S.equity[S.equity.length-1];if(l&&t<=l.time)return;if(!force&&l&&t-l.time<60)return;S.equity.push({time:t,value:+e.toFixed(2)});if(S.equity.length>3000)S.equity.shift();save()}
 setInterval(()=>snap(false),60000);
 
 /* ================= ORDER PANEL ================= */
 const F={side:'long',type:'market'};
-function maxLev(){return S.kind==='crypto'?20:4}
 function readF(){return{amt:+$('iAmt').value||0,lev:+$('iLev').value,sl:+$('iSL').value||0,tp:+$('iTP').value||0,px:+$('iPrice').value||0}}
-function preview(){const p=P[S.sym]&&P[S.sym].p;const r=readF();const px=F.type==='market'?p:(r.px||p);const L=F.side==='long';
-  $('go').className='go '+(L?'l':'s');$('go').textContent=(F.type==='market'?'':'Plasează ')+(L?'LONG':'SHORT')+' '+S.sym;
+function preview(){const q=P[S.sym],p=q&&q.p;const r=readF();const px=F.type==='market'?p:(r.px||p);const L=F.side==='long',meme=S.kind==='meme';
+  $('go').className='go '+(L?'l':'s');$('go').textContent=(F.type==='market'?'':'Plasează ')+(meme?'CUMPĂRĂ ':(L?'LONG ':'SHORT '))+label(S.sym);
   if(!px){$('prev').innerHTML='<span>Aștept prețul…</span><b></b>';return}
-  const n=r.amt*r.lev,q=n/px,f=n*fee(S.kind),lq=liqPx(F.side,px,r.lev);
-  const rows=[['Preț execuție',fp(px)],['Valoare poziție',usd(n)],['Cantitate',q?q.toPrecision(6):'—'],['Comision',usd(f)],['Preț lichidare',lq?fp(lq):'niciunul'],['Risc până la SL',r.sl?usd(Math.abs((L?px-r.sl:r.sl-px)*q)):'—']];
-  if(r.tp)rows.push(['Profit la TP',usd(Math.abs((L?r.tp-px:px-r.tp)*q))]);
+  const n=r.amt*r.lev,imp=meme?impact(S.sym,n):0,ex=px*(1+imp),qq=n/ex,f=n*fee(S.kind),lq=liqPx(F.side,px,r.lev);
+  const rows=[['Preț execuție',fp(ex)],['Valoare poziție',usd(n)],['Cantitate',qq?qty(qq):'—'],['Comision',usd(f)+(meme?' (0,3% DEX)':'')]];
+  if(meme)rows.push(['Impact preț',`<span class="${imp>.03?'dn':imp>.01?'or':'up'}">${(imp*100).toFixed(2)}%</span>`],['Lichiditate pool',kf(q.liq||0)]);else rows.push(['Preț lichidare',lq?fp(lq):'niciunul']);
+  rows.push(['Risc până la SL',r.sl?usd(Math.abs((L?ex-r.sl:r.sl-ex)*qq)):'—']);if(r.tp)rows.push(['Profit la TP',usd(Math.abs((L?r.tp-ex:ex-r.tp)*qq))]);
   $('prev').innerHTML=rows.map(([a,b])=>`<span>${a}</span><b>${b}</b>`).join('');
-  const T={long:`<b>Long</b> = cumperi acum, speri să vinzi mai scump. Câștigi când ${esc(S.sym)} urcă.`,short:`<b>Short</b> = vinzi acum „împrumutat”, speri să răscumperi mai ieftin. Câștigi când ${esc(S.sym)} scade.`};
-  const ty={market:' Ordinul <b>Market</b> se execută imediat la prețul curent.',limit:` Ordinul <b>Limit</b> așteaptă un preț ${L?'mai mic':'mai mare'} decât cel actual.`,stop:` Ordinul <b>Stop</b> intră doar când prețul ${L?'urcă peste':'scade sub'} nivelul ales (breakout).`};
-  $('tip').innerHTML=T[F.side]+ty[F.type]+(r.lev>1?` Cu levier <b>${r.lev}x</b>, o mișcare de ${(100/r.lev).toFixed(1)}% împotriva ta îți șterge marja.`:'')}
+  const lb=esc(label(S.sym));let t;
+  if(meme)t=`<b>Memecoin pe DEX</b>: cumperi direct din pool-ul de lichiditate, deci doar long (spot), fără levier. Cu cât suma e mai mare față de lichiditate, cu atât plătești mai scump (<b>impact de preț</b>), iar la vânzare pierzi din nou impactul.`;
+  else t=(L?`<b>Long</b> = cumperi acum, speri să vinzi mai scump. Câștigi când ${lb} urcă.`:`<b>Short</b> = vinzi acum „împrumutat”, speri să răscumperi mai ieftin. Câștigi când ${lb} scade.`);
+  t+={market:' Ordinul <b>Market</b> se execută imediat.',limit:` Ordinul <b>Limit</b> așteaptă un preț ${L?'mai mic':'mai mare'} decât cel actual.`,stop:` Ordinul <b>Stop</b> intră doar când prețul ${L?'urcă peste':'scade sub'} nivelul ales.`}[F.type];
+  if(r.lev>1)t+=` Cu levier <b>${r.lev}x</b>, o mișcare de ${(95/r.lev).toFixed(1)}% împotriva ta îți șterge marja.`;$('tip').innerHTML=t}
 function submit(){const r=readF(),p=P[S.sym]&&P[S.sym].p,L=F.side==='long',e=$('oErr');e.textContent='';
   if(!p)return e.textContent='Încă nu am prețul acestui simbol.';
   if(r.amt<1)return e.textContent='Suma minimă este $1.';
@@ -451,59 +639,114 @@ function submit(){const r=readF(),p=P[S.sym]&&P[S.sym].p,L=F.side==='long',e=$('
   if(r.tp&&(L?r.tp<=px:r.tp>=px))return e.textContent=`Take-profit-ul trebuie să fie ${L?'peste':'sub'} prețul de intrare.`;
   const f=r.amt*r.lev*fee(S.kind);if(r.amt+f>S.cash+1e-9)return e.textContent=`Cash insuficient. Ai ${usd(S.cash)} disponibil.`;
   if(S.kind==='stock'&&F.type==='market'&&!nyOpen())return e.textContent='Bursa din New York e închisă (09:30–16:00 ET, L–V). Folosește un ordin Limit sau Stop, sau tranzacționează crypto 24/7.';
+  if(S.kind==='meme'&&impact(S.sym,r.amt)>.15)return e.textContent=`Suma e prea mare pentru lichiditatea pool-ului (impact ${(impact(S.sym,r.amt)*100).toFixed(0)}%). Încearcă o sumă mai mică.`;
   const o={id:uid(),sym:S.sym,kind:S.kind,side:F.side,type:F.type,price:px,margin:r.amt,lev:r.lev,sl:r.sl,tp:r.tp,t:Date.now()};
-  S.cash-=r.amt;if(F.type==='market'){S.cash+=0;openPos(o,p)}else{S.orders.push(o);toast(`Ordin ${F.type.toUpperCase()} plasat pe ${esc(S.sym)} la ${fp(px)}`)}
+  S.cash-=r.amt;if(S.kind==='meme')keep(S.sym);if(F.type==='market')openPos(o,p);else{S.orders.push(o);toast(`Ordin ${F.type.toUpperCase()} plasat pe ${esc(label(S.sym))} la ${fp(px)}`)}
   $('iSL').value='';$('iTP').value='';snap(true);save();renderAll()}
 
 /* ================= RENDER ================= */
-function renderWatch(){const l=S.watch[S.tab];
-  $('wl').innerHTML=(S.tab==='stock'&&!S.key?`<div class="note">Acțiunile au nevoie de o cheie gratuită Twelve Data. <a href="#" id="needKey">Adaug-o acum</a>.</div>`:'')+
-  l.map(s=>{const q=P[s]||{};return`<div class="wr${s===S.sym?' on':''}" data-s="${esc(s)}" tabindex="0"><span class="s">${esc(s.replace(/USDT$/,''))}</span><span class="p">${fp(q.p)}</span><span class="n">${esc(nm(s))}</span><span class="c num ${cls(q.chg||0)}">${q.chg!=null?pc(q.chg):'—'}</span><button class="x" data-rm="${esc(s)}" aria-label="Elimină">×</button></div>`}).join('')}
-function renderTape(){const all=[...S.watch.crypto,...S.watch.stock].filter(s=>P[s]);const h=all.map(s=>`<span><b>${esc(s.replace(/USDT$/,''))}</b>${fp(P[s].p)} <span class="${cls(P[s].chg)}">${P[s].chg>=0?'▲':'▼'} ${Math.abs(P[s].chg).toFixed(2)}%</span></span>`).join('');$('tape').innerHTML=h+h}
-setInterval(renderTape,5000);
+const wrow=(s,extra='')=>{const q=P[s]||{};return`<div class="wr${s===S.sym?' on':''}" data-s="${esc(s)}" tabindex="0">${icon(s)}<span class="s">${esc(label(s))}${extra}</span><span class="p">${fp(q.p)}</span><span class="n">${esc(nm(s))}</span><span class="c num ${cls(q.chg||0)}">${q.chg!=null?pc(q.chg):'—'}</span>${S.tab!=='top'?`<button class="x" data-rm="${esc(s)}" aria-label="Elimină">×</button>`:''}</div>`};
+function renderWatch(){document.querySelectorAll('#wtabs button').forEach(x=>x.classList.toggle('on',x.dataset.k===S.tab));
+  $('addBox').style.display=S.tab==='top'?'none':'';$('addIn').placeholder={crypto:'Adaugă: LINK, PEPE…',meme:'Caută memecoin: bonk, wif…',stock:'Adaugă: NVDA, KO…'}[S.tab]||'';
+  if(S.tab==='top'){$('wl').innerHTML=TOP.g.length?`<div class="grp">Cei mai mari câștigători 24h · Binance</div>${TOP.g.map(t=>wrow(t.s)).join('')}<div class="grp">Cele mai mari scăderi 24h</div>${TOP.l.map(t=>wrow(t.s)).join('')}`:'<div class="note">Se încarcă topul…</div>';return}
+  const l=S.watch[S.tab];let h='';
+  if(S.tab==='stock'&&!S.key)h+=`<div class="note">Acțiunile au nevoie de o cheie gratuită Twelve Data. <button id="needKey">Adaug-o acum</button>.</div>`;
+  if(S.tab==='meme')h+=`<div class="note">Memecoins reale de pe DEX-uri. Descoperă altele în <a href="#meme-radar">Meme Radar</a>.</div>`;
+  $('wl').innerHTML=h+(l.length?l.map(s=>wrow(s)).join(''):S.tab==='meme'?'<div class="note">Se încarcă memecoins populare…</div>':'')}
+function renderTape(){const all=[...S.watch.crypto,...S.watch.meme,...S.watch.stock].filter(s=>P[s]&&P[s].p);const h=all.map(s=>`<span><b>${esc(label(s))}</b>${fp(P[s].p)} <span class="${cls(P[s].chg)}">${P[s].chg>=0?'▲':'▼'} ${Math.abs(P[s].chg||0).toFixed(2)}%</span></span>`).join('');$('tape').innerHTML=h+h}
+setInterval(renderTape,6000);
 function renderStats(){const e=equity(),u=S.positions.reduce((a,p)=>a+upnl(p),0),r=(e-S.start)/S.start*100;
   $('sEq').textContent=usd(e);$('sCash').textContent=usd(S.cash);$('sU').textContent=usd(u,true);$('sU').className='num '+cls(u);$('sR').textContent=pc(r);$('sR').className='num '+cls(r)}
+function renderMI(){const el=$('mi');if(!isDex(S.sym)){el.classList.remove('on');return}const q=P[S.sym]||{},m=M(S.sym),t=q.tx||{};el.classList.add('on');
+  el.innerHTML=`<span>Lichiditate<b>${kf(q.liq)}</b></span><span>MCap<b>${kf(q.mc)}</b></span><span>Vol 24h<b>${kf(q.vol)}</b></span><span>Vârstă<b>${ageF(m.created)}</b></span><span>Tranz. 24h<b><span class="up">${t.buys||0}</span>/<span class="dn">${t.sells||0}</span></b></span><span>5m<b class="${cls(q.m5)}">${pc(q.m5)}</b></span><span>1h<b class="${cls(q.h1)}">${pc(q.h1)}</b></span><span>6h<b class="${cls(q.h6)}">${pc(q.h6)}</b></span>${riskB(S.sym)}
+  <a href="${safeUrl(m.url)}" target="_blank" rel="noopener">DexScreener</a>${(m.links||[]).map(l=>`<a href="${safeUrl(l.u)}" target="_blank" rel="noopener">${esc(l.l)}</a>`).join('')}<button class="lk" id="cpCA" title="${esc(m.token)}">Copiază contract</button>`}
 let btab='pos';
 const dt=t=>new Date(t).toLocaleString('ro-RO',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
-function renderBottom(){const v=$('bview');$('closeAll').style.display=btab==='pos'&&S.positions.length?'':'none';
-  if(btab==='pos'){if(!S.positions.length){v.innerHTML='<div class="empty">Nicio poziție deschisă. Alege o piață și apasă Long sau Short.</div>';return}
+const tagK=k=>k==='meme'?'<span class="tag m">DEX</span>':'';
+function renderBottom(){const v=$('bview');$('closeAll').style.display=btab==='pos'&&S.positions.length?'':'none';$('csvB').style.display=btab==='hist'&&S.history.length?'':'none';
+  if(btab==='pos'){if(!S.positions.length){v.innerHTML='<div class="empty">Nicio poziție deschisă. Alege o piață și apasă Long, Short sau Cumpără.</div>';return}
     v.innerHTML=`<div class="tbl"><table><thead><tr><th>Simbol</th><th>Cantitate</th><th>Intrare</th><th>Preț acum</th><th>Marjă</th><th>Lichidare</th><th>SL / TP</th><th>P&amp;L</th><th></th></tr></thead><tbody>${S.positions.map(p=>{const u=upnl(p),c=P[p.sym]&&P[p.sym].p;
-      return`<tr><td class="sym" data-go="${esc(p.sym)}">${esc(p.sym)}<span class="tag ${p.side==='long'?'l':'s'}">${p.side==='long'?'LONG':'SHORT'} ${p.lev}x</span></td><td>${p.qty.toPrecision(5)}</td><td>${fp(p.entry)}</td><td>${fp(c)}</td><td>${usd(p.margin)}</td><td>${p.liq?fp(p.liq):'—'}</td><td>${p.sl?fp(p.sl):'—'} / ${p.tp?fp(p.tp):'—'}</td><td class="${cls(u)}">${usd(u,true)}<br><small>${pc(u/p.margin*100)}</small></td><td><button class="sm" data-half="${p.id}">50%</button><button class="sm" data-close="${p.id}">Închide</button></td></tr>`}).join('')}</tbody></table></div>`}
+      return`<tr><td class="sym" data-go="${esc(p.sym)}">${esc(label(p.sym))}<span class="tag ${p.side==='long'?'l':'s'}">${p.side==='long'?'LONG':'SHORT'} ${p.lev}x</span>${tagK(p.kind)}</td><td>${qty(p.qty)}</td><td>${fp(p.entry)}</td><td>${fp(c)}</td><td>${usd(p.margin)}</td><td>${p.liq?fp(p.liq):'—'}</td><td>${p.sl?fp(p.sl):'—'} / ${p.tp?fp(p.tp):'—'}</td><td class="${cls(u)}">${usd(u,true)}<br><small>${pc(u/p.margin*100)}</small></td><td><button class="sm" data-half="${p.id}">50%</button><button class="sm" data-close="${p.id}">Închide</button></td></tr>`}).join('')}</tbody></table></div>`}
   else if(btab==='ord'){if(!S.orders.length){v.innerHTML='<div class="empty">Niciun ordin Limit sau Stop în așteptare.</div>';return}
-    v.innerHTML=`<div class="tbl"><table><thead><tr><th>Simbol</th><th>Tip</th><th>Preț țintă</th><th>Preț acum</th><th>Marjă</th><th>Levier</th><th>Plasat</th><th></th></tr></thead><tbody>${S.orders.map(o=>`<tr><td class="sym" data-go="${esc(o.sym)}">${esc(o.sym)}<span class="tag ${o.side==='long'?'l':'s'}">${o.side==='long'?'BUY':'SELL'}</span></td><td>${o.type.toUpperCase()}</td><td>${fp(o.price)}</td><td>${fp(P[o.sym]&&P[o.sym].p)}</td><td>${usd(o.margin)}</td><td>${o.lev}x</td><td>${dt(o.t)}</td><td><button class="sm" data-cancel="${o.id}">Anulează</button></td></tr>`).join('')}</tbody></table></div>`}
+    v.innerHTML=`<div class="tbl"><table><thead><tr><th>Simbol</th><th>Tip</th><th>Preț țintă</th><th>Preț acum</th><th>Marjă</th><th>Levier</th><th>Plasat</th><th></th></tr></thead><tbody>${S.orders.map(o=>`<tr><td class="sym" data-go="${esc(o.sym)}">${esc(label(o.sym))}<span class="tag ${o.side==='long'?'l':'s'}">${o.side==='long'?'BUY':'SELL'}</span>${tagK(o.kind)}</td><td>${o.type.toUpperCase()}</td><td>${fp(o.price)}</td><td>${fp(P[o.sym]&&P[o.sym].p)}</td><td>${usd(o.margin)}</td><td>${o.lev}x</td><td>${dt(o.t)}</td><td><button class="sm" data-cancel="${o.id}">Anulează</button></td></tr>`).join('')}</tbody></table></div>`}
+  else if(btab==='alr'){if(!S.alerts.length){v.innerHTML='<div class="empty">Nicio alertă. Apasă „+ Alertă preț” deasupra graficului.</div>';return}
+    v.innerHTML=`<div class="tbl"><table><thead><tr><th>Simbol</th><th>Condiție</th><th>Preț țintă</th><th>Preț acum</th><th>Distanță</th><th>Creată</th><th></th></tr></thead><tbody>${S.alerts.map(a=>{const c=P[a.sym]&&P[a.sym].p;return`<tr><td class="sym" data-go="${esc(a.sym)}">${esc(label(a.sym))}${tagK(kindOf(a.sym))}</td><td style="font-family:Inter">${a.dir==='up'?'urcă peste':'scade sub'}</td><td>${fp(a.price)}</td><td>${fp(c)}</td><td>${c?pc((a.price-c)/c*100):'—'}</td><td>${dt(a.t)}</td><td><button class="sm" data-delal="${a.id}">Șterge</button></td></tr>`}).join('')}</tbody></table></div>`}
   else if(btab==='hist'){if(!S.history.length){v.innerHTML='<div class="empty">Încă nu ai închis nicio tranzacție.</div>';return}
-    v.innerHTML=`<div class="tbl"><table><thead><tr><th>Simbol</th><th>Intrare</th><th>Ieșire</th><th>Cantitate</th><th>Motiv</th><th>Deschis</th><th>Închis</th><th>P&amp;L net</th></tr></thead><tbody>${S.history.map(h=>`<tr><td class="sym">${esc(h.sym)}<span class="tag ${h.side==='long'?'l':'s'}">${h.side==='long'?'LONG':'SHORT'} ${h.lev}x</span></td><td>${fp(h.entry)}</td><td>${fp(h.exit)}</td><td>${h.qty.toPrecision(5)}</td><td style="font-family:Inter">${esc(h.reason)}</td><td>${dt(h.t0)}</td><td>${dt(h.t1)}</td><td class="${cls(h.pnl)}">${usd(h.pnl,true)} <small>(${pc(h.pct)})</small></td></tr>`).join('')}</tbody></table></div>`}
+    v.innerHTML=`<div class="tbl"><table><thead><tr><th>Simbol</th><th>Intrare</th><th>Ieșire</th><th>Cantitate</th><th>Motiv</th><th>Deschis</th><th>Închis</th><th>P&amp;L net</th></tr></thead><tbody>${S.history.map(h=>`<tr><td class="sym">${esc(h.lbl||label(h.sym))}<span class="tag ${h.side==='long'?'l':'s'}">${h.side==='long'?'LONG':'SHORT'} ${h.lev}x</span>${tagK(h.kind)}</td><td>${fp(h.entry)}</td><td>${fp(h.exit)}</td><td>${qty(h.qty)}</td><td style="font-family:Inter">${esc(h.reason)}</td><td>${dt(h.t0)}</td><td>${dt(h.t1)}</td><td class="${cls(h.pnl)}">${usd(h.pnl,true)} <small>(${pc(h.pct)})</small></td></tr>`).join('')}</tbody></table></div>`}
   else{const H=S.history,w=H.filter(h=>h.pnl>0),real=H.reduce((a,h)=>a+h.pnl,0),best=H.length?Math.max(...H.map(h=>h.pnl)):0,worst=H.length?Math.min(...H.map(h=>h.pnl)):0,gw=w.reduce((a,h)=>a+h.pnl,0),gl=-H.filter(h=>h.pnl<0).reduce((a,h)=>a+h.pnl,0);
+    const eqv=S.equity.map(x=>x.value);let pk=-Infinity,dd=0;eqv.forEach(x=>{pk=Math.max(pk,x);dd=Math.max(dd,(pk-x)/pk*100)});
     v.innerHTML=`<div class="perf"><div id="eq"></div><div class="kpis">
       <div class="kpi"><span>Valoare cont</span><b>${usd(equity())}</b></div><div class="kpi"><span>Profit realizat</span><b class="${cls(real)}">${usd(real,true)}</b></div>
       <div class="kpi"><span>Tranzacții închise</span><b>${H.length}</b></div><div class="kpi"><span>Rată de câștig</span><b>${H.length?(w.length/H.length*100).toFixed(0)+'%':'—'}</b></div>
       <div class="kpi"><span>Cea mai bună</span><b class="up">${usd(best,true)}</b></div><div class="kpi"><span>Cea mai slabă</span><b class="dn">${usd(worst,true)}</b></div>
-      <div class="kpi"><span>Profit factor</span><b>${gl?(gw/gl).toFixed(2):'—'}</b></div><div class="kpi"><span>Capital inițial</span><b>${usd(S.start)}</b></div></div></div>`;
+      <div class="kpi"><span>Profit factor</span><b>${gl?(gw/gl).toFixed(2):'—'}</b></div><div class="kpi"><span>Drawdown maxim</span><b class="dn">${dd?'-'+dd.toFixed(1)+'%':'—'}</b></div></div></div>`;
     if(LW){eqChart&&eqChart.remove();eqChart=LW.createChart($('eq'),{autoSize:true,layout:{background:{type:'solid',color:'transparent'},textColor:'#8592a3',fontFamily:'JetBrains Mono',fontSize:11},grid:{vertLines:{visible:false},horzLines:{color:'rgba(255,255,255,.04)'}},rightPriceScale:{borderVisible:false},timeScale:{borderVisible:false,timeVisible:true}});
-      eqS=eqChart.addAreaSeries({lineColor:'#d4af37',topColor:'rgba(212,175,55,.35)',bottomColor:'rgba(212,175,55,0)',lineWidth:2});snap(true);eqS.setData(S.equity);eqChart.timeScale().fitContent()}}}
-function renderHead(){$('hSym').textContent=S.sym;$('hKind').textContent=S.kind==='crypto'?'CRYPTO · 24/7':'ACȚIUNE · NYSE/NASDAQ';$('oSym').textContent=S.sym;const q=P[S.sym];$('hPx').textContent=q?fp(q.p):'—';$('hCh').textContent=q?pc(q.chg):'—';$('hCh').className='ch '+cls(q?q.chg:0);
-  const lv=$('iLev');lv.max=maxLev();if(+lv.value>maxLev())lv.value=maxLev();$('levV').textContent=lv.value+'x';
+      const s=eqChart.addAreaSeries({lineColor:'#d4af37',topColor:'rgba(212,175,55,.35)',bottomColor:'rgba(212,175,55,0)',lineWidth:2});snap(true);s.setData(S.equity);eqChart.timeScale().fitContent()}}}
+function renderHead(){$('hSym').innerHTML=(isDex(S.sym)&&M(S.sym).icon?`<img class="ic" src="${safeUrl(M(S.sym).icon)}" alt="">`:'')+esc(label(S.sym))+(isDex(S.sym)?`<span class="mut" style="font:500 14px Inter">/ ${esc(M(S.sym).quote||'USD')}</span>`:'');
+  const k=$('hKind');k.textContent={crypto:'CRYPTO · BINANCE · 24/7',stock:'ACȚIUNE · NYSE/NASDAQ',meme:'MEMECOIN · '+String(M(S.sym).chain||'').toUpperCase()+' · '+String(M(S.sym).dex||'DEX').toUpperCase()}[S.kind];k.className='kind'+(S.kind==='meme'?' meme':'');
+  $('oSym').textContent=label(S.sym);const q=P[S.sym];$('hPx').textContent=q?fp(q.p):'—';$('hCh').textContent=q?pc(q.chg):'—';$('hCh').className='ch '+cls(q?q.chg:0);
+  const lv=$('iLev');lv.max=maxLev();if(+lv.value>maxLev())lv.value=maxLev();$('levV').textContent=lv.value+'x';$('levBox').style.display=maxLev()>1?'':'none';
+  const meme=S.kind==='meme';$('bShort').disabled=meme;$('bShort').title=meme?'Pe DEX poți doar cumpăra (spot), nu poți vinde în lipsă':'';if(meme&&F.side==='short'){F.side='long';document.querySelectorAll('.side button').forEach(x=>x.classList.toggle('on',x.dataset.side==='long'))}
   $('tfs').innerHTML=Object.keys(TF).map(t=>`<button data-tf="${t}" class="${t===S.tf?'on':''}">${t}</button>`).join('');
-  document.querySelectorAll('[data-ind]').forEach(b=>b.classList.toggle('on',!!S.ind[b.dataset.ind]))}
+  document.querySelectorAll('[data-ind]').forEach(b=>b.classList.toggle('on',!!S.ind[b.dataset.ind]));$('cBook').style.display=S.kind==='crypto'?'':'none';$('cDex').style.display=meme?'':'none';renderMI()}
 function renderAll(){renderWatch();renderHead();renderStats();renderBottom();preview();drawLines();renderTape()}
+
+/* ================= RADAR ================= */
+const RD={tab:'trend',chain:'all',q:'',rows:[],sort:'vol',dir:-1,t:0,busy:false};
+async function loadRadar(force){if(RD.busy)return;if(!force&&Date.now()-RD.t<25000&&RD.rows.length)return renderRadar();RD.busy=true;$('rInfo').textContent='Se încarcă date live de pe DEX-uri…';if(!RD.rows.length)$('rt').innerHTML='<div class="empty">Scanez DEX-urile…</div>';
+  try{let pairs=[];
+    if(RD.tab==='search'){if(!RD.q){RD.rows=[];RD.busy=false;$('rt').innerHTML='<div class="empty">Scrie un nume, un simbol sau o adresă de contract.</div>';$('rInfo').textContent='';return}pairs=(await ds('/latest/dex/search?q='+encodeURIComponent(RD.q))).pairs||[]}
+    else{const list=await ds({trend:'/token-boosts/top/v1',boost:'/token-boosts/latest/v1',new:'/token-profiles/latest/v1'}[RD.tab]);const seen=new Set(),by={};
+      (Array.isArray(list)?list:[]).forEach(t=>{const k=t.chainId+':'+t.tokenAddress;if(!t.tokenAddress||seen.has(k)||seen.size>=90)return;seen.add(k);(by[t.chainId]=by[t.chainId]||[]).push(t.tokenAddress);if(t.icon)MM['icon:'+k]=t.icon});
+      const jobs=[];for(const c in by)for(let i=0;i<by[c].length;i+=30)jobs.push(ds(`/tokens/v1/${c}/${by[c].slice(i,i+30).join(',')}`).catch(()=>[]));(await Promise.all(jobs)).forEach(a=>{if(Array.isArray(a))pairs.push(...a)})}
+    const best={};pairs.forEach(p=>{if(!p||!p.baseToken||!p.priceUsd)return;const k=p.chainId+':'+p.baseToken.address;if(!best[k]||((p.liquidity||{}).usd||0)>((best[k].liquidity||{}).usd||0))best[k]=p});
+    RD.rows=Object.values(best).map(p=>{if(!(p.info&&p.info.imageUrl)&&MM['icon:'+p.chainId+':'+p.baseToken.address])p.info=Object.assign({},p.info,{imageUrl:MM['icon:'+p.chainId+':'+p.baseToken.address]});return applyPair(p,true)}).filter(Boolean);
+    RD.t=Date.now();$('rInfo').textContent=`${RD.rows.length} monede · actualizat ${new Date().toLocaleTimeString('ro-RO')}`}
+  catch(e){$('rInfo').textContent='Nu am putut contacta DexScreener: '+e.message}
+  RD.busy=false;renderRadar()}
+const RS={vol:id=>P[id].vol,liq:id=>P[id].liq,mc:id=>P[id].mc,m5:id=>P[id].m5||0,h1:id=>P[id].h1||0,h6:id=>P[id].h6||0,h24:id=>P[id].chg||0,age:id=>-(M(id).created||0),tx:id=>((P[id].tx||{}).buys||0)+((P[id].tx||{}).sells||0)};
+function renderRadar(){const chains=[...new Set(RD.rows.map(id=>M(id).chain))].filter(Boolean);if(RD.chain!=='all'&&!chains.includes(RD.chain))RD.chain='all';
+  $('chains').innerHTML=['all',...chains].map(c=>`<button data-c="${esc(c)}" class="${c===RD.chain?'on':''}">${c==='all'?'Toate':esc(c)}</button>`).join('');
+  const rows=RD.rows.filter(id=>RD.chain==='all'||M(id).chain===RD.chain).sort((a,b)=>RD.dir*((RS[RD.sort](a)||0)-(RS[RD.sort](b)||0)));
+  if(!rows.length){if(RD.tab!=='search')$('rt').innerHTML='<div class="empty">Nicio monedă găsită.</div>';return}
+  const th=(k,t)=>`<th><button data-sort="${k}" class="${RD.sort===k?'on':''}">${t}${RD.sort===k?(RD.dir<0?' ↓':' ↑'):''}</button></th>`;
+  $('rt').innerHTML=`<table><thead><tr><th>Token</th><th>Preț</th>${th('age','Vârstă')}${th('tx','Tranz. 24h')}${th('vol','Volum 24h')}${th('m5','5m')}${th('h1','1h')}${th('h6','6h')}${th('h24','24h')}${th('liq','Lichiditate')}${th('mc','MCap')}<th>Risc</th><th></th></tr></thead><tbody>${rows.map((id,i)=>{const q=P[id],m=M(id),t=q.tx||{},st=S.watch.meme.includes(id);
+    return`<tr><td><div class="tk"><span class="mut num" style="width:20px">${i+1}</span>${icon(id)}<span><b>${esc(m.sym)}</b><span class="chn">${esc(m.chain)}</span><small>${esc(m.name)}</small></span></div></td><td>${fp(q.p)}</td><td>${ageF(m.created)}</td><td><span class="up">${t.buys||0}</span> / <span class="dn">${t.sells||0}</span></td><td>${kf(q.vol)}</td>
+    <td class="${cls(q.m5)}">${pc(q.m5)}</td><td class="${cls(q.h1)}">${pc(q.h1)}</td><td class="${cls(q.h6)}">${pc(q.h6)}</td><td class="${cls(q.chg)}">${pc(q.chg)}</td><td>${kf(q.liq)}</td><td>${kf(q.mc)}</td><td>${riskB(id)}</td>
+    <td><button class="star${st?' on':''}" data-star="${esc(id)}" aria-label="Urmărește" title="Adaugă la Meme watchlist">${st?'★':'☆'}</button><button class="sm" data-trade="${esc(id)}">Tranzacționează</button></td></tr>`}).join('')}</tbody></table>`}
+let radarT;
+function showView(){const r=location.hash==='#meme-radar';$('terminal').hidden=r;$('radar').hidden=!r;$('vT').classList.toggle('on',!r);$('vR').classList.toggle('on',r);clearInterval(radarT);
+  if(r){loadRadar();radarT=setInterval(()=>{if(!document.hidden)loadRadar(true)},30000)}else if(chart){requestAnimationFrame(()=>chart.timeScale().scrollToRealTime())}}
+window.addEventListener('hashchange',showView);
+$('rtabs').onclick=e=>{const b=e.target.closest('[data-r]');if(!b)return;RD.tab=b.dataset.r;RD.rows=[];$('rtabs').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));if(RD.tab==='search')$('rsIn').focus();loadRadar(true)};
+let rsT;$('rsIn').oninput=()=>{clearTimeout(rsT);rsT=setTimeout(()=>{RD.q=$('rsIn').value.trim();if(RD.tab!=='search'){RD.tab='search';$('rtabs').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.r==='search'))}loadRadar(true)},450)};
+$('chains').onclick=e=>{const b=e.target.closest('[data-c]');if(b){RD.chain=b.dataset.c;renderRadar()}};
+$('rRef').onclick=()=>loadRadar(true);
+$('rt').onclick=e=>{const s=e.target.closest('[data-sort]');if(s){const k=s.dataset.sort;RD.dir=RD.sort===k?-RD.dir:-1;RD.sort=k;renderRadar();return}
+  const st=e.target.closest('[data-star]');if(st){const id=st.dataset.star;if(S.watch.meme.includes(id)){S.watch.meme=S.watch.meme.filter(x=>x!==id)}else{keep(id);S.watch.meme.push(id);toast(`${esc(label(id))} adăugat la Meme watchlist`)}save();renderRadar();return}
+  const tr=e.target.closest('[data-trade]');if(tr){const id=tr.dataset.trade;keep(id);S.tab='meme';if(!S.watch.meme.includes(id))S.watch.meme.unshift(id);location.hash='#terminal';select(id,'meme')}};
 
 /* ================= ACTIONS ================= */
 function select(sym,kind){S.sym=sym;S.kind=kind||kindOf(sym);save();renderAll();loadChart()}
-document.querySelectorAll('#watch .tabs button').forEach(b=>b.onclick=()=>{S.tab=b.dataset.k;document.querySelectorAll('#watch .tabs button').forEach(x=>x.classList.toggle('on',x===b));$('addIn').placeholder=S.tab==='crypto'?'Adaugă: PEPE, LINK…':'Adaugă: NVDA, KO…';save();renderWatch()});
-$('wl').onclick=e=>{const rm=e.target.closest('[data-rm]');if(rm){e.stopPropagation();const s=rm.dataset.rm;if(S.positions.some(p=>p.sym===s))return toast('Ai o poziție deschisă pe '+esc(s),'dn');S.watch[S.tab]=S.watch[S.tab].filter(x=>x!==s);save();renderWatch();if(S.tab==='crypto')watchCrypto();return}
-  if(e.target.id==='needKey'){e.preventDefault();openM('mSet');return}const r=e.target.closest('.wr');if(r)select(r.dataset.s,S.tab)};
-$('wl').onkeydown=e=>{if(e.key==='Enter'){const r=e.target.closest('.wr');if(r)select(r.dataset.s,S.tab)}};
-async function addSym(){let s=$('addIn').value.trim().toUpperCase().replace(/[^A-Z0-9.\-]/g,'');if(!s)return;
-  if(S.tab==='crypto'){if(!/USDT$|BTC$|ETH$|USDC$/.test(s))s+='USDT';if(S.watch.crypto.includes(s))return select(s,'crypto');
-    try{const t=await bget('/api/v3/ticker/24hr?symbol='+s);S.watch.crypto.push(s);price(s,+t.lastPrice,+t.priceChangePercent);watchCrypto();select(s,'crypto')}catch(e){return toast('Simbolul '+esc(s)+' nu există pe Binance','dn')}}
+$('wtabs').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;S.tab=b.dataset.k;save();renderWatch();if(S.tab==='top')loadTop().then(()=>S.tab==='top'&&renderWatch());if(S.tab==='meme')seedMemes()};
+$('wl').onclick=e=>{const rm=e.target.closest('[data-rm]');if(rm){e.stopPropagation();const s=rm.dataset.rm;if(S.positions.some(p=>p.sym===s))return toast('Ai o poziție deschisă pe '+esc(label(s)),'dn');S.watch[S.tab]=S.watch[S.tab].filter(x=>x!==s);save();renderWatch();if(S.tab==='crypto')watchCrypto();return}
+  if(e.target.id==='needKey'){openM('mSet');return}const r=e.target.closest('.wr');if(r)select(r.dataset.s,S.tab==='top'?'crypto':S.tab)};
+$('wl').onkeydown=e=>{if(e.key==='Enter'){const r=e.target.closest('.wr');if(r)select(r.dataset.s,S.tab==='top'?'crypto':S.tab)}};
+async function addSym(){const raw=$('addIn').value.trim();if(!raw)return;
+  if(S.tab==='meme'){try{const p=await bestPair(raw);if(!p)throw 0;const id=applyPair(p);keep(id);if(!S.watch.meme.includes(id))S.watch.meme.unshift(id);$('addIn').value='';save();select(id,'meme')}catch(e){toast('Nu am găsit memecoin-ul „'+esc(raw)+'” pe DexScreener','dn')}return}
+  let s=raw.toUpperCase().replace(/[^A-Z0-9.\-]/g,'');
+  if(S.tab==='crypto'){if(!/(USDT|BTC|ETH|USDC|FDUSD)$/.test(s))s+='USDT';if(S.watch.crypto.includes(s))return select(s,'crypto');
+    try{const t=await bget('/api/v3/ticker/24hr?symbol='+s);S.watch.crypto.push(s);price(s,+t.lastPrice,+t.priceChangePercent);watchCrypto();select(s,'crypto')}catch(e){return toast('Simbolul '+esc(s)+' nu există pe Binance. Pentru memecoins folosește tab-ul Meme.','dn')}}
   else{if(!S.key)return openM('mSet');if(S.watch.stock.includes(s))return select(s,'stock');
-    try{const q=await td('quote',{symbol:s});if(q.close==null)throw 0;S.watch.stock.push(s);P[s]={open:!!q.is_market_open,prev:+q.previous_close};price(s,+q.close,+q.percent_change);select(s,'stock')}catch(e){return toast('Nu am găsit acțiunea '+esc(s)+(e&&e.message?' — '+esc(e.message):''),'dn')}}
+    try{const q=await td('quote',{symbol:s});if(q.close==null)throw 0;S.watch.stock.push(s);P[s]={prev:+q.previous_close};price(s,+q.close,+q.percent_change);select(s,'stock')}catch(e){return toast('Nu am găsit acțiunea '+esc(s)+(e&&e.message?' — '+esc(e.message):''),'dn')}}
   $('addIn').value='';save()}
 $('addB').onclick=addSym;$('addIn').onkeydown=e=>{if(e.key==='Enter')addSym()};
 $('tfs').onclick=e=>{const b=e.target.closest('[data-tf]');if(!b)return;S.tf=b.dataset.tf;save();renderHead();loadChart()};
-document.querySelectorAll('[data-ind]').forEach(b=>b.onclick=()=>{S.ind[b.dataset.ind]=!S.ind[b.dataset.ind];save();renderHead();drawInd()});
-document.querySelectorAll('.side button').forEach(b=>b.onclick=()=>{F.side=b.dataset.side;document.querySelectorAll('.side button').forEach(x=>x.classList.toggle('on',x===b));preview()});
-$('otype').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;F.type=b.dataset.t;$('otype').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));$('fPrice').style.display=F.type==='market'?'none':'';const p=P[S.sym]&&P[S.sym].p;if(p&&F.type!=='market')$('iPrice').value=(+p.toFixed(dec(p)));preview()};
+document.querySelectorAll('[data-ind]').forEach(b=>b.onclick=()=>{const k=b.dataset.ind;S.ind[k]=!S.ind[k];save();renderHead();
+  if(k==='book'){$('book').classList.toggle('on',S.kind==='crypto'&&S.ind.book);if(S.ind.book&&S.kind==='crypto')startBook(S.sym);else{wsB&&wsB.close();wsB=null}}
+  else if(k==='dex')dexFrame(S.ind.dex);else drawInd()});
+document.querySelectorAll('.side button').forEach(b=>b.onclick=()=>{if(b.disabled)return;F.side=b.dataset.side;document.querySelectorAll('.side button').forEach(x=>x.classList.toggle('on',x===b));preview()});
+$('otype').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;F.type=b.dataset.t;$('otype').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));$('fPrice').style.display=F.type==='market'?'none':'';const p=P[S.sym]&&P[S.sym].p;if(p&&F.type!=='market')$('iPrice').value=+p.toFixed(dec(p));preview()};
 document.querySelectorAll('.pct button').forEach(b=>b.onclick=()=>{const k=1+(+$('iLev').value)*fee(S.kind);$('iAmt').value=Math.floor(S.cash*(+b.dataset.p)/k*100)/100;preview()});
 ['iAmt','iSL','iTP','iPrice'].forEach(i=>$(i).oninput=preview);
 $('iLev').oninput=()=>{$('levV').textContent=$('iLev').value+'x';preview()};
@@ -514,39 +757,49 @@ $('bview').onclick=e=>{const t=e.target,px=id=>{const p=S.positions.find(x=>x.id
   if(t.dataset.close){const p=px(t.dataset.close);if(p)closePos(t.dataset.close,p)}
   else if(t.dataset.half){const p=px(t.dataset.half);if(p)closePos(t.dataset.half,p,'Parțial 50%',.5)}
   else if(t.dataset.cancel){const o=S.orders.find(x=>x.id===t.dataset.cancel);if(o){S.cash+=o.margin;S.orders=S.orders.filter(x=>x!==o);save();renderAll();toast('Ordin anulat')}}
+  else if(t.dataset.delal){S.alerts=S.alerts.filter(a=>a.id!==t.dataset.delal);save();renderAll()}
   else{const g=t.closest('[data-go]');if(g)select(g.dataset.go)}};
 $('closeAll').onclick=()=>confirmM('Închide toate pozițiile',`Închizi ${S.positions.length} poziții la prețul de piață?`,()=>{[...S.positions].forEach(p=>P[p.sym]&&closePos(p.id,P[p.sym].p))});
+$('csvB').onclick=()=>{const rows=[['simbol','tip','directie','levier','cantitate','intrare','iesire','pnl_net_usd','pnl_pct','motiv','deschis','inchis'],...S.history.map(h=>[h.lbl||label(h.sym),h.kind||'',h.side,h.lev,h.qty,h.entry,h.exit,h.pnl.toFixed(2),h.pct.toFixed(2),h.reason,new Date(h.t0).toISOString(),new Date(h.t1).toISOString()])];
+  const csv=rows.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='wall-street-trading-istoric.csv';document.body.appendChild(a);a.click();a.remove()};
+$('mi').onclick=async e=>{if(e.target.id==='cpCA'){try{await navigator.clipboard.writeText(M(S.sym).token||'');toast('Adresa contractului a fost copiată')}catch(_){toast('Nu am putut copia: '+esc(M(S.sym).token),'dn')}}};
 
 /* ================= MODALS ================= */
-function openM(id){$(id).classList.add('on');if(id==='mSet'){$('iKey').value=S.key;$('iStart').value=S.start}}
+function openM(id){$(id).classList.add('on');if(id==='mSet'){$('iKey').value=S.key;$('iStart').value=S.start;$('iSnd').checked=!!S.snd}}
 document.querySelectorAll('.modal').forEach(m=>m.onclick=e=>{if(e.target===m||e.target.closest('[data-close]'))m.classList.remove('on')});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.modal.on').forEach(m=>m.classList.remove('on'))});
 let cfFn;function confirmM(h,p,fn){$('cfH').textContent=h;$('cfP').textContent=p;cfFn=fn;openM('mConf')}
 $('cfOk').onclick=()=>{$('mConf').classList.remove('on');cfFn&&cfFn()};
 $('bSet').onclick=()=>openM('mSet');$('ovB').onclick=()=>openM('mSet');
+$('iSnd').onchange=()=>{S.snd=$('iSnd').checked;save()};
+$('bAlert').onclick=()=>{const p=P[S.sym]&&P[S.sym].p;$('alTxt').textContent=`${label(S.sym)} costă acum ${fp(p)}. Primești o notificare cu sunet când prețul atinge nivelul ales.`;$('iAl').value=p?+(p*1.05).toFixed(dec(p)):'';openM('mAlert');setTimeout(()=>$('iAl').focus(),50)};
+$('alOk').onclick=()=>{const v=+$('iAl').value,p=P[S.sym]&&P[S.sym].p;if(!v||!p)return;if(isDex(S.sym))keep(S.sym);S.alerts.push({id:uid(),sym:S.sym,price:v,dir:v>p?'up':'down',t:Date.now()});save();$('mAlert').classList.remove('on');renderAll();toast(`Alertă setată: ${esc(label(S.sym))} ${v>p?'peste':'sub'} ${fp(v)}`)};
 $('saveKey').onclick=async()=>{const k=$('iKey').value.trim();S.key=k;save();if(!k){toast('Cheie ștearsă');return}
   try{await td('price',{symbol:'AAPL'});toast('Cheia funcționează. Acțiunile reale sunt active.','up');$('mSet').classList.remove('on');pollStocks();renderWatch();if(S.kind==='stock')loadChart()}catch(e){toast('Cheia nu a fost acceptată: '+esc(e.message),'dn')}};
-$('resetB').onclick=()=>confirmM('Resetează contul','Toate pozițiile, ordinele și istoricul vor fi șterse. Continui?',()=>{const st=Math.max(100,+$('iStart').value||1000);Object.assign(S,{cash:st,start:st,positions:[],orders:[],history:[],equity:[]});snap(true);save();$('mSet').classList.remove('on');renderAll();toast('Cont resetat la '+usd(st),'up')});
+$('resetB').onclick=()=>confirmM('Resetează contul','Toate pozițiile, ordinele, alertele și istoricul vor fi șterse. Continui?',()=>{const st=Math.max(100,+$('iStart').value||1000);Object.assign(S,{cash:st,start:st,positions:[],orders:[],history:[],equity:[],alerts:[]});snap(true);save();$('mSet').classList.remove('on');renderAll();toast('Cont resetat la '+usd(st),'up')});
 
 /* ================= ACADEMY ================= */
 const LESSONS=[
- ['Cum funcționează simulatorul',`<p>Primești <b>$1.000 virtuali</b>. Prețurile sunt cele reale: crypto vine direct de la Binance, secundă cu secundă, iar acțiunile din SUA de la Twelve Data. Câștigurile și pierderile se calculează exact ca la un broker, doar că banii nu sunt reali.</p><ul><li>Alege o piață din stânga (Crypto merge 24/7, acțiunile doar când bursa e deschisă).</li><li>Alege <b>Long</b> sau <b>Short</b>, suma și, opțional, levierul.</li><li>Pune un <b>Stop-loss</b> ca să-ți limitezi pierderea.</li><li>Urmărește poziția jos, în „Poziții deschise”, și închide-o când vrei.</li></ul>`],
- ['Long vs Short',`<p><b>Long</b> înseamnă că pariezi pe creștere: cumperi la 100 și vinzi la 110, adică +10%.</p><p><b>Short</b> înseamnă că pariezi pe scădere: brokerul îți împrumută activul, îl vinzi la 100, îl răscumperi la 90 și păstrezi diferența.</p><div class="ex">Exemplu: short pe TSLA cu $200 la $250. Prețul scade la $225 (−10%), deci câștigi $20. Dacă urcă la $275, pierzi $20.</div><p>La short, pierderea teoretică e nelimitată, pentru că prețul poate urca oricât. De aceea stop-loss-ul e obligatoriu în practică.</p>`],
- ['Tipuri de ordine',`<ul><li><b>Market</b>: se execută imediat la prețul curent. E rapid, dar nu alegi tu prețul.</li><li><b>Limit</b>: „cumpără doar dacă scade la X” sau „vinde doar dacă urcă la X”. Îl folosești ca să intri la un preț mai bun.</li><li><b>Stop</b>: „intră doar dacă prețul sparge nivelul X”. Îl folosești pentru breakout-uri.</li><li><b>Stop-loss</b>: închide automat poziția în pierdere la un nivel ales de tine.</li><li><b>Take-profit</b>: închide automat poziția în profit.</li></ul>`],
- ['Levierul (efectul de pârghie)',`<p>Levierul îți mărește poziția fără să pui mai mulți bani. Cu $100 la 10x controlezi $1.000.</p><div class="ex">BTC urcă 3%. La 1x câștigi $3, la 10x câștigi $30. Dar dacă BTC scade ~9,5%, la 10x pierzi toată marja de $100: asta e <b>lichidarea</b>.</div><p>Regula profesioniștilor e să folosească levier mic (1x–3x). Majoritatea conturilor de retail pierd bani tocmai din cauza levierului mare. Pe grafic, linia portocalie arată prețul de lichidare.</p>`],
- ['Managementul riscului',`<ul><li><b>Regula 1–2%</b>: nu risca mai mult de 1–2% din cont pe o singură tranzacție. Cu $1.000, asta înseamnă $10–20 până la stop-loss.</li><li><b>Raport risc/profit</b> de cel puțin 1:2: dacă riști $10, ținta e $20. Butonul „SL −3% / TP +6%” face exact asta.</li><li>Nu muta stop-loss-ul mai departe când prețul merge împotriva ta.</li><li>Ține un jurnal: verifică tab-ul Performanță și rata de câștig.</li></ul>`],
- ['Citirea lumânărilor',`<p>Fiecare lumânare arată o perioadă de timp (1m, 15m, 1h, 1D): prețul de <b>deschidere</b>, <b>închidere</b>, <b>maximul</b> și <b>minimul</b>.</p><ul><li><span class="up">Verde</span>: s-a închis mai sus decât a deschis.</li><li><span class="dn">Roșu</span>: s-a închis mai jos.</li><li>Fitilele (liniile subțiri) arată cât de departe a mers prețul înainte să fie respins.</li></ul><div class="ex">Un fitil lung în jos după o scădere arată adesea că cumpărătorii au intrat în forță, un posibil semnal de revenire.</div>`],
- ['Medii mobile și volum',`<p><b>SMA 20</b> (linia aurie) e media ultimelor 20 de lumânări. <b>EMA 50</b> (albastră) reacționează mai repede la prețurile recente.</p><ul><li>Prețul peste medie înseamnă de obicei trend ascendent, iar sub medie trend descendent.</li><li>Când media rapidă o taie în sus pe cea lentă, apare un semnal clasic de cumpărare („golden cross”).</li><li><b>Volumul</b> confirmă mișcarea: o spargere cu volum mare e mai credibilă decât una cu volum mic.</li></ul>`],
- ['Crypto vs acțiuni',`<ul><li><b>Crypto</b> se tranzacționează 24/7, e foarte volatil (mișcări de 5–10% pe zi sunt normale) și are comision simulat de 0,1%.</li><li><b>Acțiunile</b> se tranzacționează doar 09:30–16:00 ora New York-ului (16:30–23:00 ora României), luni–vineri. Comisionul e 0, ca la brokerii moderni, iar levierul maxim e 4x.</li><li>Când bursa e închisă, poți plasa ordine Limit sau Stop, care se execută la redeschidere.</li></ul>`]];
+ ['Cum funcționează simulatorul',`<p>Primești <b>$1.000 virtuali</b>. Prețurile sunt cele reale: crypto vine de la Binance secundă cu secundă, memecoins de pe DEX-uri prin DexScreener, iar acțiunile din SUA de la Twelve Data. Câștigurile și pierderile se calculează ca la un broker, doar că banii nu sunt reali.</p><ul><li>Alege o piață din stânga: Crypto, Meme, Acțiuni sau Top 24h.</li><li>Alege <b>Long</b> sau <b>Short</b>, suma și, opțional, levierul.</li><li>Pune un <b>Stop-loss</b> ca să-ți limitezi pierderea.</li><li>Urmărește poziția jos, în „Poziții deschise”, și închide-o când vrei.</li></ul>`],
+ ['Long vs Short',`<p><b>Long</b> înseamnă că pariezi pe creștere: cumperi la 100 și vinzi la 110, adică +10%.</p><p><b>Short</b> înseamnă că pariezi pe scădere: brokerul îți împrumută activul, îl vinzi la 100, îl răscumperi la 90 și păstrezi diferența.</p><div class="ex">Exemplu: short pe ETH cu $200 la $3.000. Prețul scade la $2.700 (−10%), deci câștigi $20. Dacă urcă la $3.300, pierzi $20.</div><p>La short, pierderea teoretică e nelimitată, pentru că prețul poate urca oricât. De aceea stop-loss-ul e esențial.</p>`],
+ ['Tipuri de ordine',`<ul><li><b>Market</b>: se execută imediat la prețul curent.</li><li><b>Limit</b>: „cumpără doar dacă scade la X” sau „vinde doar dacă urcă la X”. Intri la un preț mai bun.</li><li><b>Stop</b>: „intră doar dacă prețul sparge nivelul X”. Pentru breakout-uri.</li><li><b>Stop-loss</b>: închide automat poziția în pierdere.</li><li><b>Take-profit</b>: închide automat poziția în profit.</li><li><b>Alertă de preț</b>: nu cumpără nimic, doar te anunță cu sunet.</li></ul>`],
+ ['Levierul (efectul de pârghie)',`<p>Levierul îți mărește poziția fără să pui mai mulți bani. Cu $100 la 10x controlezi $1.000.</p><div class="ex">BTC urcă 3%. La 1x câștigi $3, la 10x câștigi $30. Dar dacă BTC scade ~9,5%, la 10x pierzi toată marja de $100: asta e <b>lichidarea</b>.</div><p>Profesioniștii folosesc levier mic (1x–3x). Pe grafic, linia portocalie arată prețul de lichidare.</p>`],
+ ['Memecoins și DEX-uri',`<p>Memecoins (BONK, WIF, PEPE și mii de altele) se tranzacționează pe <b>DEX-uri</b> (Raydium, Uniswap, PancakeSwap), unde nu există order book. Cumperi direct dintr-un <b>pool de lichiditate</b>.</p><ul><li><b>Lichiditatea</b> e câți bani sunt în pool. Cu cât e mai mică, cu atât o cumpărare mută prețul mai tare: asta e <b>impactul de preț</b>, calculat real în simulator.</li><li><b>MCap/FDV</b> e valoarea totală a monedei. Un FDV de 50x lichiditatea înseamnă că prețul e foarte ușor de prăbușit.</li><li><b>Vârsta</b>: monedele de câteva ore sunt cele mai riscante (rug pull, dev care vinde tot).</li><li>Insigna <b>Risc</b> din Meme Radar adună aceste semnale. Treci cu mouse-ul peste ea ca să vezi motivele.</li></ul><div class="ex">Cu $500 într-un pool de $20K plătești aproximativ 5% în plus la cumpărare și pierzi încă ~5% la vânzare. Moneda trebuie să urce >10% doar ca să ieși pe zero.</div>`],
+ ['Order book și spread',`<p>Pe Binance, <b>order book-ul</b> arată ordinele în așteptare: <span class="dn">roșu</span> sunt vânzătorii (ask), <span class="up">verde</span> cumpărătorii (bid).</p><ul><li><b>Spread-ul</b> e diferența dintre cel mai bun ask și cel mai bun bid. La BTC e minuscul, la monedele mici e mare.</li><li>Un „zid” mare de ordine poate acționa ca suport sau rezistență.</li><li><b>Tranzacțiile live</b> arată fiecare execuție: verde = cineva a cumpărat agresiv, roșu = a vândut agresiv.</li></ul>`],
+ ['Managementul riscului',`<ul><li><b>Regula 1–2%</b>: nu risca mai mult de 1–2% din cont pe o tranzacție. Cu $1.000, asta înseamnă $10–20 până la stop-loss.</li><li><b>Raport risc/profit</b> de cel puțin 1:2. Butonul „SL −3% / TP +6%” face exact asta.</li><li>La memecoins, pune doar bani pe care accepți să-i pierzi în totalitate.</li><li>Verifică tab-ul <b>Performanță</b>: rata de câștig, profit factor și drawdown maxim.</li></ul>`],
+ ['Lumânări și indicatori',`<p>Fiecare lumânare arată deschiderea, închiderea, maximul și minimul unei perioade. <span class="up">Verde</span> = s-a închis mai sus, <span class="dn">roșu</span> = mai jos.</p><ul><li><b>SMA 20 / EMA 50</b>: medii mobile. Prețul peste ele = trend ascendent.</li><li><b>Bollinger</b>: o bandă de ±2 abateri standard. Prețul la marginea de sus e „întins”, iar benzile strânse anunță adesea o mișcare mare.</li><li><b>RSI 14</b>: peste 70 = supracumpărat, sub 30 = supravândut. Nu e semnal de intrare singur, dar te avertizează.</li><li><b>Volum</b>: confirmă mișcarea. O spargere cu volum mare e mai credibilă.</li></ul>`],
+ ['Crypto, meme sau acțiuni?',`<ul><li><b>Crypto mare</b> (BTC, ETH): 24/7, lichiditate uriașă, comision 0,1%, levier până la 20x, long și short.</li><li><b>Memecoins</b>: 24/7, volatilitate extremă (±50% pe zi e normal), comision DEX 0,3% plus impact de preț, doar spot.</li><li><b>Acțiuni</b>: 09:30–16:00 ora New York (16:30–23:00 ora României), L–V, comision 0, levier max 4x.</li></ul>`]];
 let li=0;function renderL(){$('lnav').innerHTML=LESSONS.map((l,i)=>`<button data-l="${i}" class="${i===li?'on':''}">${i+1}. ${l[0]}</button>`).join('');$('lbody').innerHTML=`<h4>${LESSONS[li][0]}</h4>${LESSONS[li][1]}<div style="display:flex;gap:8px;margin-top:14px">${li>0?'<button class="btn" data-nav="-1">← Înapoi</button>':''}${li<LESSONS.length-1?'<button class="btn g" data-nav="1">Lecția următoare →</button>':'<button class="btn g" data-close>Începe să tranzacționezi</button>'}</div>`}
 $('lnav').onclick=e=>{const b=e.target.closest('[data-l]');if(b){li=+b.dataset.l;renderL()}};
 $('lbody').onclick=e=>{const b=e.target.closest('[data-nav]');if(b){li+=+b.dataset.nav;renderL()}};
 $('bAcad').onclick=()=>{renderL();openM('mAcad')};
 
 /* ================= BOOT ================= */
-document.querySelectorAll('#watch .tabs button').forEach(x=>x.classList.toggle('on',x.dataset.k===S.tab));
 if(!S.equity.length)snap(true);
-initChart();renderAll();loadChart();watchCrypto();pollStocks();
+if(isDex(S.sym)&&!S.meta[S.sym]){S.sym='BTCUSDT';S.kind='crypto'}
+initChart();renderAll();loadChart();watchCrypto();pollStocks();market();setInterval(market,300000);
+pairsFor(memeIds());seedMemes();if(S.tab==='top')loadTop().then(renderWatch);
+showView();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.kind==='stock')pollActiveStock()});
 try{if(!localStorage.getItem(LS+'_seen')){localStorage.setItem(LS+'_seen','1');setTimeout(()=>{renderL();openM('mAcad')},800)}}catch(e){}
 }
