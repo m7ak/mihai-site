@@ -583,14 +583,14 @@ header{background:
 
 <div class="modal" id="mPnl"><div class="mc" style="width:min(1180px,100%)"><div class="mh"><h3 id="pnlH">Card PnL</h3><button data-close aria-label="Închide">×</button></div><div class="mb">
   <div class="pnlw">
-    <div class="pnlc"><canvas id="pnlCv" width="1200" height="675"></canvas></div>
+    <div class="pnlc"><canvas id="pnlCv" width="1920" height="1080"></canvas></div>
     <div class="pnls">
       <label class="f"><span id="pnlUL">Username</span><div class="inp"><input id="pnlUser" maxlength="24" placeholder="@username" autocomplete="off"></div></label>
       <span class="mut" style="font-size:12px" id="pnlBgL">Fundal</span>
       <div class="pnlbg"><label class="btn sm2" id="pnlUp"><input type="file" id="pnlFile" accept="image/*,video/*" hidden><span id="pnlUpT">Încarcă poză / video</span></label><button class="btn sm2" id="pnlDef">Implicit</button></div>
       <label class="chk" id="pnlMuteL" hidden><input type="checkbox" id="pnlSnd" checked> <span id="pnlSndT">Păstrează sunetul videoclipului</span></label>
       <label class="chk"><input type="checkbox" id="pnlUsd" checked> <span id="pnlUsdT">Arată suma în $</span></label>
-      <div class="pnlbtns"><button class="btn g" id="pnlPng">Descarcă imaginea (PNG)</button><button class="btn" id="pnlVid">Descarcă video</button></div>
+      <div class="pnlbtns"><button class="btn g" id="pnlPng">Descarcă imaginea (PNG)</button><button class="btn" id="pnlVid">Descarcă video (MP4)</button></div>
       <p class="mut" id="pnlMsg" style="font-size:12px;margin:0"></p>
     </div>
   </div>
@@ -1069,33 +1069,31 @@ function defaultBg(x,W,H,win){const g=x.createLinearGradient(0,0,0,H);g.addColor
   const sg=x.createRadialGradient(W*.72,H*.86,10,W*.72,H*.86,H*.55);sg.addColorStop(0,win?'rgba(255,220,140,.75)':'rgba(255,120,120,.45)');sg.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=sg;x.fillRect(0,0,W,H);
   const r=rng(42);let X=0;while(X<W){const w=22+r()*48,h=50+r()*(r()<.15?260:150),y=H-h;x.fillStyle=`hsl(${245+r()*25|0},28%,${8+r()*7|0}%)`;x.fillRect(X,y,w,h);
     x.fillStyle='rgba(255,210,122,.55)';for(let wy=y+8;wy<H-6;wy+=10)for(let wx=X+4;wx<X+w-5;wx+=7)if(r()<.25)x.fillRect(wx,wy,3,5);X+=w+1}}
-function drawCard(){const c=$('pnlCv'),x=c.getContext('2d'),W=c.width,H=c.height,t=PN.t;if(!t)return;const win=t.pnl>=0;
-  x.clearRect(0,0,W,H);
+function drawCard(){const c=$('pnlCv'),x=c.getContext('2d'),t=PN.t;if(!t)return;const W=1200,H=675,k=c.width/W,win=t.pnl>=0;
+  x.setTransform(k,0,0,k,0,0);x.clearRect(0,0,W,H);
   if(PN.vid&&PN.vid.readyState>=2)cover(x,PN.vid,PN.vid.videoWidth,PN.vid.videoHeight,W,H);else if(PN.bg)cover(x,PN.bg,PN.bg.naturalWidth,PN.bg.naturalHeight,W,H);else defaultBg(x,W,H,win);
-  let g=x.createLinearGradient(0,0,W*.75,0);g.addColorStop(0,'rgba(4,5,8,.88)');g.addColorStop(.55,'rgba(4,5,8,.55)');g.addColorStop(1,'rgba(4,5,8,0)');x.fillStyle=g;x.fillRect(0,0,W,H);
-  g=x.createLinearGradient(0,H*.7,0,H);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.6)');x.fillStyle=g;x.fillRect(0,0,W,H);
-  x.strokeStyle='rgba(212,175,55,.75)';x.lineWidth=3;[[22,22,1,1],[W-22,22,-1,1],[22,H-22,1,-1],[W-22,H-22,-1,-1]].forEach(([a,b,sx,sy])=>{x.beginPath();x.moveTo(a,b+sy*34);x.lineTo(a,b);x.lineTo(a+sx*34,b);x.stroke()});
-  const gold=x.createLinearGradient(60,0,520,0);gold.addColorStop(0,'#b8912a');gold.addColorStop(.35,'#f6dd8f');gold.addColorStop(.6,'#c9a13a');gold.addColorStop(1,'#f3d27a');
-  x.textBaseline='alphabetic';x.fillStyle=gold;x.font='900 34px "Bodoni Moda",Georgia,serif';x.fillText('Mak Street Trading',64,86);
-  x.fillStyle='rgba(232,237,243,.6)';x.font='600 15px Inter,sans-serif';x.fillText('mihai.lol/trading',66,112);
-  const sideTxt=t.kind==='meme'?'SPOT · DEX':(t.side==='long'?'LONG':'SHORT')+' '+t.lev+'x',col=win?'#2df59f':'#ff4d63';
-  x.font='800 44px Inter,sans-serif';x.fillStyle='#fff';const sym=String(t.lbl||label(t.sym)).slice(0,14);x.fillText(sym,64,196);const sw=x.measureText(sym).width;
-  x.font='800 18px Inter,sans-serif';const tw=x.measureText(sideTxt).width+26;rrect(x,64+sw+18,166,tw,36,8);x.fillStyle=t.side==='long'||t.kind==='meme'?'rgba(22,199,132,.2)':'rgba(240,70,90,.2)';x.fill();x.fillStyle=t.side==='long'||t.kind==='meme'?'#2df59f':'#ff4d63';x.fillText(sideTxt,64+sw+31,191);
-  x.save();x.shadowColor=col;x.shadowBlur=40;x.fillStyle=col;x.font='900 128px Inter,sans-serif';x.fillText((t.pct>=0?'+':'')+t.pct.toFixed(2)+'%',58,340);x.restore();
-  if($('pnlUsd').checked){x.font='800 40px "JetBrains Mono",monospace';x.fillStyle=col;x.fillText(usd(t.pnl,true),64,398)}
-  const rows=[[L('Intrare','Entry'),fp(t.entry)],[t.open?L('Preț acum','Current'):L('Ieșire','Exit'),fp(t.exit)],[L('Durată','Held'),dur(t.t1-t.t0)]];
-  rows.forEach(([a,b],i)=>{const y=470+i*46;x.font='600 20px Inter,sans-serif';x.fillStyle='rgba(232,237,243,.6)';x.fillText(a,64,y);x.font='700 24px "JetBrains Mono",monospace';x.fillStyle='#fff';x.fillText(b,230,y)});
-  const u=($('pnlUser').value||'').trim();x.font='800 26px Inter,sans-serif';x.fillStyle=gold;x.fillText(u?(u[0]==='@'?u:'@'+u):'@trader',64,H-48);
-  x.textAlign='right';x.font='600 16px Inter,sans-serif';x.fillStyle='rgba(232,237,243,.65)';x.fillText(new Date(t.t1).toLocaleString(LOC,{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})+(t.open?' · '+L('poziție deschisă','open position'):''),W-60,H-50);
-  x.font='italic 700 18px "Bodoni Moda",Georgia,serif';x.fillStyle='rgba(243,210,122,.8)';x.fillText(L('Bani de hârtie. Prețuri reale.','Paper money. Real prices.'),W-60,H-80);x.textAlign='left'}
+  let g=x.createLinearGradient(0,0,W*.7,0);g.addColorStop(0,'rgba(3,4,7,.86)');g.addColorStop(.6,'rgba(3,4,7,.45)');g.addColorStop(1,'rgba(3,4,7,0)');x.fillStyle=g;x.fillRect(0,0,W,H);
+  const gold=x.createLinearGradient(60,0,360,0);gold.addColorStop(0,'#c9a13a');gold.addColorStop(.5,'#f6dd8f');gold.addColorStop(1,'#d4af37');
+  const col=win?'#2df59f':'#ff4d63';
+  x.textBaseline='alphabetic';x.fillStyle=gold;x.font='900 30px "Bodoni Moda",Georgia,serif';x.fillText('Mak Street',72,96);
+  const sym=String(t.lbl||label(t.sym)).slice(0,12),side=t.kind==='meme'?'SPOT':(t.side==='long'?'LONG':'SHORT')+' '+t.lev+'x';
+  x.font='800 40px Inter,sans-serif';x.fillStyle='#fff';x.fillText(sym,72,236);const sw=x.measureText(sym).width;
+  x.font='800 17px Inter,sans-serif';const tw=x.measureText(side).width+24;rrect(x,72+sw+16,208,tw,34,8);
+  const lg=t.kind==='meme'||t.side==='long';x.fillStyle=lg?'rgba(45,245,159,.16)':'rgba(255,77,99,.16)';x.fill();x.fillStyle=lg?'#2df59f':'#ff4d63';x.fillText(side,72+sw+28,231);
+  x.save();x.shadowColor=col;x.shadowBlur=36;x.fillStyle=col;x.font='900 150px Inter,sans-serif';x.fillText((t.pct>=0?'+':'')+t.pct.toFixed(2)+'%',64,388);x.restore();
+  if($('pnlUsd').checked){x.font='700 38px "JetBrains Mono",monospace';x.fillStyle=col;x.fillText(usd(t.pnl,true),72,448)}
+  x.font='600 21px Inter,sans-serif';const ex=t.open?L('Acum','Now'):L('Ieșire','Exit');let X=72;const Y=530;
+  [[L('Intrare','Entry'),fp(t.entry)],[ex,fp(t.exit)]].forEach(([a,b])=>{x.font='600 20px Inter,sans-serif';x.fillStyle='rgba(232,237,243,.55)';x.fillText(a,X,Y);X+=x.measureText(a).width+12;x.font='700 22px "JetBrains Mono",monospace';x.fillStyle='#fff';x.fillText(b,X,Y);X+=x.measureText(b).width+40});
+  const u=($('pnlUser').value||'').trim();x.font='700 24px Inter,sans-serif';x.fillStyle='#fff';x.fillText(u?(u[0]==='@'?u:'@'+u):'',72,H-58);
+  x.textAlign='right';x.font='600 18px Inter,sans-serif';x.fillStyle='rgba(243,210,122,.85)';x.fillText('mihai.lol',W-64,H-58);x.textAlign='left';x.setTransform(1,0,0,1,0,0)}
 const dur=ms=>{const m=Math.max(1,Math.round(ms/6e4));return m<60?m+'m':m<1440?Math.floor(m/60)+'h '+(m%60)+'m':Math.floor(m/1440)+L('z ','d ')+Math.floor(m%1440/60)+'h'};
 function pnlLoop(){cancelAnimationFrame(PN.raf);const f=()=>{drawCard();if(PN.vid&&$('mPnl').classList.contains('on'))PN.raf=requestAnimationFrame(f)};f()}
-function clearBg(){if(PN.vid){try{PN.vid.pause()}catch(e){}PN.vid.removeAttribute('src');PN.vid.load()}PN.vid=null;PN.bg=null;if(PN.url){URL.revokeObjectURL(PN.url);PN.url=null}$('pnlMuteL').hidden=true;$('pnlVid').disabled=false}
+function clearBg(){PN.file=null;if(PN.vid){try{PN.vid.pause()}catch(e){}PN.vid.removeAttribute('src');PN.vid.load()}PN.vid=null;PN.bg=null;if(PN.url){URL.revokeObjectURL(PN.url);PN.url=null}$('pnlMuteL').hidden=true;$('pnlVid').disabled=false}
 async function openPnl(t){if(!t)return;PN.t=t;$('pnlUser').value=S.user||'';openM('mPnl');$('pnlMsg').textContent=PN.vid?'':L('Fundal implicit. Încarcă o poză sau un video (cu sunet) ca să-l personalizezi.','Default background. Upload a photo or a video (with sound) to customize it.');
   try{await Promise.all(['900 34px "Bodoni Moda"','800 40px "JetBrains Mono"','900 128px Inter'].map(f=>document.fonts.load(f)))}catch(e){}pnlLoop();if(PN.vid)PN.vid.play().catch(()=>{})}
 $('pnlFile').onchange=e=>{const f=e.target.files[0];if(!f)return;clearBg();PN.url=URL.createObjectURL(f);
-  if(f.type.startsWith('video/')){const v=document.createElement('video');v.src=PN.url;v.loop=true;v.playsInline=true;v.muted=true;v.crossOrigin='anonymous';PN.vid=v;$('pnlMuteL').hidden=false;
-    v.onloadeddata=()=>{v.play().catch(()=>{});pnlLoop();$('pnlMsg').textContent=L(`Video încărcat (${Math.round(v.duration||0)}s). „Descarcă video” înregistrează cardul cu sunet, până la 30 de secunde.`,`Video loaded (${Math.round(v.duration||0)}s). "Download video" records the card with sound, up to 30 seconds.`)};
+  PN.file=f;if(f.type.startsWith('video/')){const v=document.createElement('video');v.src=PN.url;v.loop=true;v.playsInline=true;v.muted=true;v.crossOrigin='anonymous';PN.vid=v;$('pnlMuteL').hidden=false;
+    v.onloadeddata=()=>{v.play().catch(()=>{});pnlLoop();$('pnlMsg').textContent=L(`Video încărcat (${Math.round(v.duration||0)}s). „Descarcă video” face un MP4 Full HD cu tot clipul și sunetul lui.`,`Video loaded (${Math.round(v.duration||0)}s). "Download video" makes a Full HD MP4 of the whole clip, with its sound.`)};
     v.onerror=()=>{$('pnlMsg').textContent=L('Browserul nu poate reda acest video. Încearcă MP4 sau WebM.','Your browser cannot play this video. Try MP4 or WebM.')}}
   else{const im=new Image();im.onload=()=>{PN.bg=im;drawCard();$('pnlMsg').textContent=L('Poză încărcată.','Photo loaded.')};im.src=PN.url}e.target.value=''};
 $('pnlDef').onclick=()=>{clearBg();drawCard();$('pnlMsg').textContent=''};
@@ -1103,22 +1101,36 @@ $('pnlUser').oninput=()=>{S.user=$('pnlUser').value.trim();save();if(!PN.vid)dra
 const fname=ext=>`mak-street-pnl-${String(PN.t.lbl||label(PN.t.sym)).replace(/[^\w-]+/g,'')}-${new Date(PN.t.t1).toISOString().slice(0,10)}.${ext}`;
 function dl(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
 $('pnlPng').onclick=()=>{drawCard();$('pnlCv').toBlob(b=>{if(b){dl(b,fname('png'));makeItRain(40)}else $('pnlMsg').textContent=L('Nu am putut genera imaginea.','Could not create the image.')},'image/png')};
-$('pnlVid').onclick=async()=>{const c=$('pnlCv');if(!c.captureStream||!window.MediaRecorder){$('pnlMsg').textContent=L('Browserul tău nu poate înregistra video. Încearcă Chrome, Edge sau Firefox actualizat.','Your browser cannot record video. Try an up-to-date Chrome, Edge or Firefox.');return}
-  if(PN.rec){PN.rec.stop();return}
-  const types=['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'],mime=types.find(t=>MediaRecorder.isTypeSupported(t))||'';
-  const stream=c.captureStream(30);let anim=null;
-  if(PN.vid){const v=PN.vid;if($('pnlSnd').checked){try{if(!PN.actx||PN.actxFor!==v){PN.actx=new AudioContext();PN.src=PN.actx.createMediaElementSource(v);PN.dest=PN.actx.createMediaStreamDestination();PN.src.connect(PN.dest);PN.src.connect(PN.actx.destination);PN.actxFor=v}await PN.actx.resume();v.muted=false;PN.dest.stream.getAudioTracks().forEach(tr=>stream.addTrack(tr))}catch(e){report('audio: '+e.message)}}
-    v.currentTime=0;await v.play().catch(()=>{})}
-  anim=setInterval(drawCard,1000/30);drawCard();
-  const chunks=[];const rec=new MediaRecorder(stream,mime?{mimeType:mime,videoBitsPerSecond:6e6}:undefined);PN.rec=rec;
-  rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
-  const max=PN.vid?Math.min(30,(PN.vid.duration&&isFinite(PN.vid.duration))?PN.vid.duration:30):6;const t0=Date.now();
-  const tick=setInterval(()=>{const s=(Date.now()-t0)/1000;$('pnlVid').textContent=L(`Înregistrez… ${s.toFixed(0)}s / ${Math.round(max)}s (apasă ca să oprești)`,`Recording… ${s.toFixed(0)}s / ${Math.round(max)}s (click to stop)`);if(s>=max)rec.stop()},250);
-  rec.onstop=()=>{clearInterval(tick);clearInterval(anim);PN.rec=null;if(PN.vid){PN.vid.muted=true}$('pnlVid').textContent=L('Descarcă video','Download video');
-    const type=(mime||'video/webm').split(';')[0],b=new Blob(chunks,{type});if(b.size)dl(b,fname(type.includes('mp4')?'mp4':'webm'));$('pnlMsg').textContent=type.includes('mp4')?L('Video MP4 descărcat.','MP4 video downloaded.'):L('Video WebM descărcat. Merge pe TikTok, X, Discord și YouTube; pentru Instagram îl poți converti în MP4.','WebM video downloaded. Works on TikTok, X, Discord and YouTube; convert it to MP4 for Instagram.')};
-  rec.start(250)};
+let MUX=null;const loadMux=()=>MUX||(MUX=new Promise((res,rej)=>{if(window.Mp4Muxer)return res(window.Mp4Muxer);const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/mp4-muxer@5.1.3/build/mp4-muxer.min.js';s.onload=()=>window.Mp4Muxer?res(window.Mp4Muxer):rej(new Error('mp4-muxer'));s.onerror=()=>{MUX=null;rej(new Error(L('nu am putut încărca encoderul MP4','could not load the MP4 encoder')))};document.head.appendChild(s)}));
+async function pickVideoCfg(){for(const codec of ['avc1.640028','avc1.4d0028','avc1.42002a']){const cfg={codec,width:1920,height:1080,bitrate:10e6,framerate:30,avc:{format:'avc'}};try{if((await VideoEncoder.isConfigSupported(cfg)).supported)return cfg}catch(e){}}return null}
+async function pickAudioCfg(sr,ch){for(const [codec,m] of [['mp4a.40.2','aac'],['opus','opus']]){const cfg={codec,sampleRate:sr,numberOfChannels:ch,bitrate:192000};try{if((await AudioEncoder.isConfigSupported(cfg)).supported)return[cfg,m]}catch(e){}}return[null]}
+$('pnlVid').onclick=async()=>{const btn=$('pnlVid'),msg=$('pnlMsg');if(PN.busy){PN.stop=true;return}
+  if(!PN.vid){msg.textContent=L('Încarcă mai întâi un video ca fundal, apoi îl poți descărca.','Upload a background video first, then you can download it.');return}
+  if(!window.VideoEncoder){msg.textContent=L('Browserul tău nu poate crea MP4. Folosește Chrome, Edge sau un Firefox actualizat (130+).','Your browser cannot create MP4. Use Chrome, Edge or an up-to-date Firefox (130+).');return}
+  PN.busy=true;PN.stop=false;btn.disabled=false;const v=PN.vid,c=$('pnlCv');let enc,aenc,muxer;
+  try{msg.textContent=L('Pregătesc exportul MP4…','Preparing MP4 export…');const MM_=await loadMux();const vcfg=await pickVideoCfg();if(!vcfg)throw new Error(L('browserul nu are encoder H.264','no H.264 encoder in this browser'));
+    let ab=null;if($('pnlSnd').checked&&PN.file){try{const ctx=new (window.OfflineAudioContext||window.AudioContext)(2,1,48000);ab=await ctx.decodeAudioData(await PN.file.arrayBuffer())}catch(e){ab=null}}
+    let acfg=null,am=null;if(ab&&window.AudioEncoder){[acfg,am]=await pickAudioCfg(ab.sampleRate,Math.min(2,ab.numberOfChannels));if(!acfg)ab=null}
+    muxer=new MM_.Muxer({target:new MM_.ArrayBufferTarget(),video:{codec:'avc',width:1920,height:1080,frameRate:30},audio:acfg?{codec:am,numberOfChannels:acfg.numberOfChannels,sampleRate:acfg.sampleRate}:undefined,fastStart:'in-memory',firstTimestampBehavior:'offset'});
+    let encErr=null;enc=new VideoEncoder({output:(ch,meta)=>muxer.addVideoChunk(ch,meta),error:e=>encErr=e});enc.configure(vcfg);
+    if(acfg){aenc=new AudioEncoder({output:(ch,meta)=>muxer.addAudioChunk(ch,meta),error:e=>encErr=e});aenc.configure(acfg)}
+    const dur=isFinite(v.duration)&&v.duration>0?Math.min(v.duration,180):180;
+    if(aenc){const chs=acfg.numberOfChannels,sr=ab.sampleRate,total=Math.min(ab.length,Math.floor(dur*sr)),N=4096;const data=[...Array(chs)].map((_,i)=>ab.getChannelData(Math.min(i,ab.numberOfChannels-1)));
+      for(let o=0;o<total;o+=N){const n=Math.min(N,total-o),buf=new Float32Array(n*chs);for(let ci=0;ci<chs;ci++)buf.set(data[ci].subarray(o,o+n),ci*n);const a=new AudioData({format:'f32-planar',sampleRate:sr,numberOfFrames:n,numberOfChannels:chs,timestamp:Math.round(o/sr*1e6),data:buf});aenc.encode(a);a.close()}}
+    v.pause();v.muted=true;v.loop=false;v.currentTime=0;await new Promise(r=>{const f=()=>{v.removeEventListener('seeked',f);r()};v.addEventListener('seeked',f);setTimeout(r,1500)});
+    cancelAnimationFrame(PN.raf);let last=-1,n=0;const t0=performance.now();
+    await new Promise(async(res)=>{const step=()=>{if(encErr||PN.stop||v.ended||v.currentTime>=dur-.02){res();return}
+        const t=v.currentTime;if(t>last+.001&&enc.encodeQueueSize<20){last=t;drawCard();const fr=new VideoFrame(c,{timestamp:Math.round(t*1e6),duration:33333});enc.encode(fr,{keyFrame:n%60===0});fr.close();n++}
+        btn.textContent=L(`Export MP4… ${t.toFixed(0)}s / ${Math.round(dur)}s (apasă ca să oprești)`,`Exporting MP4… ${t.toFixed(0)}s / ${Math.round(dur)}s (click to stop)`);
+        v.requestVideoFrameCallback?v.requestVideoFrameCallback(step):setTimeout(step,1000/30)};
+      v.addEventListener('ended',()=>setTimeout(res,50),{once:true});await v.play().catch(()=>{});step()});
+    if(encErr)throw encErr;await enc.flush();if(aenc)await aenc.flush();muxer.finalize();
+    const b=new Blob([muxer.target.buffer],{type:'video/mp4'});dl(b,fname('mp4'));makeItRain(40);
+    msg.textContent=L(`MP4 descărcat: 1920×1080, ${last.toFixed(1)}s${aenc?', cu sunet':''} (${(b.size/1048576).toFixed(1)} MB).`,`MP4 downloaded: 1920×1080, ${last.toFixed(1)}s${aenc?', with sound':''} (${(b.size/1048576).toFixed(1)} MB).`)}
+  catch(e){msg.textContent=L('Exportul video a eșuat: ','Video export failed: ')+(e&&e.message||e);report('video: '+(e&&e.message||e))}
+  finally{try{enc&&enc.state!=='closed'&&enc.close()}catch(_){}try{aenc&&aenc.state!=='closed'&&aenc.close()}catch(_){}PN.busy=false;btn.textContent=L('Descarcă video (MP4)','Download video (MP4)');v.loop=true;v.play().catch(()=>{});pnlLoop()}};
 $('toasts').addEventListener('click',e=>{if(e.target.closest('[data-pnlnew]')&&S.history[0])openPnl(S.history[0])});
-document.querySelector('#mPnl').addEventListener('click',e=>{if(e.target===$('mPnl')||e.target.closest('[data-close]')){if(PN.rec)PN.rec.stop();if(PN.vid)PN.vid.pause()}});
+document.querySelector('#mPnl').addEventListener('click',e=>{if(e.target===$('mPnl')||e.target.closest('[data-close]')){if(PN.busy)PN.stop=true;if(PN.vid)PN.vid.pause()}});
 /* ================= ART: skyline, cash stacks, money rain ================= */
 function rng(seed){return()=>(seed=(seed*16807)%2147483647)/2147483647}
 function skyline(seed,dark){const r=rng(seed),W=1600,H=400;let x=0,b='';
