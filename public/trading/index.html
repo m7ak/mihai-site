@@ -557,7 +557,9 @@ const TF={'1m':{b:'1m',t:'1min',g:['minute',1],s:60},'5m':{b:'5m',t:'5min',g:['m
 const GN={solana:'solana',ethereum:'eth',bsc:'bsc',base:'base',arbitrum:'arbitrum',polygon:'polygon_pos',avalanche:'avax',optimism:'optimism',sui:'sui-network',ton:'ton',tron:'tron',blast:'blast',abstract:'abstract',sonic:'sonic',hyperevm:'hyperevm',pulsechain:'pulsechain',cronos:'cro',linea:'linea',zksync:'zksync',mantle:'mantle',apechain:'apechain',berachain:'berachain'};
 const NAMES={BTCUSDT:'Bitcoin',ETHUSDT:'Ethereum',SOLUSDT:'Solana',BNBUSDT:'BNB',XRPUSDT:'XRP',DOGEUSDT:'Dogecoin',ADAUSDT:'Cardano',AVAXUSDT:'Avalanche',LINKUSDT:'Chainlink',PEPEUSDT:'Pepe',SHIBUSDT:'Shiba Inu',WIFUSDT:'dogwifhat',BONKUSDT:'Bonk',SUIUSDT:'Sui',TONUSDT:'Toncoin',TRXUSDT:'TRON',
   AAPL:'Apple',TSLA:'Tesla',NVDA:'NVIDIA',MSFT:'Microsoft',AMZN:'Amazon',META:'Meta',GOOGL:'Alphabet',SPY:'S&P 500 ETF',QQQ:'Nasdaq 100 ETF',AMD:'AMD',NFLX:'Netflix',JPM:'JPMorgan',COIN:'Coinbase',MSTR:'MicroStrategy'};
-const MEME_SEED=['BONK','WIF','POPCAT','FARTCOIN','PENGU','BRETT','MOODENG','PNUT'];
+const MEME_SEED={solana:['DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263','EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm','7GCihgDB8fe6KNjn2MYtkzZcRjQy3t9GHdC8uHYmW2hr','9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump','2zMMhcVQEXDtdE6vsFS7S7D5oUodfJHE8vd1gnBouauv','ED5nyyWEzpPPiWimP8vYm7sD7TD3LAt3Q3gRTWHzPJBY','2qEHjDLDLbuBgRYvsxhc5D6uDWAivNFZGan56P1tpump'],base:['0x532f27101965dd16442E59d40670FaF5eBB142E4']};
+const vol=p=>((p&&p.volume)||{}).h24||0,liqU=p=>((p&&p.liquidity)||{}).usd||0;
+const realPairs=ps=>ps.filter(p=>p&&p.priceUsd&&liqU(p)>5000&&vol(p)>1000);
 const LS='wst_v1';
 const DEF=()=>({cash:1000,start:1000,positions:[],orders:[],history:[],equity:[],alerts:[],meta:{},
   watch:{crypto:['BTCUSDT','ETHUSDT','SOLUSDT','BNBUSDT','XRPUSDT','DOGEUSDT','PEPEUSDT'],meme:[],stock:['AAPL','TSLA','NVDA','MSFT','AMZN','SPY']},
@@ -622,8 +624,12 @@ async function pairsFor(ids){const by={};ids.forEach(id=>{const[,c,a]=id.split('
   for(const c in by)for(let i=0;i<by[c].length;i+=30){try{const j=await ds(`/latest/dex/pairs/${c}/${by[c].slice(i,i+30).join(',')}`);(j.pairs||(j.pair?[j.pair]:[])).forEach(p=>applyPair(p))}catch(e){}}}
 function memeIds(){return[...new Set([...S.watch.meme,...S.positions.filter(p=>p.kind==='meme').map(p=>p.sym),...S.orders.filter(o=>o.kind==='meme').map(o=>o.sym),...S.alerts.filter(a=>isDex(a.sym)).map(a=>a.sym)])]}
 setInterval(()=>{if(!document.hidden)pairsFor(memeIds().filter(id=>id!==S.sym))},15000);
-async function bestPair(q){const j=await ds('/latest/dex/search?q='+encodeURIComponent(q));const ps=(j.pairs||[]).filter(p=>p.priceUsd);const ex=ps.filter(p=>p.baseToken.symbol.toUpperCase()===q.toUpperCase()||p.baseToken.address.toLowerCase()===q.toLowerCase());const l=(ex.length?ex:ps).sort((a,b)=>((b.liquidity||{}).usd||0)-((a.liquidity||{}).usd||0));return l[0]}
-async function seedMemes(){if(S.seeded)return;S.seeded=true;save();const ids=[];for(const q of MEME_SEED){try{const p=await bestPair(q);if(p){const id=applyPair(p);keep(id);if(!S.watch.meme.includes(id))ids.push(id)}}catch(e){}}S.watch.meme.push(...ids);save();if(S.tab==='meme')renderWatch()}
+async function bestPair(q){const j=await ds('/latest/dex/search?q='+encodeURIComponent(q));let ps=realPairs(j.pairs||[]);if(!ps.length)ps=(j.pairs||[]).filter(p=>p.priceUsd);const ex=ps.filter(p=>p.baseToken.symbol.toUpperCase()===q.toUpperCase()||p.baseToken.address.toLowerCase()===q.toLowerCase());return(ex.length?ex:ps).sort((a,b)=>vol(b)-vol(a))[0]}
+async function seedMemes(){if(S.seeded2)return;
+  const held=new Set(S.positions.map(p=>p.sym));S.watch.meme=S.watch.meme.filter(id=>held.has(id)||!S.seeded);
+  const ids=[];for(const c in MEME_SEED){try{const ps=await ds(`/tokens/v1/${c}/${MEME_SEED[c].join(',')}`);const best={};(Array.isArray(ps)?ps:[]).forEach(p=>{if(!p.baseToken||!p.priceUsd)return;const k=p.baseToken.address;if(!best[k]||vol(p)>vol(best[k]))best[k]=p});
+    MEME_SEED[c].forEach(a=>{const p=Object.values(best).find(x=>x.baseToken.address.toLowerCase()===a.toLowerCase());if(p){const id=applyPair(p);keep(id);if(!S.watch.meme.includes(id))ids.push(id)}})}catch(e){}}
+  if(ids.length){S.seeded=S.seeded2=true;S.watch.meme.push(...ids)}save();if(S.tab==='meme')renderWatch()}
 async function memeBars(id,tf){const[,c,a]=id.split(':');const n=GN[c];if(!n)throw new Error('NOCHART');const[t,ag]=TF[tf].g;
   const r=await fetchT(`${GT}/networks/${n}/pools/${a}/ohlcv/${t}?aggregate=${ag}&limit=500&currency=usd`,{headers:{accept:'application/json'}});if(!r.ok)throw new Error('NOCHART');
   const l=((((await r.json()).data||{}).attributes||{}).ohlcv_list)||[];if(l.length<3)throw new Error('NOCHART');
@@ -849,7 +855,7 @@ async function loadRadar(force){if(RD.busy)return;if(!force&&Date.now()-RD.t<250
     else{const list=await ds({trend:'/token-boosts/top/v1',boost:'/token-boosts/latest/v1',new:'/token-profiles/latest/v1'}[RD.tab]);const seen=new Set(),by={};
       (Array.isArray(list)?list:[]).forEach(t=>{const k=t.chainId+':'+t.tokenAddress;if(!t.tokenAddress||seen.has(k)||seen.size>=90)return;seen.add(k);(by[t.chainId]=by[t.chainId]||[]).push(t.tokenAddress);if(t.icon)MM['icon:'+k]=t.icon});
       const jobs=[];for(const c in by)for(let i=0;i<by[c].length;i+=30)jobs.push(ds(`/tokens/v1/${c}/${by[c].slice(i,i+30).join(',')}`).catch(()=>[]));(await Promise.all(jobs)).forEach(a=>{if(Array.isArray(a))pairs.push(...a)})}
-    const best={};pairs.forEach(p=>{if(!p||!p.baseToken||!p.priceUsd)return;const k=p.chainId+':'+p.baseToken.address;if(!best[k]||((p.liquidity||{}).usd||0)>((best[k].liquidity||{}).usd||0))best[k]=p});
+    const best={};pairs.forEach(p=>{if(!p||!p.baseToken||!p.priceUsd)return;const k=p.chainId+':'+p.baseToken.address;if(!best[k]||vol(p)>vol(best[k]))best[k]=p});
     RD.rows=Object.values(best).map(p=>{if(!(p.info&&p.info.imageUrl)&&MM['icon:'+p.chainId+':'+p.baseToken.address])p.info=Object.assign({},p.info,{imageUrl:MM['icon:'+p.chainId+':'+p.baseToken.address]});return applyPair(p,true)}).filter(Boolean);
     RD.t=Date.now();$('rInfo').textContent=`${RD.rows.length} monede · actualizat ${new Date().toLocaleTimeString('ro-RO')}`}
   catch(e){RD.err=errTxt(e);$('rInfo').textContent='Nu am putut contacta DexScreener: '+RD.err}
