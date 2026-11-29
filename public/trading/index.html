@@ -347,6 +347,7 @@ th{background:#0c1016;font-family:var(--serif);font-style:italic;font-size:12px;
 .lesson h4{font:900 22px var(--serif)}
 .toast{background:linear-gradient(180deg,#1a222c,#11171e);border-color:rgba(212,175,55,.25)}
 footer{font-family:var(--serif);font-style:italic;font-size:13px}
+.made{display:inline-block;margin-top:10px;font:600 13px Inter;font-style:normal;color:var(--mut)}.made b{font:900 16px var(--serif);background:var(--foil);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent}.made a{color:var(--gold2)}
 
 /* RADAR cinematic */
 .rhead h1{font:900 clamp(34px,5vw,56px)/1 var(--serif)}
@@ -542,7 +543,7 @@ header{background:
   </div>
 </section>
 
-<footer>Wall Street Trading este un simulator educațional. Banii sunt virtuali; prețurile vin de la <a href="https://www.binance.com" target="_blank" rel="noopener">Binance</a>, <a href="https://dexscreener.com" target="_blank" rel="noopener">DexScreener</a>, <a href="https://www.geckoterminal.com" target="_blank" rel="noopener">GeckoTerminal</a> și <a href="https://twelvedata.com" target="_blank" rel="noopener">Twelve Data</a>. Nu este consultanță financiară.</footer>
+<footer>Wall Street Trading este un simulator educațional. Banii sunt virtuali; prețurile vin de la <a href="https://www.binance.com" target="_blank" rel="noopener">Binance</a>, <a href="https://dexscreener.com" target="_blank" rel="noopener">DexScreener</a>, <a href="https://www.geckoterminal.com" target="_blank" rel="noopener">GeckoTerminal</a> și <a href="https://twelvedata.com" target="_blank" rel="noopener">Twelve Data</a>. Nu este consultanță financiară.<br><span class="made">Made by <b>Mak</b> · <a href="https://github.com/m7ak/mihai-site" target="_blank" rel="noopener">Open source pe GitHub</a></span></footer>
 
 <div class="modal" id="mAcad"><div class="mc"><div class="mh"><h3>Academia Wall Street</h3><button data-close aria-label="Închide">×</button></div><div class="mb"><div class="lessons"><nav id="lnav"></nav><div class="lesson" id="lbody"></div></div></div></div></div>
 
@@ -610,12 +611,16 @@ const MEME_SEED={solana:['DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263','EKpQGSJ
 const vol=p=>((p&&p.volume)||{}).h24||0,liqU=p=>((p&&p.liquidity)||{}).usd||0;
 const realPairs=ps=>ps.filter(p=>p&&p.priceUsd&&liqU(p)>5000&&vol(p)>1000);
 const LS='wst_v1';
+const TFX=t=>Object.prototype.hasOwnProperty.call(TF,t);
 const DEF=()=>({cash:1000,start:1000,positions:[],orders:[],history:[],equity:[],alerts:[],meta:{},
   watch:{crypto:['BTCUSDT','ETHUSDT','SOLUSDT','BNBUSDT','XRPUSDT','DOGEUSDT','PEPEUSDT'],meme:[],stock:['AAPL','TSLA','NVDA','MSFT','AMZN','SPY']},
   key:'',sym:'BTCUSDT',kind:'crypto',tf:'15m',ind:{sma:true,ema:false,bb:false,rsi:false,vol:true,book:true,dex:false},tab:'crypto',snd:true,seeded:false});
 
 /* ================= STATE ================= */
-let S;try{const d=DEF(),o=JSON.parse(localStorage.getItem(LS)||'{}');S=Object.assign(d,o);S.watch=Object.assign(d.watch,o.watch||{});S.ind=Object.assign(d.ind,o.ind||{})}catch(e){S=DEF()}
+let S;try{const d=DEF(),dw=d.watch,di=d.ind,o=JSON.parse(localStorage.getItem(LS)||'{}')||{};S=Object.assign(d,o);S.watch=Object.assign(dw,o.watch||{});S.ind=Object.assign(di,o.ind||{})}catch(e){S=DEF()}
+for(const k of ['crypto','meme','stock'])if(!Array.isArray(S.watch[k]))S.watch[k]=DEF().watch[k];
+for(const k of ['positions','orders','history','equity','alerts'])if(!Array.isArray(S[k]))S[k]=[];
+if(!S.meta||typeof S.meta!=='object')S.meta={};if(!(+S.cash>=0))S.cash=+S.start||1000;if(!(+S.start>0))S.start=1000;if(!TFX(S.tf))S.tf='15m';
 let saveT;const save=()=>{clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}},250)};
 const P={},MM={};
 const $=id=>document.getElementById(id);
