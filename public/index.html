@@ -2,133 +2,252 @@
 <html lang="ro">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>mihai.lol</title>
-<meta name="description" content="Proiectele lui Mihai: un joc de tenis cu webcamul și programe pentru Windows.">
+<meta name="description" content="Swing Court: tenis 3D în browser, jucat cu mâna în fața webcamului.">
 <meta property="og:title" content="mihai.lol">
-<meta property="og:description" content="Un joc de tenis cu webcamul și programe pentru Windows.">
-<meta name="theme-color" content="#0a0818">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%230a0818'/><g stroke-width='4' stroke-linecap='round'><path d='M7 9h8' stroke='%23ff5c8a'/><path d='M20 9h5' stroke='%23ffb454'/><path d='M11 16h12' stroke='%238c7bff'/><path d='M7 23h5M17 23h8' stroke='%234fd8e8'/></g></svg>">
+<meta property="og:description" content="Swing Court: tenis 3D în browser, jucat cu mâna în fața webcamului.">
+<meta property="og:image" content="https://mihai.lol/swing-court.webp">
+<meta name="theme-color" content="#050916">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='9' fill='%230b1836'/><g stroke='%23e9f4ff' stroke-width='3' stroke-linecap='round'><path d='M16 6v20M7.3 11l17.4 10M24.7 11L7.3 21'/></g></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;600&family=Martian+Mono:wdth,wght@75..112.5,300..800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap">
 <style>
-:root{--bg:#0a0818;--ink:#eeecf8;--soft:#aaa5c6;--c:#8c7bff}
 *{box-sizing:border-box;margin:0}
-html{background:var(--bg);color-scheme:dark}
-body{color:var(--ink);font:400 17px/1.55 "Hanken Grotesk",system-ui,sans-serif;min-height:100svh}
-#code{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;
-  -webkit-mask-image:linear-gradient(100deg,rgba(0,0,0,.08) 40%,#000 74%);mask-image:linear-gradient(100deg,rgba(0,0,0,.08) 40%,#000 74%)}
-main{position:relative;min-height:100svh;max-width:880px;display:flex;flex-direction:column;justify-content:center;
-  padding:clamp(40px,7vh,80px) clamp(22px,6vw,96px)}
-h1{font:800 clamp(52px,9.5vw,124px)/.95 "Martian Mono",ui-monospace,monospace;font-stretch:75%;letter-spacing:-.065em;margin-left:-.05em}
-.intro{color:var(--soft);font-size:clamp(17px,1.6vw,20px);margin:18px 0 clamp(30px,6vh,60px);max-width:56ch}
-.intro a{color:var(--ink);text-decoration-color:var(--c);text-underline-offset:4px}
-ul{list-style:none;padding:0}
-li a{--c:#8c7bff;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:24px;align-items:baseline;
-  padding:13px 0 13px 20px;color:inherit;text-decoration:none;box-shadow:inset 4px 0 0 -1px color-mix(in srgb,var(--c) 45%,transparent);transition:box-shadow .18s}
-.name{font:600 clamp(18px,2.1vw,24px)/1.3 "Martian Mono",ui-monospace,monospace;font-stretch:87%;letter-spacing:-.035em;transition:color .18s}
-.go{color:var(--c);font-weight:600;font-size:16px}
-.what{grid-column:1/-1;color:var(--soft);max-width:58ch;margin-top:2px}
-li a:hover,li a:focus-visible{box-shadow:inset 9px 0 0 -1px var(--c)}
-li a:hover .name,li a:focus-visible .name{color:var(--c)}
-a:focus-visible{outline:2px solid var(--c);outline-offset:5px;border-radius:2px}
-li.main .name{font-size:clamp(26px,4vw,44px);font-weight:700;line-height:1.15}
-li.main a{padding-block:16px;margin-bottom:14px}
-li.main .go{background:var(--c);color:#0a0818;padding:7px 18px;border-radius:4px;align-self:center}
-@media(max-width:1200px){
-  #code{-webkit-mask-image:linear-gradient(100deg,rgba(0,0,0,.1) 66%,#000);mask-image:linear-gradient(100deg,rgba(0,0,0,.1) 66%,#000)}
-}
-@media(max-width:700px){
-  #code{-webkit-mask-image:linear-gradient(#000,rgba(0,0,0,.09) 34%);mask-image:linear-gradient(#000,rgba(0,0,0,.09) 34%)}
-  main{justify-content:flex-start;padding-top:30svh}
-  li a{column-gap:14px}
-}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+html{background:#050916;color-scheme:dark}
+body{min-height:100svh;color:#f4f8ff;font:400 18px/1.5 Geist,-apple-system,"SF Pro Text",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+#sky{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+main{position:relative;min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:clamp(24px,4.6vh,48px);padding:28px 18px clamp(40px,9vh,90px);text-align:center}
+h1{font-size:clamp(60px,min(13vw,15vh),148px);font-weight:700;line-height:1;letter-spacing:-.055em;text-shadow:0 0 60px rgba(120,180,255,.45),0 2px 22px rgba(3,8,24,.6)}
+.glass{width:min(560px,100%);padding:14px 14px 30px;border-radius:40px}
+.glass img{display:block;width:100%;height:auto;aspect-ratio:2/1;max-height:38vh;object-fit:cover;object-position:50% 45%;border-radius:27px}
+h2{font-size:clamp(30px,5vw,40px);font-weight:600;letter-spacing:-.035em;line-height:1.15;margin-top:22px}
+.glass p{max-width:38ch;margin:8px auto 22px;padding:0 8px;color:#d3e0f5;text-wrap:balance;text-shadow:0 1px 8px rgba(3,8,24,.55)}
+.play{display:inline-block;padding:14px 46px;border-radius:99px;background:#fff;color:#07122c;font-weight:600;font-size:19px;text-decoration:none;
+  box-shadow:0 8px 30px rgba(150,200,255,.35);transition:transform .25s cubic-bezier(.3,1.6,.5,1),box-shadow .25s}
+.play:hover{transform:scale(1.06);box-shadow:0 10px 44px rgba(170,215,255,.6)}
+.play:active{transform:scale(.97)}
+.play:focus-visible{outline:3px solid #9fd0ff;outline-offset:4px}
+/* fără WebGL2 rămâne sticla simplă din CSS */
+.plain .glass{background:rgba(120,160,220,.16);-webkit-backdrop-filter:blur(22px) saturate(1.5);backdrop-filter:blur(22px) saturate(1.5);box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
+.plain{background:linear-gradient(#050916,#17305c)}
+@media(max-height:640px){.glass img{max-height:30vh}h2{margin-top:14px}.glass{padding-bottom:20px}.glass p{margin-bottom:14px}}
 </style>
 </head>
 <body>
-<canvas id="code" aria-hidden="true"></canvas>
+<canvas id="sky" aria-hidden="true"></canvas>
 <main>
-  <h1>mihai</h1>
-  <p class="intro">Fac jocuri și programe pentru Windows. Codul e pe <a href="https://github.com/m7ak">GitHub</a>.</p>
-  <ul>
-    <li class="main"><a href="/tenis/" style="--c:#c9f04d"><span class="name">Swing Court</span><span class="go">Joacă</span>
-      <span class="what">Tenis 3D direct în browser. Dai cu mâna în fața webcamului, iar jucătorul tău lovește mingea.</span></a></li>
-    <li><a href="https://github.com/m7ak/iphone-desktop" style="--c:#4fd8e8"><span class="name">iPhone Desktop</span><span class="go">Vezi codul</span>
-      <span class="what">Ecranul iPhone-ului pe desktop, controlat cu mouse-ul și tastatura.</span></a></li>
-    <li><a href="https://github.com/m7ak/makcleaner" style="--c:#ff5c8a"><span class="name">MakCleaner</span><span class="go">Vezi codul</span>
-      <span class="what">Curăță PC-ul, eliberează memoria RAM și caută viruși.</span></a></li>
-    <li><a href="https://github.com/m7ak/playmak" style="--c:#ffb454"><span class="name">PLAYMAK</span><span class="go">Vezi codul</span>
-      <span class="what">Player de muzică în stilul casetofoanelor auto din anii ’80.</span></a></li>
-    <li><a href="https://github.com/m7ak/snowsweep" style="--c:#a99bff"><span class="name">SnowSweep</span><span class="go">Vezi codul</span>
-      <span class="what">Îți arată ce ocupă spațiul pe disc și șterge ce nu mai e nevoie.</span></a></li>
-  </ul>
+  <h1 aria-label="mihai">mihai</h1>
+  <section class="glass" id="card">
+    <img src="swing-court.webp" width="1280" height="640" alt="Teren de tenis noaptea, între blocuri, cu jucătorul pregătit de serviciu">
+    <h2>Swing Court</h2>
+    <p>Tenis 3D în browser. Dai cu mâna în fața webcamului și personajul lovește mingea.</p>
+    <a class="play" href="/tenis/">Joacă</a>
+  </section>
 </main>
-<script>
-// Fundalul: forma reală a codului din Swing Court, linie cu linie (doar lungimile cuvintelor).
-// Fiecare linie: indentare, apoi perechi tip + lungime. Tipuri: c comentariu, k cuvânt cheie, s text, n restul.
-const SHAPE = "0k6n1n2n5k4s8|0k6n1n6nbn1k4sb|0k6n1k4nak4nan5n9nbn1k4s9|0|0k6k9nbn1|2k5ne|2n8k7|2n8k7|2c3c7c6c4c5c5c6c4c9cdc2c5c3c4|2nbk7|2c3c6c7c4c8c8c1c5c2|2n5k7|2c3c8c9c5c3c3c4c4c8c6c5cfc6c6|2ndk7|0n1|0|0k6k9ncn1|2n4ne|2n5ne|2n8ne|2nbk7|2n6k7|0n1|0|0k5n1n1nh|0|0k9ncn1|2n6k7|2n6k7|2n2k7|2n7k6n1k5|2n7k7|0n1|0|0k8nhnen4nen9k8ncn1|2k5n2n9n1n1|4n4kd|4n4nc|4n5nz|2n2|2k5n2n1n1n1n4|2k3n1n1n2|2k3n7k6n1k4n1k5|2k3n6n1n2|2k3n2n1n8|2k3n2n1n8|2k3n2n1n8|2k5n3nbn1n3|2k5n2n1n2n1|4n9n1n2|4nbn3n3k7|4n1n2n3|4k2n7n3k4n2n2n1n7n1n2n1|6k5n1n1n2n1n3n1n9|6n6n1n2n1n8n1n3n1n2|6n6n1n2n1n8n1n3n1n2|4n1|4k5n6n1nbn2n6n3sa|4k2n8k6n1n6ndn6ndn2n7n6n2|4k2n8n2n1n1n5n6|4n2n1n8|4n2n1n8|4n2n1n8|2n1|2k6n1n6n8n6n8n2n7n6n2|0n1|0|0c3|1c1cfc7c5c1c6c8c4c5c2c9c8|1c1c5c4c7c8c1c4c1c7c3c6c3c4|1c2|0k6k8nendncn1|2k3n2n1neng|2k5k4n1n9|2k5n3n1k3ng|2k3n5n1n4nen4ncn1n1k4n1k5|0|2k3n4n7n1n2n7n1n3nan1|4c2c9c7c5c3c5c3c4c6c5|4k5n2n1nbn1k7|4k5n2n1nbn1k7|4nan1n3n2n1k7n1n2n1n3n1n6n1n3|4c2c4ccc5|4k5n2n1nhn7|4k5n9n1n1n1n9n1n2n1n2n1n4|4n5n2na|4n5n2na|0|4k3n3n1nhn4na|4k3n4n2n1n2n2n1n2n5n1|6k5n2n1nbn1na|6k5n2n1nbn1na|6k2n3n1n2n1n2n1n2n1n7n6|6k5n2n1ndn7|6n5n2n3n1n3n1n5|6n5n2n3n1n3n1n5|6n3n1nhn4na|4n1|4n4n1n1n4ncn3n2|0|4c2c3c5c5c2c3c4c8c7c3c4|4k2nbn3k5n6|4k5n4n1nnn1n1n1nh|4k2nbn2n5n6|4n2n2n7n1n1n1n4n1n4n2n4n2n4|2n1|0|2k5n1n1na|2k6n1|4n4n2|4n5nz|4n8k3nun2nh|4nbnc|4n6nb|2n2|0n1|0k6n1n2n5k4s8|0k6n1n6ndnfn7k4n4n1k4sb|0k6n1k4nak4nan8n8n1k4si|0k6n1n9n1k4so|0k6k4n1nan1k4sh|0k6n1nbk4nbk4n9k4n8n1k4se|0k6n1n7n1k4sc|0k6n1nck4n9n1k4sc|0k6n1ncnfnak4n8n1k4sa|0|0k6k4n5n1s6n1scn1s8n1s7n1sbn1|0k6k4n4n1s6n1s5n1sa|0|0k6k9nen1|2nen7n5n7n6n5nak8k5|2nan8k5|2nfk5|2ndn8n5n9n6k7n3nfk5|2nbnen6k7n8n8n9n9k5|2n9n9k5|2ngn5n7n7nak8k5|2nhn6k5|2n7k5|2n8k5|2n7k5|0n1|0|0k9n7n1|2n5n5|2n2k7n2n8n4n4|2n4ne|2n9n8|2n9n8|2n6ne|0n1|0|0k5n7n4n1n2|0k5n4n4n1n3|0k5n3n1n3n6n9n2n2n3n6n1n1n1n3|0k5n9n1n3nbn4n2n2n3n1n1n6n1n5|0k5n6n1n1n1n4|0c3c6c2c2c4c4c6c3c5c7c3c8c3c7|0k5ncn1n4|0|0k6k5n5n1|2n6n5n1s7|2k7n6n1n2|2n4n1n2|0|2n8n5n9n1n1n4k3ngn2n3n4k3ngn5|2nbn1k6|0|2n8n7n8|2n8n4n8|0|2n5n8n1s8|2nbnan1s6|2n5n1k3nen3|2n7n4n1n7|2ncn1n1n1n1n2|2n5n1k5|0|2nbn4n1n7|2k7n7n1n2|2k7nbn1k6|2k7nfn1k6|2k7n9n1k6|2k7n5n1n2|2k7n8n1k6|2k7n9n1n2|2k7nbn3n2k5n1k4n1k5|0|2n8n7n1k4n1k5|2k7n8n1n2|2k7n7n1n2|2k7nen1n2k7n3nbnak6n1n1k4n1k5|2k7ndn1n2k7n3nan1n1k4n1k5|2k7n9n1n4|2k7ncn1n3|2k7nfn1k6|2k7n7n1k6|2k7n9n1n2|2k7nan1k3ng|0|2n9n1n2|2n9n1n2|2c3cac9c4c4c3c6c8c2|2nan1n2|2k7nen1k5|2k7n7nbn1n3|0|2nc|4k6n9n9|4k7n3nf|2n1n1|4kbn1k3nfn1|6n6sa|6n7sa|6n5sa|6n5sa|6n7sa|6nas8|6k7s5|6n7nbsb|4n3|4k8n1k3ncn1|6n6sa|6n7sa|6n5sa|6n5sa|6n7sa|6n9sa|6nas8|6k7s4|6n7nbsb|4n3|4kkn1n4|2n1|0|2nbn9n7n1n1n2nbnbn1|4k9n1n5|4kfn1nb|4k5n1n1nn|4khn1n8|4kzn3s7n1n1n1n4|4kq|4kan1k3njn3|4kbn1n4n3san1n3n1n7|4kgn1n2|4ken1n2|4ken1n2|4k9n1n2|4kjn1k5|4kn|4ki|2n1|0|2n6n1|4kan1s7|4kgn1k6|4kfn1k5|2n1|0|2k7nbn6n1|4kan1n2|4kbn1n2|2n1|0|2k7nck7n3n2n2k5n1|4ken1n6|4kfn1n3|2n1|0|2c2czc7|2k7ncn1|4ken1k6|4kcn1k5|4kin1k5|4khn1k5|4ken1n2|4kdn1k6|4kgn1k6|4k2nan3s8n1|6kbn1nt|6kan1km|4n1k4n1|6kbn1n4|6kan1k5|4n1|4k5n1n1kc|4k5n1n1n2n2n5|4k5n2n1n1n1nbn1n1n1n3n1n4|4k5n2n1n1n1nbn1n1n1n3n1n4|4k5n3n1n1n3n6n1kbn1k9|4k5n3n1n1n3n6n1k8n1kc|4k2nan3sbn1|6kjnin1n6|6kmngn1n5|4n1k4n1|6nfn1n1nhn1n7|6nfn1n1nhn1n6|4n1|4kj|4kgn1k5|4ks|4k2n2n3n7n1|6k2nln1|8kin6n5n4n4n3n5n5n1n6n2n5n4n5|8kjn1k6|6n1k4ktn3n1n1s7n6n5n4n2n5n1s6|4n1k4kmn3san1s6n9n3n7n1s4n2n5|2n1|0|2k7nbn8n1|4k5n4n1n7|4kpn1n4n1n4n1n5n5n7n1n4n1n6|4kkn2n3|4kln2n3|2n1|0|2ndn1|4k2nbn3scn2kbn3n6n2kbn1n4kn|2n1|0|2k7n7n8n1|4kpn1n4n1n4n1n7n4n7n1n4n1n8|4kkn4n3|4kln2n3|4ko|4kf|4ken3kbn1s6n2n3n3k2n3n6n1s4|2n1|0|2k7n9n1|4c2c9c3c5c3c4c1c5c4|4kq|4kwn1n4n4ken1n5|4k5n4n1nqkdkgn4kgk6|4kkn6|2n1|0|2c2czc5|2nbnbn1|4k5n1n1kc|4k2nbn3s8n2kbn3n7n1|6k2ncn1n4n2kik7|6nik6|6k2ngn1n4n1|8kg|8k7|6n1|6c2c4c3c8c5c2c7c3c7c4c4c5c6c8|6khn1n1n2k9n1n5n2n2|6k7|4n1|0|4k5n1n1kd|4k2nbn3s7n2n1n2n6n3n6n2ngn1|6n7n1nan2k9n1ken1n4n2n3n3ki|6k5n1n1ko|6k5n3n1n3n1ka|6k2n4n1ndn1|8c2c3c3c5c5c1cbc8c3c5c5c3c4c5|8nonc|8k7|6n1|6k2n4n1n3n1|8nonc|8kg|8khn8|8k7|6n1|6c2c6c3c6c1c6c4c7c5c8c1c4c7c4|6k5n4n1kj|6k2n6n2n8n2ndn1n3n2k9n1nen1n5|8k2ncn2n6nonc|8kin1n1n2ndk9n1n6n3nak9n2|6n1|6k7|4n1|4c2c8c2c7|4k2nbn3s7n1|6nj|4n1|2n1|0|2c3c4c4c8c4c3c6c3c1c5c7c4c7c1|2n8n1|4k2nbn3s6n2kan3sck7|4k2nlk7|4ken1ka|4kf|4k5n1n1kd|4k2nbn3s7n2n2n2n6n3n6n2kjk7|4c2c8c4c3c4c2c4c2c3c3c5c1c2c3|4c2c3c7c2c1c5c8c2c2c3c3c2c3c6|4k5n4n1nin5|4k5n1n1kc|4k5n4n1kcn1n1n1n1n1n2|4k3n5n7nkn1k4n1k5|4k3n8n1n9|4k3n6n1k2ncn1|6k2nan1n5n6|6k2nan1n4n2nhn2n7n1n5n9|6k2n8n1n3n2n7n1n3n2n7n1n4n9|6k5n2n1nhnl|6k5n6n1nfn1n8n4n1n8n1nan1n5|6k2n7n1n4n9|6k5n4n1ngn1n4n1n3n1n3n1nan1n4|6k2n5n1n9n1|8n8n1n5|8n4n1n2|6n1|4n1|4k2n5n2nan1n7n1n5n1|6k5n6n1ncn1n5|6kcn1kon7n9nan1n5|6khn1kf|6kjn1s9n1s9|4n1|2n1|0|2k7ndnbnak7n1|4k5n1n1kd|4k5n5n1n2n1n3n1kan1n5n2n6n9n5|4k5n6n1nwn1n6n1n5n3n3|4k5n4n1nikekgn7n7kfkp|4k2nhn1n3n2n9n3s7nan1nbn1n3n1|4k4k2n7n1n5nan2s1n1n7|4k4k2n7n1n4nan2s1n1n6|4knn6|2n1|0|2c2czc7|2k7nin5n5n9n1|4k5n3n1nk|4ks|4ku|4kfn1n7|4kcn1n2|4kgn1n9n3s8|4kkn1k6|4kin1k5|4kkn1k6|4kcn1k6|4ken1nen1n4n1n1n1nz|4kcn1ka|4kz|4kan1n2|4kn|4k2njkh|4kdn1n9|4km|4kin3n7n5nakn|4kh|2n1|0|2k7ngn1|4k5n8n1ngn2n5|4k5n4n1nin5|4kcn1k5|4k5n5n1ng|4c2c8ccc6c2c5cdc5c4c2c5c8|4k2nin2kcn3n2n1|6k3n6n1k2ncn1|8k2nan1n2n6|8k5n1n1n7n1n9|8k2n2n1n3n2n1n1ngn2n7n1n1n2n7|ac2c4c4c3c4c2c7c1c4c3c5c4c6|ak5n4n1nyn2n9n3nan2na|ak2n5n1n4kcn1kqn4n6k6|an6|8n1|6n1|6k2nek7|4n1|4c2c4c4c4c7c7c4c2c3cac4c6c8|4k5n4n1kcn1n1n1n1n1n2|4k2n5n3n2n1|6k2n8k7|6k2nnn3n9k7n2n4n2n8n4|4n1|4k5n8n1npn2n9n2n6|4k2n9n1n2k7|4c2c4c3c4c9ccc5c5c3c7c5c2c5|4c2c7c6c3c3c2c5c2c9c3c9c2c4c2|4k5n1n1n8n3n6n1kbn1k9|4k5n8n1n8n3n3n1nbnzn1nan1ken1|4k3n7n7nkn1k4n1k5|4k3n9n7nkn1k4n1k5|4k3n8n1n9|4k3n6n1n9|4k3n4n1n1n9n1n1njn4n1|6k5n1n1nf|6k2nan1n5n6|6k5n1n1n8|6k2n2n1n3n2n1n1n4n9|6k2nin1ngn1n3n2nhn1nmn1n4n6|6k5n2n1nk|6k5n2n1nhn4|6k5n6n1nfn1n8n4n1n8n1nan1n8n1|6k5n6n1nbnhn1nhn1n6|6k5n4n1nbnan1n4n1n5n1n1n1n3n1|6k2n7n2n3n1n5n1|8k2n5n1n9n1|an8n1n5|an6n1n2|8n1|6n1k4n1|8k5n2n1n4n1n7n1n4n1n2|8k2n3n1n7n1|an6n1n3|an8n1n2|8n1|6n1|4n1|4k5n4n1n6n2n8n2nzn1n2n8n1n5|4kcn1kqn7n9k7|2n1|0|2k7nhn5n3k7n4nen9n9n7n1|4k5n1n1n4n3n6n1kbn1k9|4k5n8n1ni|4k6n1n5n2k9n1n3n4ncn9n9n6nfn9|2n1|0|2c2czc5|2k7ndnen6k7n1|4k2ngn1|6kjn6k5k7|6k7|4n1|4k5n1n1ne|4k2nin1|6k5n8n1ncn2n5|6k5n5n1n1n3n8n2njn6n9kc|6kjn6n6kk|6k2n7n1|8k2nmn1|aken1k5|akns7n3n7san5|akr|akfn2n2kj|ak7|8n1|8kgn1k6|8kcn1n2|6n1k4kd|6k7|4n1|4k2n2n3kgn1|6kjn6k6k7|6kwn2n5s7|6k7|4n1|4k2ndn3n2n1|6k5n6n1nln6n3|6kjn6n7kk|6k2n9n1|8kis8|8k7|6n1|6kcn1n2|4n1k4n1|6kjn6k5k7|6k5n3n1ken3n2|6kwn3n1s6n1sb|4n1|2n1|0|2k7nbnfn7n1|4k5n2n1nmn1no|4k5n2n1nmn1ni|4k6ncn3n1n5|2n1|0|2k7n7n1|4ken1k5|4kr|4k2nhn3n2n1|6kgn1n2|6kps7n7san5|6kfn2n2kj|4n1k4n1|6ksn2n5s7n7k6|4n1|2n1|0|2k7nin5n7n7n5n1k6n1|4k2nfn2n7k7|4ken1k5|4kcn1k5|4kin1k5|4kr|4kgn1n2|4k5n4n1kf|4k2nan3sbn1|6k5nan1nfn1n3|6ken1nonc|6kos7ndn7n1n5njn6n3n6n1s6n1s6|6kon7n6|6kn|6kfn2n2kj|6k7|4n1|4k5n3n1kz|4kon7n6|4kn|4kqn7n6n3n6n1s6n1s6n5|4k2ndn3k5n1|6kfn2n2n1|8kr|8kq|6n3|4n1k4kfn2n2kj|2n1|0|2c2czc6|2nak7n1|4k2nbn3s6n2kan3scn1|6kmkak6|6kjkak6|6k7|4n1".split("|").map(l => {
-  const t = []; let x = parseInt(l[0], 36);
-  for (let i = 1; i < l.length; i += 2) { const w = parseInt(l[i + 1], 36); t.push([x, w, l[i]]); x += w + 1; }
-  return t;
-});
-const cv = document.getElementById("code"), g = cv.getContext("2d");
-// Cu animațiile oprite în sistem, codul nu mai derulează; se schimbă doar culorile.
-const still = matchMedia("(prefers-reduced-motion: reduce)");
-const BASE = ["#8c7bff", "#ff5c8a", "#ffb454", "#4fd8e8"].map(rgb), N = 64;
-const LINE = 13, BAR = 6, CH = 6, COL = 450;
-let W, H, focus = null, mix = 0, mx = -1e4, my = -1e4, last = 0, raf = 0;
-function rgb(h) { return [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)); }
-function size() {
-  const d = Math.min(devicePixelRatio || 1, 1.5);
-  W = innerWidth; H = innerHeight; cv.width = W * d; cv.height = H * d; g.setTransform(d, 0, 0, d, 0, 0);
-}
-function palette() {
-  return Array.from({ length: N }, (_, i) => {
-    const p = i / N * BASE.length, a = BASE[p | 0], b = BASE[((p | 0) + 1) % BASE.length], f = p % 1, shade = .55 + .45 * Math.sin(i / N * 6.283 * 2);
-    return "rgb(" + a.map((v, k) => {
-      const c = v + (b[k] - v) * f;
-      return Math.round(focus ? c + (focus[k] * shade - c) * mix : c);
-    }) + ")";
-  });
-}
-function draw(ms) {
-  const t = ms / 1000, pal = palette(), cols = Math.ceil(W / COL);
-  g.clearRect(0, 0, W, H);
-  for (let c = 0; c < cols; c++) {
-    const off = still.matches ? 0 : t * (7 + c % 3 * 4), first = Math.floor(off / LINE), x0 = W - (c + 1) * COL + 24;
-    for (let r = 0; r <= H / LINE + 1; r++) {
-      const y = r * LINE - off % LINE, line = SHAPE[(first + r + c * 97) % SHAPE.length];
-      for (const [x, w, k] of line) {
-        const px = x0 + x * CH; if (x * CH > COL - 40) break;
-        const v = Math.sin(px * .0031 + t * .32) + Math.sin(y * .0052 - t * .41 + px * .0017) + Math.sin((px + y) * .0024 + t * .23);
-        const wave = .5 + .5 * Math.sin(px * .004 - y * .009 + t * .9);
-        const dx = px + w * CH / 2 - mx, dy = y - my, near = Math.exp(-(dx * dx + dy * dy) / 16000);
-        g.globalAlpha = Math.min(1, (k === "c" ? .26 : k === "n" ? .6 : .95) * (.4 + wave * .85) + near * .6);
-        g.fillStyle = pal[Math.floor((v / 6 + .5) * N * 1.5 + (k === "k" ? 9 : k === "s" ? 20 : 0)) % N];
-        g.fillRect(px, y, Math.min(w * CH, COL - 40 - x * CH), BAR);
-      }
-    }
+
+<script id="scene" type="x-shader">#version 300 es
+// Pasul 1: cerul de iarnă, codul care cade și ninsoarea.
+precision highp float;
+uniform vec2 uR; uniform float uT, uWind, uPx; uniform vec2 uM; uniform sampler2D uAtlas;
+out vec4 o;
+float h1(float n){return fract(sin(n)*43758.5453);}
+float h2(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+  return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}
+float fb(vec2 p){return ns(p)*.55+ns(p*2.1+7.)*.3+ns(p*4.3+3.)*.15;}
+void main(){
+  vec2 p=vec2(gl_FragCoord.x,uR.y*uPx-gl_FragCoord.y)/uPx, u=p/uR;
+  vec3 c=mix(vec3(.012,.022,.065),vec3(.05,.13,.29),pow(u.y,1.5));
+  // aurora: perdele care se unduiesc
+  vec3 au=vec3(0);
+  for(int i=0;i<3;i++){
+    float f=float(i), x=p.x/900.+f*3.7;
+    float y=.2+f*.13+.17*(fb(vec2(x*1.5+uT*.035*(f+1.),uT*.05+f*9.))-.5)*2.;
+    float d=u.y-y, ray=.55+.45*ns(vec2(p.x*.018+f*30.+uT*.25,uT*.12));
+    float a=smoothstep(-.34,0.,d)*smoothstep(.07,0.,d)*ray;
+    au+=a*(i==0?vec3(.08,.85,.72):i==1?vec3(.36,.38,1.):vec3(.95,.25,.72));
   }
+  c+=au*.36;
+  // codul: caractere care cad pe coloane, luminate de auroră
+  vec2 cs=vec2(15,21), g=floor(p/cs), q=fract(p/cs);
+  float r=h1(g.x+3.), L=26.+r*38., sp=.05+.09*h1(g.x*1.7+9.);
+  float v=fract(uT*sp+r*17.-g.y/L), tr=pow(1.-v,6.), head=smoothstep(1.6/L,0.,v);
+  float ch=floor(h2(g+floor(uT*(.4+2.*h2(g.yx))))*64.);
+  float gl=texture(uAtlas,(vec2(mod(ch,8.),floor(ch/8.))+clamp(q,.02,.98))/8.).r;
+  float near=exp(-dot(p-uM,p-uM)/14000.);
+  vec3 ic=mix(vec3(.38,.66,1.),au*1.5+vec3(.2,.35,.5),.55);
+  c+=gl*(ic*(.055+tr*.62+near*.55)+vec3(.85,.95,1.)*head*.85)*(1.-smoothstep(.72,.98,u.y));
+  // nămeți
+  for(int i=0;i<3;i++){
+    float f=float(i), hy=uR.y*(.93+.028*f)-26.*(3.-f)*fb(vec2(p.x*.0032+f*11.,f))-8.*sin(p.x*.004+f*2.);
+    float m=smoothstep(-1.,1.,p.y-hy), dp=(p.y-hy);
+    vec3 s=mix(vec3(.34,.5,.8),vec3(.72,.85,1.),f*.42)*(.34+.2*f)+exp(-dp/11.)*vec3(.26,.34,.42);
+    s+=au*.2+step(.9965,h2(floor(p*.7)))*.35*(.5+.5*sin(uT*2.+p.x));
+    c=mix(c,s,m);
+  }
+  // ninsoare pe straturi: departe mică, aproape mare și neclară
+  for(int i=0;i<8;i++){
+    float f=float(i)/7., S=mix(38.,300.,f*f), rad=mix(.9,13.,f*f*f)+.3, soft=mix(.8,9.,f*f);
+    vec2 w=vec2(p.x-uWind*mix(.25,1.6,f)+13.*sin(uT*.45+p.y*.006+f*9.)*(.4+f),p.y-uT*mix(24.,125.,f));
+    w.x+=h1(floor(w.y/S)+f*50.)*S;
+    vec2 id=floor(w/S), k=(fract(w/S)-.5)*S; float e=h2(id+f*77.);
+    vec2 of=(vec2(e,h1(e*91.))-.5)*(S-2.*(rad+soft));
+    float d=length(k-of), a=smoothstep(rad+soft,max(rad-soft,0.),d)*mix(.8,.2,f)*step(.18,h1(e*37.));
+    c=mix(c,vec3(.93,.97,1.),a);
+  }
+  o=vec4(c,1);
+}</script>
+
+<script id="lens" type="x-shader">#version 300 es
+// Pasul 2: sticla lichidă. Cardul și picătura de sub cursor se contopesc și îndoaie lumina din spate.
+precision highp float;
+uniform vec2 uR; uniform float uPx, uT, uSnow, uDrop; uniform vec4 uCard; uniform float uRad; uniform vec2 uM, uL; uniform sampler2D uTex;
+out vec4 o;
+float h(float n){return fract(sin(n)*43758.5453);}
+float n1(float x){float i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(h(i),h(i+1.),f);}
+float card(vec2 p){vec2 q=abs(p-uCard.xy)-uCard.zw+uRad;return min(max(q.x,q.y),0.)+length(max(q,0.))-uRad;}
+float sd(vec2 p){float a=card(p),b=length(p-uM)-uDrop,k=46.;
+  if(uDrop<1.)return a; float m=max(k-abs(a-b),0.)/k;return min(a,b)-m*m*k*.25;}
+vec3 bg(vec2 p,float l){vec2 u=vec2(p.x,uR.y-p.y)/uR;return textureLod(uTex,clamp(u,.001,.999),l).rgb;}
+void main(){
+  vec2 p=vec2(gl_FragCoord.x,uR.y*uPx-gl_FragCoord.y)/uPx;
+  float d=sd(p), dc=card(p); vec3 c=bg(p,0.);
+  c*=1.-.34*exp(-max(sd(p-vec2(0,16)),0.)/30.)*step(0.,d);
+  if(d<1.5){
+    vec2 n=normalize(vec2(sd(p+vec2(1,0))-sd(p-vec2(1,0)),sd(p+vec2(0,1))-sd(p-vec2(0,1)))+1e-5);
+    float x=clamp(-d/30.,0.,1.), bend=pow(1.-x,2.6)*62.;
+    float in_=smoothstep(-2.,-34.,dc), lod=mix(.4,3.4,in_)+log2(uPx);
+    vec2 z=mix(p,uM,.16*(1.-smoothstep(-4.,20.,-dc))*step(1.,uDrop)*step(0.,dc)); // picătura mărește ușor
+    vec3 s=vec3(bg(z-n*bend*.86,lod).r,bg(z-n*bend,lod).g,bg(z-n*bend*1.16,lod).b);
+    s=mix(vec3(dot(s,vec3(.3,.6,.1))),s,1.35);
+    s=mix(s,vec3(.035,.075,.17),.42*in_)+.035;
+    vec2 ld=normalize(uL-p+1e-3);
+    float rim=smoothstep(2.6,0.,abs(d+1.3)), li=pow(abs(dot(n,normalize(vec2(-.55,-.83)))),3.), lp=pow(max(dot(n,ld),0.),4.)*exp(-length(uL-p)/420.);
+    s+=rim*(.16+.75*li+.8*lp)*vec3(.92,.97,1.);
+    s+=pow(1.-x,5.)*(.1+.16*li)*vec3(.75,.88,1.);
+    c=mix(c,s,smoothstep(.75,-.75,d));
+  }
+  // zăpada așezată pe marginea de sus a cardului
+  vec2 nc=normalize(vec2(card(p+vec2(1,0))-card(p-vec2(1,0)),card(p+vec2(0,1))-card(p-vec2(0,1)))+1e-5);
+  float X=p.x-uCard.x, up=smoothstep(.45,1.,-nc.y);
+  float H=uSnow*up*(.42+.4*n1(X*.021+4.)+.18*n1(X*.07)), B=-(1.5+5.*n1(X*.05+20.)+2.*n1(X*.16))*min(uSnow/8.,1.)*up;
+  if(H>.3&&p.y<uCard.y){
+    float m=smoothstep(H+.7,H-.7,dc)*smoothstep(B-.7,B+.7,dc);
+    c=mix(c,mix(vec3(.62,.75,.95),vec3(.97,.99,1.),smoothstep(-5.,H*.8,dc)),m);
+  }
+  o=vec4(c+(h(dot(gl_FragCoord.xy,vec2(12.98,78.23)))-.5)/255.,1);
+}</script>
+
+<script>
+const $ = id => document.getElementById(id), cv = $("sky"), cardEl = $("card");
+const calm = matchMedia("(prefers-reduced-motion: reduce)");
+const fine = matchMedia("(hover: hover) and (pointer: fine)");
+const gl = cv.getContext("webgl2", { antialias: false, alpha: false, powerPreference: "high-performance" });
+
+function program(id) {
+  const p = gl.createProgram();
+  const add = (type, src) => {
+    const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s) || "shader");
+    gl.attachShader(p, s);
+  };
+  add(gl.VERTEX_SHADER, "#version 300 es\nvoid main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.-1.,0,1);}");
+  add(gl.FRAGMENT_SHADER, $(id).textContent);
+  gl.linkProgram(p);
+  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+  const u = {};
+  for (let i = 0; i < gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i++) { const n = gl.getActiveUniform(p, i).name; u[n] = gl.getUniformLocation(p, n); }
+  return { p, u };
 }
-function loop(ms) {
-  raf = requestAnimationFrame(loop);
-  if (ms - last < 32) return;               // 30 de cadre pe secundă ajung
-  last = ms; mix += ((want ? 1 : 0) - mix) * .12; draw(ms);
+
+function atlas() {
+  const c = document.createElement("canvas"), S = 48; c.width = c.height = S * 8;
+  const g = c.getContext("2d"), chars = "01{}[]()<>/\\=+-*;:.,&|!?#$%^~_@01constfunclerwhimgpxyzABCDEF0123456789*";
+  g.fillStyle = "#000"; g.fillRect(0, 0, c.width, c.height);
+  g.fillStyle = "#fff"; g.textAlign = "center"; g.textBaseline = "middle"; g.font = "600 40px Consolas, Menlo, monospace";
+  for (let i = 0; i < 64; i++) g.fillText(chars[i], (i % 8 + .5) * S, ((i >> 3) + .52) * S);
+  const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  return t;
 }
-let want = false;
-function start() { cancelAnimationFrame(raf); size(); raf = requestAnimationFrame(loop); }
-document.querySelectorAll("li a").forEach(a => {
-  const on = () => { focus = rgb(a.style.getPropertyValue("--c").trim()); want = true; };
-  const off = () => { want = false; };
-  a.addEventListener("pointerenter", on); a.addEventListener("focus", on);
-  a.addEventListener("pointerleave", off); a.addEventListener("blur", off);
+
+let A, B, glyphs, tex, fbo, W, H, px, scale = 1;
+let time = 40, last = 0, slow = 0, wind = 0, gust = 0, snow = 0, drop = 0;
+const m = { x: -999, y: -999, tx: -999, ty: -999, on: false };
+
+function size() {
+  W = innerWidth; H = innerHeight; px = Math.min(devicePixelRatio || 1, 1.5) * scale;
+  cv.width = Math.round(W * px); cv.height = Math.round(H * px);
+  gl.bindTexture(gl.TEXTURE_2D, tex);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, cv.width, cv.height, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+}
+function setup() {
+  A = program("scene"); B = program("lens"); glyphs = atlas();
+  gl.bindVertexArray(gl.createVertexArray());
+  tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  size();
+  fbo = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+}
+function render() {
+  gl.viewport(0, 0, cv.width, cv.height);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, fbo); gl.useProgram(A.p); gl.bindTexture(gl.TEXTURE_2D, glyphs);
+  gl.uniform2f(A.u.uR, W, H); gl.uniform1f(A.u.uPx, px); gl.uniform1f(A.u.uT, time); gl.uniform1f(A.u.uWind, wind); gl.uniform2f(A.u.uM, m.x, m.y);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.useProgram(B.p); gl.bindTexture(gl.TEXTURE_2D, tex); gl.generateMipmap(gl.TEXTURE_2D);
+  const r = cardEl.getBoundingClientRect();
+  gl.uniform2f(B.u.uR, W, H); gl.uniform1f(B.u.uPx, px);
+  gl.uniform4f(B.u.uCard, r.left + r.width / 2, r.top + r.height / 2, r.width / 2, r.height / 2);
+  gl.uniform1f(B.u.uRad, 40); gl.uniform1f(B.u.uSnow, snow); gl.uniform1f(B.u.uDrop, drop);
+  gl.uniform2f(B.u.uM, m.x, m.y); gl.uniform2f(B.u.uL, m.on ? m.tx : W * .3, m.on ? m.ty : 0);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+}
+function frame(ms) {
+  requestAnimationFrame(frame);
+  if (ms - last < 15) return;                       // cel mult 60 de cadre pe secundă
+  const raw = ms - last, dt = Math.min(raw, 50) / 1000; last = ms;
+  slow = raw > 24 && raw < 200 ? slow + 1 : Math.max(0, slow - .5);
+  if (slow > 40 && scale > .55) { scale *= .8; slow = 0; size(); }   // calculator mai slab: rezoluție mai mică
+  const pace = calm.matches ? .55 : 1, k = 1 - Math.exp(-dt * 11);
+  time += dt * pace;
+  const vx = (m.tx - m.x) * k; m.x += vx; m.y += (m.ty - m.y) * k;
+  gust += ((m.on ? Math.max(-160, Math.min(160, vx * 9)) : 0) - gust) * dt * 1.6;
+  wind += (14 + 10 * Math.sin(time * .17) + (calm.matches ? 0 : gust)) * dt * pace;
+  snow += (17 - snow) * dt * .045;                  // se strânge încet
+  drop += ((m.on ? 44 : 0) - drop) * k * .7;
+  render();
+}
+addEventListener("pointermove", e => {
+  if (!fine.matches) return;
+  if (!m.on) { m.x = e.clientX; m.y = e.clientY; }
+  m.tx = e.clientX; m.ty = e.clientY; m.on = true;
 });
-addEventListener("pointermove", e => { mx = e.clientX; my = e.clientY; });
-document.addEventListener("pointerleave", () => { mx = my = -1e4; });
-addEventListener("resize", start);
-start();
+document.documentElement.addEventListener("pointerleave", () => m.on = false);
+
+try {
+  if (!gl) throw new Error("WebGL2 lipsește");
+  setup(); addEventListener("resize", size);
+  cv.addEventListener("webglcontextlost", e => e.preventDefault());
+  cv.addEventListener("webglcontextrestored", setup);
+  requestAnimationFrame(frame);
+} catch (e) { console.warn(e); cv.remove(); document.body.classList.add("plain"); }
+
+// Numele se decriptează o singură dată, la intrare.
+if (!calm.matches) {
+  const el = document.querySelector("h1"), word = "mihai", set = "01<>/{}*#$+=";
+  el.style.width = el.offsetWidth + "px"; el.style.whiteSpace = "nowrap";
+  let n = 0; const id = setInterval(() => {
+    n++; el.textContent = [...word].map((c, i) => n > 6 + i * 5 ? c : set[Math.random() * set.length | 0]).join("");
+    if (n > 6 + word.length * 5) { clearInterval(id); el.style.width = ""; }
+  }, 40);
+}
 </script>
 </body>
 </html>
