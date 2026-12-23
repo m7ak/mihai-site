@@ -36,6 +36,9 @@ a:focus-visible{outline:2px solid var(--c);outline-offset:5px;border-radius:2px}
 li.main .name{font-size:clamp(26px,4vw,44px);font-weight:700;line-height:1.15}
 li.main a{padding-block:16px;margin-bottom:14px}
 li.main .go{background:var(--c);color:#0a0818;padding:7px 18px;border-radius:4px;align-self:center}
+@media(max-width:1200px){
+  #code{-webkit-mask-image:linear-gradient(100deg,rgba(0,0,0,.1) 66%,#000);mask-image:linear-gradient(100deg,rgba(0,0,0,.1) 66%,#000)}
+}
 @media(max-width:700px){
   #code{-webkit-mask-image:linear-gradient(#000,rgba(0,0,0,.09) 34%);mask-image:linear-gradient(#000,rgba(0,0,0,.09) 34%)}
   main{justify-content:flex-start;padding-top:30svh}
