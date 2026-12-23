@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Swing Court – Webcam Tennis</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='44' fill='%23dff23b'/><path d='M14 30 Q50 50 14 74 M86 30 Q50 50 86 74' stroke='white' stroke-width='6' fill='none'/></svg>" />
+    <script type="module" crossorigin src="./assets/index-DGMDrQK-.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-BCAX_TE4.css">
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="gl"></canvas>
+
+      <!-- Scoreboard -->
+      <div id="scoreboard" class="card ui-block hidden">
+        <table>
+          <thead>
+            <tr><th></th><th class="sets-h">Sets</th><th>Games</th><th>Pts</th></tr>
+          </thead>
+          <tbody>
+            <tr id="row-0"><td class="name"><span class="dot you"></span>YOU<span class="srv">●</span></td><td class="sets"></td><td class="games"></td><td class="pts"></td></tr>
+            <tr id="row-1"><td class="name"><span class="dot cpu"></span>CPU<span class="srv">●</span></td><td class="sets"></td><td class="games"></td><td class="pts"></td></tr>
+          </tbody>
+        </table>
+        <div id="score-sub"></div>
+      </div>
+
+      <div id="banner" class="hidden"><div class="banner-main"></div><div class="banner-sub"></div></div>
+      <div id="shot-label" class="hidden"></div>
+      <div id="hint" class="pill hidden"></div>
+
+      <!-- PiP webcam -->
+      <div id="pip" class="card ui-block hidden">
+        <div class="pip-view">
+          <canvas id="pip-canvas" width="320" height="240"></canvas>
+          <div id="pip-status">Camera off</div>
+        </div>
+        <div class="meter-row">
+          <span>Swing</span>
+          <div class="meter"><div id="meter-fill"></div><div id="meter-thr"></div></div>
+        </div>
+        <div class="pip-actions">
+          <button id="btn-calibrate" class="btn small primary">🎯 Calibrate (Space)</button>
+          <span id="pip-stats"></span>
+        </div>
+      </div>
+
+      <!-- Debug / tuning panel -->
+      <div id="debug" class="card ui-block collapsed">
+        <button id="debug-toggle" class="debug-head">⚙ Tuning <span class="kbd">`</span></button>
+        <div class="debug-body">
+          <label>Sensitivity <output></output><input type="range" data-k="sensitivity" min="0.4" max="3" step="0.05" /></label>
+          <label>Smoothing (min cutoff) <output></output><input type="range" data-k="minCutoff" min="0.1" max="5" step="0.05" /></label>
+          <label>Responsiveness (beta) <output></output><input type="range" data-k="beta" min="0" max="0.2" step="0.005" /></label>
+          <label>Swing threshold <output></output><input type="range" data-k="swingThreshold" min="0.5" max="4.5" step="0.05" /></label>
+          <label>Aim assist <output></output><input type="range" data-k="aimAssist" min="0" max="1" step="0.05" /></label>
+          <label>Late hit window (s) <output></output><input type="range" data-k="hitWindow" min="0.1" max="0.5" step="0.01" /></label>
+          <label>Jump sensitivity <output></output><input type="range" data-k="jumpSensitivity" min="0.5" max="2" step="0.05" /></label>
+          <label>Volume <output></output><input type="range" data-k="volume" min="0" max="1" step="0.05" /></label>
+          <label class="check"><input type="checkbox" data-k="leanBias" /> Hand offset biases court position</label>
+          <div id="debug-stats"></div>
+          <button id="btn-reset-settings" class="btn small">Reset defaults</button>
+        </div>
+      </div>
+
+      <!-- Menu -->
+      <div id="menu" class="overlay ui-block">
+        <div class="card menu-card">
+          <div class="logo">
+            <div class="logo-ball"></div>
+            <div>
+              <h1>Swing Court</h1>
+              <p class="tag">Grab a hairbrush, a spoon, a remote… and swing!</p>
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="label">Mode</div>
+            <div class="seg" data-name="mode">
+              <button data-v="match" class="on">Quick Match</button>
+              <button data-v="practice">Rally Practice</button>
+            </div>
+          </div>
+          <div class="field" id="sets-field">
+            <div class="label">Length</div>
+            <div class="seg" data-name="sets">
+              <button data-v="1" class="on">1 Set</button>
+              <button data-v="3">Best of 3</button>
+            </div>
+          </div>
+          <div class="field">
+            <div class="label">Opponent</div>
+            <div class="seg" data-name="difficulty">
+              <button data-v="rookie">Rookie</button>
+              <button data-v="pro" class="on">Pro</button>
+              <button data-v="champion">Champion</button>
+            </div>
+          </div>
+          <div class="field">
+            <div class="label">Controls</div>
+            <div class="seg" data-name="control">
+              <button data-v="webcam" class="on">📷 Webcam</button>
+              <button data-v="mouse">🖱 Mouse + Keys</button>
+            </div>
+          </div>
+          <div class="field">
+            <div class="label">Court</div>
+            <div class="seg" data-name="theme">
+              <button data-v="day" class="on">☀ Stadium</button>
+              <button data-v="night">🌙 Evening Block Court</button>
+            </div>
+          </div>
+          <div class="field">
+            <div class="label">Swing hand</div>
+            <div class="seg" data-name="hand">
+              <button data-v="right" class="on">Right</button>
+              <button data-v="left">Left</button>
+            </div>
+          </div>
+
+          <button id="btn-start" class="btn big primary">Play!</button>
+          <div id="menu-msg"></div>
+
+          <details class="help">
+            <summary>How to play</summary>
+            <ul>
+              <li>Stand ~1.5 m from the webcam so your upper body is visible. Hold any object (or nothing) in your swing hand.</li>
+              <li>Hold your hand in a comfortable ready position and press <b>Calibrate</b> (or <span class="kbd">Space</span>).</li>
+              <li>Your player runs to the ball automatically. You just <b>time the swing</b>:
+                early = cross-court, late = down the line. Fast swing = power, slow = drop shot.</li>
+              <li><b>Swing to the right → the ball goes right, to the left → left.</b> Soft swing = slow ball, full swing = rocket.</li>
+              <li>Swing <b>low → high</b> for topspin, <b>high → low</b> for slice, sharply upward for a lob, and swing down on high balls to smash.</li>
+              <li><b>Jump for real</b> (stay fully in frame): your player jumps too. Jump + hard swing = <b>Jump Smash</b> that dives in right after the net. Jump early on an incoming ball to <b>volley</b> it in the air.</li>
+              <li><b>Serve:</b> raise your hand above your head to toss, then swing as the ball peaks.</li>
+              <li>Keys: <span class="kbd">Z</span> drive · <span class="kbd">X</span> topspin · <span class="kbd">C</span> slice · <span class="kbd">V</span> lob · <span class="kbd">B</span> smash · <span class="kbd">N</span> drop (Shift = power, ←/→ aim) · <span class="kbd">J</span> jump · <span class="kbd">Enter</span> toss · <span class="kbd">Esc</span> pause</li>
+            </ul>
+          </details>
+        </div>
+      </div>
+
+      <!-- Pause / match over -->
+      <div id="pause" class="overlay ui-block hidden">
+        <div class="card menu-card small">
+          <h2 id="pause-title">Paused</h2>
+          <div id="pause-sub"></div>
+          <button id="btn-resume" class="btn big primary">Resume</button>
+          <button id="btn-quit" class="btn">Main Menu</button>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

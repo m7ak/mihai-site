@@ -4,71 +4,127 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>mihai.lol</title>
-<meta name="description" content="mihai.lol — proiecte, unelte și Mak Street Trading, simulator de trading pe piața reală.">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%2306080b'/><text x='32' y='44' font-size='34' text-anchor='middle' fill='%23d4af37' font-family='Georgia' font-weight='bold'>M</text></svg>">
+<meta name="description" content="Proiectele lui Mihai: un joc de tenis cu webcamul și programe pentru Windows.">
+<meta property="og:title" content="mihai.lol">
+<meta property="og:description" content="Un joc de tenis cu webcamul și programe pentru Windows.">
+<meta name="theme-color" content="#0a0818">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%230a0818'/><g stroke-width='4' stroke-linecap='round'><path d='M7 9h8' stroke='%23ff5c8a'/><path d='M20 9h5' stroke='%23ffb454'/><path d='M11 16h12' stroke='%238c7bff'/><path d='M7 23h5M17 23h8' stroke='%234fd8e8'/></g></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;600&family=Martian+Mono:wdth,wght@75..112.5,300..800&display=swap">
 <style>
-:root{--bg:#06080b;--p:#0d1218;--ln:#1d2732;--ink:#e8edf3;--mut:#8592a3;--gold:#d4af37;--gold2:#f3d27a;--up:#16c784;--dn:#f0465a}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:radial-gradient(1200px 600px at 80% -10%,rgba(212,175,55,.10),transparent 60%),var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;min-height:100vh;display:flex;flex-direction:column}
-a{color:inherit}
-header{display:flex;align-items:center;justify-content:space-between;padding:22px max(5vw,18px)}
-.logo{font:900 24px 'Playfair Display',Georgia,serif;text-decoration:none;background:linear-gradient(180deg,var(--gold2),var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
-nav a{color:var(--mut);text-decoration:none;margin-left:22px;font-size:15px}nav a:hover{color:var(--gold2)}
-main{flex:1;padding:clamp(28px,6vw,80px) max(5vw,18px);max-width:1180px;margin:0 auto;width:100%}
-h1{font:900 clamp(40px,7vw,76px)/1.02 'Playfair Display',Georgia,serif;margin:0 0 18px;text-wrap:balance}
-h1 span{color:var(--gold2)}
-.lead{color:var(--mut);font-size:18px;max-width:600px;margin:0 0 44px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px}
-.card{display:flex;flex-direction:column;gap:14px;background:var(--p);border:1px solid var(--ln);border-radius:16px;padding:22px;text-decoration:none;transition:border-color .2s,transform .2s}
-.card:hover{border-color:var(--gold);transform:translateY(-3px)}
-.card svg{width:100%;height:150px;border-radius:10px;background:#080b0f}
-.card h2{margin:0;font:700 24px 'Playfair Display',Georgia,serif}
-.card p{margin:0;color:var(--mut);font-size:15px}
-.go{color:var(--gold2);font-weight:600;font-size:14px}
-.soon{opacity:.6;pointer-events:none}
-footer{padding:24px max(5vw,18px);color:#5b6878;font-size:13px;border-top:1px solid var(--ln)}
-@media(prefers-reduced-motion:reduce){.card{transition:none}}
+:root{--bg:#0a0818;--ink:#eeecf8;--soft:#aaa5c6;--c:#8c7bff}
+*{box-sizing:border-box;margin:0}
+html{background:var(--bg);color-scheme:dark}
+body{color:var(--ink);font:400 17px/1.55 "Hanken Grotesk",system-ui,sans-serif;min-height:100svh}
+#code{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;
+  -webkit-mask-image:linear-gradient(100deg,rgba(0,0,0,.08) 40%,#000 74%);mask-image:linear-gradient(100deg,rgba(0,0,0,.08) 40%,#000 74%)}
+main{position:relative;min-height:100svh;max-width:880px;display:flex;flex-direction:column;justify-content:center;
+  padding:clamp(40px,7vh,80px) clamp(22px,6vw,96px)}
+h1{font:800 clamp(52px,9.5vw,124px)/.95 "Martian Mono",ui-monospace,monospace;font-stretch:75%;letter-spacing:-.065em;margin-left:-.05em}
+.intro{color:var(--soft);font-size:clamp(17px,1.6vw,20px);margin:18px 0 clamp(30px,6vh,60px);max-width:56ch}
+.intro a{color:var(--ink);text-decoration-color:var(--c);text-underline-offset:4px}
+ul{list-style:none;padding:0}
+li a{--c:#8c7bff;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:24px;align-items:baseline;
+  padding:13px 0 13px 20px;color:inherit;text-decoration:none;box-shadow:inset 4px 0 0 -1px color-mix(in srgb,var(--c) 45%,transparent);transition:box-shadow .18s}
+.name{font:600 clamp(18px,2.1vw,24px)/1.3 "Martian Mono",ui-monospace,monospace;font-stretch:87%;letter-spacing:-.035em;transition:color .18s}
+.go{color:var(--c);font-weight:600;font-size:16px}
+.what{grid-column:1/-1;color:var(--soft);max-width:58ch;margin-top:2px}
+li a:hover,li a:focus-visible{box-shadow:inset 9px 0 0 -1px var(--c)}
+li a:hover .name,li a:focus-visible .name{color:var(--c)}
+a:focus-visible{outline:2px solid var(--c);outline-offset:5px;border-radius:2px}
+li.main .name{font-size:clamp(26px,4vw,44px);font-weight:700;line-height:1.15}
+li.main a{padding-block:16px;margin-bottom:14px}
+li.main .go{background:var(--c);color:#0a0818;padding:7px 18px;border-radius:4px;align-self:center}
+@media(max-width:700px){
+  #code{-webkit-mask-image:linear-gradient(#000,rgba(0,0,0,.09) 34%);mask-image:linear-gradient(#000,rgba(0,0,0,.09) 34%)}
+  main{justify-content:flex-start;padding-top:30svh}
+  li a{column-gap:14px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
-<header><a class="logo" href="/">mihai.lol</a><nav><a href="/trading/">Trading</a><a href="#" id="lang">EN</a></nav></header>
+<canvas id="code" aria-hidden="true"></canvas>
 <main>
-  <h1 data-en="Mihai&#39;s <span>projects</span>">Proiectele lui <span>Mihai</span></h1>
-  <p class="lead" data-en="Tools and experiments built on mihai.lol. The first project is a trading simulator on real prices.">Unelte și experimente construite pe mihai.lol. Primul proiect este un simulator de trading pe prețuri reale.</p>
-  <div class="grid">
-    <a class="card" href="/trading/">
-      <svg viewBox="0 0 340 150" preserveAspectRatio="none" aria-hidden="true">
-        <g stroke-width="2">
-          <line x1="30" y1="70" x2="30" y2="120" stroke="#f0465a"/><rect x="24" y="80" width="12" height="30" fill="#f0465a"/>
-          <line x1="60" y1="60" x2="60" y2="115" stroke="#16c784"/><rect x="54" y="72" width="12" height="34" fill="#16c784"/>
-          <line x1="90" y1="50" x2="90" y2="100" stroke="#16c784"/><rect x="84" y="58" width="12" height="30" fill="#16c784"/>
-          <line x1="120" y1="45" x2="120" y2="95" stroke="#f0465a"/><rect x="114" y="55" width="12" height="25" fill="#f0465a"/>
-          <line x1="150" y1="55" x2="150" y2="105" stroke="#f0465a"/><rect x="144" y="62" width="12" height="32" fill="#f0465a"/>
-          <line x1="180" y1="40" x2="180" y2="98" stroke="#16c784"/><rect x="174" y="48" width="12" height="40" fill="#16c784"/>
-          <line x1="210" y1="30" x2="210" y2="80" stroke="#16c784"/><rect x="204" y="36" width="12" height="32" fill="#16c784"/>
-          <line x1="240" y1="34" x2="240" y2="76" stroke="#f0465a"/><rect x="234" y="40" width="12" height="24" fill="#f0465a"/>
-          <line x1="270" y1="20" x2="270" y2="70" stroke="#16c784"/><rect x="264" y="26" width="12" height="34" fill="#16c784"/>
-          <line x1="300" y1="12" x2="300" y2="55" stroke="#16c784"/><rect x="294" y="18" width="12" height="28" fill="#16c784"/>
-        </g>
-        <polyline points="20,100 60,92 90,78 120,72 150,80 180,66 210,52 240,50 270,40 300,30 330,24" fill="none" stroke="#d4af37" stroke-width="2"/>
-      </svg>
-      <h2>Mak Street Trading</h2>
-      <p data-en="Paper trading on the real market with $1,000 in virtual cash. Live crypto from Binance, real memecoins from DEXs, NYSE/NASDAQ stocks, long, short, leverage, stop-loss and an academy for beginners.">Paper trading pe piața reală, cu $1.000 virtuali. Crypto live de la Binance, memecoins reale de pe DEX-uri, acțiuni NYSE/NASDAQ, long, short, levier, stop-loss și o academie pentru începători.</p>
-      <span class="go" data-en="Open the simulator →">Deschide simulatorul →</span>
-    </a>
-    <div class="card soon">
-      <svg viewBox="0 0 340 150" aria-hidden="true"><circle cx="170" cy="75" r="34" fill="none" stroke="#283543" stroke-width="2" stroke-dasharray="6 6"/><text x="170" y="82" text-anchor="middle" fill="#5b6878" font-size="22" font-family="Inter">+</text></svg>
-      <h2 data-en="Coming next">Urmează</h2>
-      <p data-en="The next project shows up here.">Următorul proiect apare aici.</p>
-    </div>
-  </div>
+  <h1>mihai</h1>
+  <p class="intro">Fac jocuri și programe pentru Windows. Codul e pe <a href="https://github.com/m7ak">GitHub</a>.</p>
+  <ul>
+    <li class="main"><a href="/tenis/" style="--c:#c9f04d"><span class="name">Swing Court</span><span class="go">Joacă</span>
+      <span class="what">Tenis 3D direct în browser. Dai cu mâna în fața webcamului, iar jucătorul tău lovește mingea.</span></a></li>
+    <li><a href="https://github.com/m7ak/iphone-desktop" style="--c:#4fd8e8"><span class="name">iPhone Desktop</span><span class="go">Vezi codul</span>
+      <span class="what">Ecranul iPhone-ului pe desktop, controlat cu mouse-ul și tastatura.</span></a></li>
+    <li><a href="https://github.com/m7ak/makcleaner" style="--c:#ff5c8a"><span class="name">MakCleaner</span><span class="go">Vezi codul</span>
+      <span class="what">Curăță PC-ul, eliberează memoria RAM și caută viruși.</span></a></li>
+    <li><a href="https://github.com/m7ak/playmak" style="--c:#ffb454"><span class="name">PLAYMAK</span><span class="go">Vezi codul</span>
+      <span class="what">Player de muzică în stilul casetofoanelor auto din anii ’80.</span></a></li>
+    <li><a href="https://github.com/m7ak/snowsweep" style="--c:#a99bff"><span class="name">SnowSweep</span><span class="go">Vezi codul</span>
+      <span class="what">Îți arată ce ocupă spațiul pe disc și șterge ce nu mai e nevoie.</span></a></li>
+  </ul>
 </main>
-<footer>© <span id="y"></span> mihai.lol · Made by <b style="color:#f3d27a">Mak</b> · <a href="https://github.com/m7ak/mihai-site" target="_blank" rel="noopener" style="color:#8592a3">Open source</a></footer>
-<script>document.getElementById('y').textContent=new Date().getFullYear();
-{let en=false;try{en=localStorage.getItem('wst_lang')==='en'}catch(e){}
-if(en){document.documentElement.lang='en';document.querySelectorAll('[data-en]').forEach(e=>e.innerHTML=e.dataset.en)}
-const b=document.getElementById('lang');b.textContent=en?'RO':'EN';b.onclick=e=>{e.preventDefault();try{localStorage.setItem('wst_lang',en?'ro':'en')}catch(_){}location.reload()}}</script>
+<script>
+// Fundalul: forma reală a codului din Swing Court, linie cu linie (doar lungimile cuvintelor).
+// Fiecare linie: indentare, apoi perechi tip + lungime. Tipuri: c comentariu, k cuvânt cheie, s text, n restul.
+const SHAPE = "0k6n1n2n5k4s8|0k6n1n6nbn1k4sb|0k6n1k4nak4nan5n9nbn1k4s9|0|0k6k9nbn1|2k5ne|2n8k7|2n8k7|2c3c7c6c4c5c5c6c4c9cdc2c5c3c4|2nbk7|2c3c6c7c4c8c8c1c5c2|2n5k7|2c3c8c9c5c3c3c4c4c8c6c5cfc6c6|2ndk7|0n1|0|0k6k9ncn1|2n4ne|2n5ne|2n8ne|2nbk7|2n6k7|0n1|0|0k5n1n1nh|0|0k9ncn1|2n6k7|2n6k7|2n2k7|2n7k6n1k5|2n7k7|0n1|0|0k8nhnen4nen9k8ncn1|2k5n2n9n1n1|4n4kd|4n4nc|4n5nz|2n2|2k5n2n1n1n1n4|2k3n1n1n2|2k3n7k6n1k4n1k5|2k3n6n1n2|2k3n2n1n8|2k3n2n1n8|2k3n2n1n8|2k5n3nbn1n3|2k5n2n1n2n1|4n9n1n2|4nbn3n3k7|4n1n2n3|4k2n7n3k4n2n2n1n7n1n2n1|6k5n1n1n2n1n3n1n9|6n6n1n2n1n8n1n3n1n2|6n6n1n2n1n8n1n3n1n2|4n1|4k5n6n1nbn2n6n3sa|4k2n8k6n1n6ndn6ndn2n7n6n2|4k2n8n2n1n1n5n6|4n2n1n8|4n2n1n8|4n2n1n8|2n1|2k6n1n6n8n6n8n2n7n6n2|0n1|0|0c3|1c1cfc7c5c1c6c8c4c5c2c9c8|1c1c5c4c7c8c1c4c1c7c3c6c3c4|1c2|0k6k8nendncn1|2k3n2n1neng|2k5k4n1n9|2k5n3n1k3ng|2k3n5n1n4nen4ncn1n1k4n1k5|0|2k3n4n7n1n2n7n1n3nan1|4c2c9c7c5c3c5c3c4c6c5|4k5n2n1nbn1k7|4k5n2n1nbn1k7|4nan1n3n2n1k7n1n2n1n3n1n6n1n3|4c2c4ccc5|4k5n2n1nhn7|4k5n9n1n1n1n9n1n2n1n2n1n4|4n5n2na|4n5n2na|0|4k3n3n1nhn4na|4k3n4n2n1n2n2n1n2n5n1|6k5n2n1nbn1na|6k5n2n1nbn1na|6k2n3n1n2n1n2n1n2n1n7n6|6k5n2n1ndn7|6n5n2n3n1n3n1n5|6n5n2n3n1n3n1n5|6n3n1nhn4na|4n1|4n4n1n1n4ncn3n2|0|4c2c3c5c5c2c3c4c8c7c3c4|4k2nbn3k5n6|4k5n4n1nnn1n1n1nh|4k2nbn2n5n6|4n2n2n7n1n1n1n4n1n4n2n4n2n4|2n1|0|2k5n1n1na|2k6n1|4n4n2|4n5nz|4n8k3nun2nh|4nbnc|4n6nb|2n2|0n1|0k6n1n2n5k4s8|0k6n1n6ndnfn7k4n4n1k4sb|0k6n1k4nak4nan8n8n1k4si|0k6n1n9n1k4so|0k6k4n1nan1k4sh|0k6n1nbk4nbk4n9k4n8n1k4se|0k6n1n7n1k4sc|0k6n1nck4n9n1k4sc|0k6n1ncnfnak4n8n1k4sa|0|0k6k4n5n1s6n1scn1s8n1s7n1sbn1|0k6k4n4n1s6n1s5n1sa|0|0k6k9nen1|2nen7n5n7n6n5nak8k5|2nan8k5|2nfk5|2ndn8n5n9n6k7n3nfk5|2nbnen6k7n8n8n9n9k5|2n9n9k5|2ngn5n7n7nak8k5|2nhn6k5|2n7k5|2n8k5|2n7k5|0n1|0|0k9n7n1|2n5n5|2n2k7n2n8n4n4|2n4ne|2n9n8|2n9n8|2n6ne|0n1|0|0k5n7n4n1n2|0k5n4n4n1n3|0k5n3n1n3n6n9n2n2n3n6n1n1n1n3|0k5n9n1n3nbn4n2n2n3n1n1n6n1n5|0k5n6n1n1n1n4|0c3c6c2c2c4c4c6c3c5c7c3c8c3c7|0k5ncn1n4|0|0k6k5n5n1|2n6n5n1s7|2k7n6n1n2|2n4n1n2|0|2n8n5n9n1n1n4k3ngn2n3n4k3ngn5|2nbn1k6|0|2n8n7n8|2n8n4n8|0|2n5n8n1s8|2nbnan1s6|2n5n1k3nen3|2n7n4n1n7|2ncn1n1n1n1n2|2n5n1k5|0|2nbn4n1n7|2k7n7n1n2|2k7nbn1k6|2k7nfn1k6|2k7n9n1k6|2k7n5n1n2|2k7n8n1k6|2k7n9n1n2|2k7nbn3n2k5n1k4n1k5|0|2n8n7n1k4n1k5|2k7n8n1n2|2k7n7n1n2|2k7nen1n2k7n3nbnak6n1n1k4n1k5|2k7ndn1n2k7n3nan1n1k4n1k5|2k7n9n1n4|2k7ncn1n3|2k7nfn1k6|2k7n7n1k6|2k7n9n1n2|2k7nan1k3ng|0|2n9n1n2|2n9n1n2|2c3cac9c4c4c3c6c8c2|2nan1n2|2k7nen1k5|2k7n7nbn1n3|0|2nc|4k6n9n9|4k7n3nf|2n1n1|4kbn1k3nfn1|6n6sa|6n7sa|6n5sa|6n5sa|6n7sa|6nas8|6k7s5|6n7nbsb|4n3|4k8n1k3ncn1|6n6sa|6n7sa|6n5sa|6n5sa|6n7sa|6n9sa|6nas8|6k7s4|6n7nbsb|4n3|4kkn1n4|2n1|0|2nbn9n7n1n1n2nbnbn1|4k9n1n5|4kfn1nb|4k5n1n1nn|4khn1n8|4kzn3s7n1n1n1n4|4kq|4kan1k3njn3|4kbn1n4n3san1n3n1n7|4kgn1n2|4ken1n2|4ken1n2|4k9n1n2|4kjn1k5|4kn|4ki|2n1|0|2n6n1|4kan1s7|4kgn1k6|4kfn1k5|2n1|0|2k7nbn6n1|4kan1n2|4kbn1n2|2n1|0|2k7nck7n3n2n2k5n1|4ken1n6|4kfn1n3|2n1|0|2c2czc7|2k7ncn1|4ken1k6|4kcn1k5|4kin1k5|4khn1k5|4ken1n2|4kdn1k6|4kgn1k6|4k2nan3s8n1|6kbn1nt|6kan1km|4n1k4n1|6kbn1n4|6kan1k5|4n1|4k5n1n1kc|4k5n1n1n2n2n5|4k5n2n1n1n1nbn1n1n1n3n1n4|4k5n2n1n1n1nbn1n1n1n3n1n4|4k5n3n1n1n3n6n1kbn1k9|4k5n3n1n1n3n6n1k8n1kc|4k2nan3sbn1|6kjnin1n6|6kmngn1n5|4n1k4n1|6nfn1n1nhn1n7|6nfn1n1nhn1n6|4n1|4kj|4kgn1k5|4ks|4k2n2n3n7n1|6k2nln1|8kin6n5n4n4n3n5n5n1n6n2n5n4n5|8kjn1k6|6n1k4ktn3n1n1s7n6n5n4n2n5n1s6|4n1k4kmn3san1s6n9n3n7n1s4n2n5|2n1|0|2k7nbn8n1|4k5n4n1n7|4kpn1n4n1n4n1n5n5n7n1n4n1n6|4kkn2n3|4kln2n3|2n1|0|2ndn1|4k2nbn3scn2kbn3n6n2kbn1n4kn|2n1|0|2k7n7n8n1|4kpn1n4n1n4n1n7n4n7n1n4n1n8|4kkn4n3|4kln2n3|4ko|4kf|4ken3kbn1s6n2n3n3k2n3n6n1s4|2n1|0|2k7n9n1|4c2c9c3c5c3c4c1c5c4|4kq|4kwn1n4n4ken1n5|4k5n4n1nqkdkgn4kgk6|4kkn6|2n1|0|2c2czc5|2nbnbn1|4k5n1n1kc|4k2nbn3s8n2kbn3n7n1|6k2ncn1n4n2kik7|6nik6|6k2ngn1n4n1|8kg|8k7|6n1|6c2c4c3c8c5c2c7c3c7c4c4c5c6c8|6khn1n1n2k9n1n5n2n2|6k7|4n1|0|4k5n1n1kd|4k2nbn3s7n2n1n2n6n3n6n2ngn1|6n7n1nan2k9n1ken1n4n2n3n3ki|6k5n1n1ko|6k5n3n1n3n1ka|6k2n4n1ndn1|8c2c3c3c5c5c1cbc8c3c5c5c3c4c5|8nonc|8k7|6n1|6k2n4n1n3n1|8nonc|8kg|8khn8|8k7|6n1|6c2c6c3c6c1c6c4c7c5c8c1c4c7c4|6k5n4n1kj|6k2n6n2n8n2ndn1n3n2k9n1nen1n5|8k2ncn2n6nonc|8kin1n1n2ndk9n1n6n3nak9n2|6n1|6k7|4n1|4c2c8c2c7|4k2nbn3s7n1|6nj|4n1|2n1|0|2c3c4c4c8c4c3c6c3c1c5c7c4c7c1|2n8n1|4k2nbn3s6n2kan3sck7|4k2nlk7|4ken1ka|4kf|4k5n1n1kd|4k2nbn3s7n2n2n2n6n3n6n2kjk7|4c2c8c4c3c4c2c4c2c3c3c5c1c2c3|4c2c3c7c2c1c5c8c2c2c3c3c2c3c6|4k5n4n1nin5|4k5n1n1kc|4k5n4n1kcn1n1n1n1n1n2|4k3n5n7nkn1k4n1k5|4k3n8n1n9|4k3n6n1k2ncn1|6k2nan1n5n6|6k2nan1n4n2nhn2n7n1n5n9|6k2n8n1n3n2n7n1n3n2n7n1n4n9|6k5n2n1nhnl|6k5n6n1nfn1n8n4n1n8n1nan1n5|6k2n7n1n4n9|6k5n4n1ngn1n4n1n3n1n3n1nan1n4|6k2n5n1n9n1|8n8n1n5|8n4n1n2|6n1|4n1|4k2n5n2nan1n7n1n5n1|6k5n6n1ncn1n5|6kcn1kon7n9nan1n5|6khn1kf|6kjn1s9n1s9|4n1|2n1|0|2k7ndnbnak7n1|4k5n1n1kd|4k5n5n1n2n1n3n1kan1n5n2n6n9n5|4k5n6n1nwn1n6n1n5n3n3|4k5n4n1nikekgn7n7kfkp|4k2nhn1n3n2n9n3s7nan1nbn1n3n1|4k4k2n7n1n5nan2s1n1n7|4k4k2n7n1n4nan2s1n1n6|4knn6|2n1|0|2c2czc7|2k7nin5n5n9n1|4k5n3n1nk|4ks|4ku|4kfn1n7|4kcn1n2|4kgn1n9n3s8|4kkn1k6|4kin1k5|4kkn1k6|4kcn1k6|4ken1nen1n4n1n1n1nz|4kcn1ka|4kz|4kan1n2|4kn|4k2njkh|4kdn1n9|4km|4kin3n7n5nakn|4kh|2n1|0|2k7ngn1|4k5n8n1ngn2n5|4k5n4n1nin5|4kcn1k5|4k5n5n1ng|4c2c8ccc6c2c5cdc5c4c2c5c8|4k2nin2kcn3n2n1|6k3n6n1k2ncn1|8k2nan1n2n6|8k5n1n1n7n1n9|8k2n2n1n3n2n1n1ngn2n7n1n1n2n7|ac2c4c4c3c4c2c7c1c4c3c5c4c6|ak5n4n1nyn2n9n3nan2na|ak2n5n1n4kcn1kqn4n6k6|an6|8n1|6n1|6k2nek7|4n1|4c2c4c4c4c7c7c4c2c3cac4c6c8|4k5n4n1kcn1n1n1n1n1n2|4k2n5n3n2n1|6k2n8k7|6k2nnn3n9k7n2n4n2n8n4|4n1|4k5n8n1npn2n9n2n6|4k2n9n1n2k7|4c2c4c3c4c9ccc5c5c3c7c5c2c5|4c2c7c6c3c3c2c5c2c9c3c9c2c4c2|4k5n1n1n8n3n6n1kbn1k9|4k5n8n1n8n3n3n1nbnzn1nan1ken1|4k3n7n7nkn1k4n1k5|4k3n9n7nkn1k4n1k5|4k3n8n1n9|4k3n6n1n9|4k3n4n1n1n9n1n1njn4n1|6k5n1n1nf|6k2nan1n5n6|6k5n1n1n8|6k2n2n1n3n2n1n1n4n9|6k2nin1ngn1n3n2nhn1nmn1n4n6|6k5n2n1nk|6k5n2n1nhn4|6k5n6n1nfn1n8n4n1n8n1nan1n8n1|6k5n6n1nbnhn1nhn1n6|6k5n4n1nbnan1n4n1n5n1n1n1n3n1|6k2n7n2n3n1n5n1|8k2n5n1n9n1|an8n1n5|an6n1n2|8n1|6n1k4n1|8k5n2n1n4n1n7n1n4n1n2|8k2n3n1n7n1|an6n1n3|an8n1n2|8n1|6n1|4n1|4k5n4n1n6n2n8n2nzn1n2n8n1n5|4kcn1kqn7n9k7|2n1|0|2k7nhn5n3k7n4nen9n9n7n1|4k5n1n1n4n3n6n1kbn1k9|4k5n8n1ni|4k6n1n5n2k9n1n3n4ncn9n9n6nfn9|2n1|0|2c2czc5|2k7ndnen6k7n1|4k2ngn1|6kjn6k5k7|6k7|4n1|4k5n1n1ne|4k2nin1|6k5n8n1ncn2n5|6k5n5n1n1n3n8n2njn6n9kc|6kjn6n6kk|6k2n7n1|8k2nmn1|aken1k5|akns7n3n7san5|akr|akfn2n2kj|ak7|8n1|8kgn1k6|8kcn1n2|6n1k4kd|6k7|4n1|4k2n2n3kgn1|6kjn6k6k7|6kwn2n5s7|6k7|4n1|4k2ndn3n2n1|6k5n6n1nln6n3|6kjn6n7kk|6k2n9n1|8kis8|8k7|6n1|6kcn1n2|4n1k4n1|6kjn6k5k7|6k5n3n1ken3n2|6kwn3n1s6n1sb|4n1|2n1|0|2k7nbnfn7n1|4k5n2n1nmn1no|4k5n2n1nmn1ni|4k6ncn3n1n5|2n1|0|2k7n7n1|4ken1k5|4kr|4k2nhn3n2n1|6kgn1n2|6kps7n7san5|6kfn2n2kj|4n1k4n1|6ksn2n5s7n7k6|4n1|2n1|0|2k7nin5n7n7n5n1k6n1|4k2nfn2n7k7|4ken1k5|4kcn1k5|4kin1k5|4kr|4kgn1n2|4k5n4n1kf|4k2nan3sbn1|6k5nan1nfn1n3|6ken1nonc|6kos7ndn7n1n5njn6n3n6n1s6n1s6|6kon7n6|6kn|6kfn2n2kj|6k7|4n1|4k5n3n1kz|4kon7n6|4kn|4kqn7n6n3n6n1s6n1s6n5|4k2ndn3k5n1|6kfn2n2n1|8kr|8kq|6n3|4n1k4kfn2n2kj|2n1|0|2c2czc6|2nak7n1|4k2nbn3s6n2kan3scn1|6kmkak6|6kjkak6|6k7|4n1".split("|").map(l => {
+  const t = []; let x = parseInt(l[0], 36);
+  for (let i = 1; i < l.length; i += 2) { const w = parseInt(l[i + 1], 36); t.push([x, w, l[i]]); x += w + 1; }
+  return t;
+});
+const cv = document.getElementById("code"), g = cv.getContext("2d");
+const still = matchMedia("(prefers-reduced-motion: reduce)");
+const BASE = ["#8c7bff", "#ff5c8a", "#ffb454", "#4fd8e8"].map(rgb), N = 64;
+const LINE = 13, BAR = 6, CH = 6, COL = 450;
+let W, H, focus = null, mix = 0, mx = -1e4, my = -1e4, last = 0, raf = 0;
+function rgb(h) { return [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)); }
+function size() {
+  const d = Math.min(devicePixelRatio || 1, 1.5);
+  W = innerWidth; H = innerHeight; cv.width = W * d; cv.height = H * d; g.setTransform(d, 0, 0, d, 0, 0);
+}
+function palette() {
+  return Array.from({ length: N }, (_, i) => {
+    const p = i / N * BASE.length, a = BASE[p | 0], b = BASE[((p | 0) + 1) % BASE.length], f = p % 1, shade = .55 + .45 * Math.sin(i / N * 6.283 * 2);
+    return "rgb(" + a.map((v, k) => {
+      const c = v + (b[k] - v) * f;
+      return Math.round(focus ? c + (focus[k] * shade - c) * mix : c);
+    }) + ")";
+  });
+}
+function draw(ms) {
+  const t = ms / 1000, pal = palette(), cols = Math.ceil(W / COL);
+  g.clearRect(0, 0, W, H);
+  for (let c = 0; c < cols; c++) {
+    const off = t * (7 + c % 3 * 4), first = Math.floor(off / LINE), x0 = W - (c + 1) * COL + 24;
+    for (let r = 0; r <= H / LINE + 1; r++) {
+      const y = r * LINE - off % LINE, line = SHAPE[(first + r + c * 97) % SHAPE.length];
+      for (const [x, w, k] of line) {
+        const px = x0 + x * CH; if (x * CH > COL - 40) break;
+        const v = Math.sin(px * .0031 + t * .32) + Math.sin(y * .0052 - t * .41 + px * .0017) + Math.sin((px + y) * .0024 + t * .23);
+        const wave = .5 + .5 * Math.sin(px * .004 - y * .009 + t * .9);
+        const dx = px + w * CH / 2 - mx, dy = y - my, near = Math.exp(-(dx * dx + dy * dy) / 16000);
+        g.globalAlpha = Math.min(1, (k === "c" ? .26 : k === "n" ? .6 : .95) * (.4 + wave * .85) + near * .6);
+        g.fillStyle = pal[Math.floor((v / 6 + .5) * N * 1.5 + (k === "k" ? 9 : k === "s" ? 20 : 0)) % N];
+        g.fillRect(px, y, Math.min(w * CH, COL - 40 - x * CH), BAR);
+      }
+    }
+  }
+}
+function loop(ms) {
+  raf = requestAnimationFrame(loop);
+  if (ms - last < 32) return;               // 30 de cadre pe secundă ajung
+  last = ms; mix += ((want ? 1 : 0) - mix) * .12; draw(ms);
+}
+let want = false;
+function start() { cancelAnimationFrame(raf); size(); still.matches ? draw(9000) : raf = requestAnimationFrame(loop); }
+document.querySelectorAll("li a").forEach(a => {
+  const on = () => { focus = rgb(a.style.getPropertyValue("--c").trim()); want = true; };
+  const off = () => { want = false; };
+  a.addEventListener("pointerenter", on); a.addEventListener("focus", on);
+  a.addEventListener("pointerleave", off); a.addEventListener("blur", off);
+});
+addEventListener("pointermove", e => { mx = e.clientX; my = e.clientY; });
+document.addEventListener("pointerleave", () => { mx = my = -1e4; });
+addEventListener("resize", start); still.addEventListener("change", start);
+start();
+</script>
 </body>
 </html>
