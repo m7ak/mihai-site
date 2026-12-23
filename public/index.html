@@ -74,6 +74,7 @@ const SHAPE = "0k6n1n2n5k4s8|0k6n1n6nbn1k4sb|0k6n1k4nak4nan5n9nbn1k4s9|0|0k6k9nb
   return t;
 });
 const cv = document.getElementById("code"), g = cv.getContext("2d");
+// Cu animațiile oprite în sistem, codul nu mai derulează; se schimbă doar culorile.
 const still = matchMedia("(prefers-reduced-motion: reduce)");
 const BASE = ["#8c7bff", "#ff5c8a", "#ffb454", "#4fd8e8"].map(rgb), N = 64;
 const LINE = 13, BAR = 6, CH = 6, COL = 450;
@@ -96,7 +97,7 @@ function draw(ms) {
   const t = ms / 1000, pal = palette(), cols = Math.ceil(W / COL);
   g.clearRect(0, 0, W, H);
   for (let c = 0; c < cols; c++) {
-    const off = t * (7 + c % 3 * 4), first = Math.floor(off / LINE), x0 = W - (c + 1) * COL + 24;
+    const off = still.matches ? 0 : t * (7 + c % 3 * 4), first = Math.floor(off / LINE), x0 = W - (c + 1) * COL + 24;
     for (let r = 0; r <= H / LINE + 1; r++) {
       const y = r * LINE - off % LINE, line = SHAPE[(first + r + c * 97) % SHAPE.length];
       for (const [x, w, k] of line) {
@@ -117,7 +118,7 @@ function loop(ms) {
   last = ms; mix += ((want ? 1 : 0) - mix) * .12; draw(ms);
 }
 let want = false;
-function start() { cancelAnimationFrame(raf); size(); still.matches ? draw(9000) : raf = requestAnimationFrame(loop); }
+function start() { cancelAnimationFrame(raf); size(); raf = requestAnimationFrame(loop); }
 document.querySelectorAll("li a").forEach(a => {
   const on = () => { focus = rgb(a.style.getPropertyValue("--c").trim()); want = true; };
   const off = () => { want = false; };
@@ -126,7 +127,7 @@ document.querySelectorAll("li a").forEach(a => {
 });
 addEventListener("pointermove", e => { mx = e.clientX; my = e.clientY; });
 document.addEventListener("pointerleave", () => { mx = my = -1e4; });
-addEventListener("resize", start); still.addEventListener("change", start);
+addEventListener("resize", start);
 start();
 </script>
 </body>
