@@ -297,24 +297,12 @@ addEventListener("keydown", e => {
 
 // ---------------------------------------------------------------- sunete (generate, fără fișiere)
 let ac;
-function note(f, t, len, vol, type = "sine") {
-  const o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.value = f;
-  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + len); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + len);
-}
 function audio() { if (!prefs.sound) return false; try { ac ??= new AudioContext(); if (ac.state === "suspended") ac.resume(); return true; } catch { return false; } }
-let hiss;
-/** Lemn pus pe lemn: o lovitură scurtă, cu pâslă dedesubt, puțin diferită de fiecare dată. */
-function knock(vol = 1, cap) {
-  if (!audio()) return;
-  if (!hiss) { hiss = ac.createBuffer(1, ac.sampleRate * .2, ac.sampleRate); const d = hiss.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
-  const t = ac.currentTime + .004, r = .92 + Math.random() * .16, out = ac.createGain(); out.gain.value = vol * (cap ? .95 : .8); out.connect(ac.destination);
-  const body = (f, len, v) => { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.setValueAtTime(f * r * 1.25, t); o.frequency.exponentialRampToValueAtTime(f * r, t + .02); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(v, t + .002); g.gain.exponentialRampToValueAtTime(.0001, t + len); o.connect(g).connect(out); o.start(t); o.stop(t + len + .02); };
-  body(178, .11, .42); body(431, .055, .22); body(1120, .024, .10);
-  const n = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); n.buffer = hiss; f.type = "bandpass"; f.frequency.value = 1900 * r; f.Q.value = .8; g.gain.setValueAtTime(.34, t); g.gain.exponentialRampToValueAtTime(.0001, t + .028); n.connect(f).connect(g).connect(out); n.start(t, Math.random() * .1, .06);
-}
-function checkSound() { if (!audio()) return; const t = ac.currentTime + .09; note(660, t, .28, .10, "triangle"); note(880, t + .07, .34, .08, "triangle"); }
+/** Piesa pusă pe tablă; toate sunetele vin din scene.js, încete și calde. */
+function knock(vol = 1, cap) { sfx(cap ? "take" : "knock", { vol }); }
+function checkSound() { sfx("check", { at: .12 }); }
 function sound(m) { knock(1, m.captured); if (/[+#]/.test(m.san)) checkSound(); }
-function tune(s) { if (!audio()) return; const t = ac.currentTime; (s > 0 ? [523, 659, 784, 1047] : s < 0 ? [392, 330, 262] : [440, 440]).forEach((f, i) => note(f, t + i * .13, .5, .13, "triangle")); }
+function tune(s) { sfx(s > 0 ? "win" : s < 0 ? "lose" : "draw"); }
 
 // ---------------------------------------------------------------- setări și salvare
 function save() {
@@ -369,7 +357,7 @@ $("snd").onclick = () => { prefs.sound = !prefs.sound; $("snd").setAttribute("ar
 const wide = matchMedia("(min-width:861px)");
 let lib = null, music = null, play3 = null;   // lib = scena, cărțile și muzica, toate într-un singur fișier
 /** Sunetele bibliotecii; „knock” e piesa pusă pe tablă. */
-const sfx = (name, o = {}) => name === "knock" ? knock(o.vol ?? .7, o.cap) : audio() && play3?.(name, o);
+const sfx = (name, o = {}) => audio() && play3?.(name === "knock" && o.cap ? "take" : name, o);
 try { lib = await import("./scene.js"); play3 = lib.sounds(() => audio() ? ac : null); music = lib.makeMusic(); } catch (e) { console.warn(e); }
 async function openTable() {
   const canvas = $("scene"), bar = $("bar");
