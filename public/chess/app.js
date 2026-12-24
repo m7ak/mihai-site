@@ -139,7 +139,7 @@ function buttons() {
 
 // ---------------------------------------------------------------- mutări
 const legal = (from, to) => canMove(from) && game.moves({ square: from, verbose: true }).some(m => m.to === to);
-const canMove = s => ready && !landing && active && !result && live() && game.turn() === me && game.get(s)?.color === me;
+const canMove = s => ready && !S?.film && !landing && active && !result && live() && game.turn() === me && game.get(s)?.color === me;
 
 async function tryMove(from, to, dropped) {
   const opts = game.moves({ square: from, verbose: true }).filter(m => m.to === to);
@@ -376,15 +376,23 @@ async function openTable() {
     fit(); new ResizeObserver(fit).observe($("table")); wide.addEventListener("change", fit);
     canvas.addEventListener("webglcontextlost", e => { e.preventDefault(); location.reload(); });
     // dacă placa video nu ține pasul, scade doar rezoluția internă
-    let bad = -5; setInterval(() => { if (document.hidden) return bad = -2; bad = s.load > 23 ? bad + 1 : 0; if (bad >= 3 && s.scale > .5) { bad = -2; s.quality(s.scale * .8); } }, 1000);
+    let bad = -5; setInterval(() => { if (document.hidden || s.film) return bad = -2; bad = s.load > 23 ? bad + 1 : 0; if (bad >= 3 && s.scale > .5) { bad = -2; s.quality(s.scale * .8); } }, 1000);
     S = s;
   } catch (e) { console.warn("Tabla 3D nu a pornit:", e); document.body.classList.add("flat"); }
 }
 const screen_ = window.screen;
 await openTable();
-ready = true; $("panel").inert = false;
-layout(); paint(true); camera(true); evalBar(prefs.eval); S?.tune(); S?.start();
-document.body.classList.add("on");
-if (active) reply();
 // pentru teste din consolă
 window.__chess = { get scene() { return S; }, get landing() { return landing; }, get anim() { return anim; }, get game() { return game; }, get state() { return { me, level, view, active, result, thinking, flipped }; }, load(fen, color = "w") { turn++; if (drag) letGo(); halt(); engine.cancel(); game = new Chess(fen); me = color; flipped = color === "b"; result = null; active = true; view = 0; sel = hint = null; thinking = false; screen(true); layout(); paint(true); reply(); }, engine };
+ready = true;
+layout(); paint(true); camera(true); evalBar(prefs.eval); S?.tune(); S?.start();
+document.body.classList.add("on");
+// zborul de la început; se poate sări oricând, iar cine a cerut mai puțină mișcare îl vede fără înclinări
+if (S?.canFilm) {
+  const skip = () => S.skip(), key = e => { if (["Escape", "Enter", " "].includes(e.key)) { e.preventDefault(); skip(); } };
+  document.body.classList.add("film"); $("skip").hidden = false; $("skip").onclick = skip; $("table").addEventListener("pointerdown", skip); addEventListener("keydown", key);
+  await S.intro(matchMedia("(prefers-reduced-motion:reduce)").matches);
+  document.body.classList.remove("film"); $("skip").hidden = true; $("table").removeEventListener("pointerdown", skip); removeEventListener("keydown", key);
+}
+$("panel").inert = false;
+if (active) reply();

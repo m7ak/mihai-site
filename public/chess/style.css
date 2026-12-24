@@ -19,6 +19,13 @@ body:not(.flat) .sq{display:none}
 #load b{display:block;height:100%;background:var(--brass);transform:scaleX(0);transform-origin:left;transition:transform .2s}
 .on #load{opacity:0}
 
+/* zborul de la început: doar imaginea și butonul de sărit */
+#panel{transition:transform .8s cubic-bezier(.2,.7,.2,1),opacity .5s}
+.film #panel{transform:translateX(calc(100% + 40px));opacity:0}
+.film #board{pointer-events:none}
+#skip{position:absolute;right:28px;bottom:26px;padding:11px 20px;border-radius:4px;background:rgba(26,15,10,.72);color:var(--text);box-shadow:0 0 0 1px rgba(220,174,102,.28);font-size:15px}
+#skip:hover{background:rgba(58,39,27,.9)}
+
 /* panoul: o placă de mahon lustruit */
 #panel{position:fixed;right:20px;top:20px;bottom:20px;margin:auto 0;width:348px;height:auto;max-height:760px;display:flex;flex-direction:column;border-radius:6px;padding:18px;
   background:linear-gradient(rgba(26,15,10,.82),rgba(22,12,8,.90)),#2a1710 url(3d/mahogany.webp) center/900px;box-shadow:0 0 0 1px rgba(220,174,102,.20),0 24px 60px rgba(0,0,0,.55)}
