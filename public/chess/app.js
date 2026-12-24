@@ -1,18 +1,18 @@
 import { Chess } from "./chess-rules.js";
 import { pieceURL } from "./pieces.js";
 import { Engine, LEVELS } from "./engine.js";
-import { snow } from "./snow.js";
 
 const $ = id => document.getElementById(id);
 const FILES = "abcdefgh", KEY = "mihai-chess-v1";
 const NAMES = { q: "Damă", r: "Turn", b: "Nebun", n: "Cal" }, VALUE = { p: 1, n: 3, b: 3, r: 5, q: 9 };
 const wait = ms => new Promise(r => setTimeout(r, ms));
 
-const prefs = { level: 3, color: "w", theme: "ice", sound: true, eval: false };
+const prefs = { level: 3, color: "w", top: false, sound: true, eval: false };
 let game = new Chess(), me = "w", level = 3, view = 0, flipped = false, active = false, result = null;
 let turn = 0;           // crește la fiecare partidă / mutare înapoi: răspunsurile vechi ale motorului se aruncă
 let sel = null, hint = null, cur = null, drag = null, thinking = false;
 const engine = new Engine(), board = $("board");
+let S = null, ready = false, landing = false, anim = Promise.resolve();   // S = masa 3D; null = tabla simplă, pentru dispozitive fără WebGL
 
 // ---------------------------------------------------------------- tabla
 const squares = {}, sprites = new Map();   // pătrat -> { el, code }
@@ -23,7 +23,8 @@ for (let r = 0; r < 8; r++) for (let f = 0; f < 8; f++) {
   board.append(squares[name] = el);
 }
 const xy = s => { const f = FILES.indexOf(s[0]), r = 8 - s[1]; return flipped ? [7 - f, 7 - r] : [f, r]; };
-const at = (px, py) => {
+const at = (px, py, ground) => {
+  if (S) return ground ? S.target(px, py) : S.pick(px, py);
   const b = board.getBoundingClientRect(), x = Math.floor((px - b.left) / b.width * 8), y = Math.floor((py - b.top) / b.height * 8);
   return x < 0 || y < 0 || x > 7 || y > 7 ? null : flipped ? FILES[7 - x] + (y + 1) : FILES[x] + (8 - y);
 };
@@ -40,21 +41,6 @@ function layout() {
   $("eval").classList.toggle("flip", flipped);
 }
 
-// beculețele de pe ramă: un singur desen static
-function bulbs() {
-  const old = $("bulbs"), w = $("frame").clientWidth, h = $("frame").clientHeight, pad = parseFloat(getComputedStyle($("frame")).paddingTop) / 2;
-  if (!w) return;
-  const col = ["#ff5d6c", "#ffd55e", "#6cc6ff", "#fff"], n = Math.round((w - pad * 2) / 34), step = (w - pad * 2) / n, m = Math.round((h - pad * 2) / step), sv = (h - pad * 2) / m;
-  let out = "", k = 0;
-  const dot = (x, y) => { const c = col[k++ % 4]; out += `<circle cx="${x}" cy="${y}" r="${pad * .85}" fill="${c}" opacity=".22"/><circle cx="${x}" cy="${y}" r="${pad * .42}" fill="${c}"/>`; };
-  for (let i = 0; i < n; i++) dot(pad + i * step, pad);
-  for (let i = 0; i < m; i++) dot(w - pad, pad + i * sv);
-  for (let i = 0; i < n; i++) dot(w - pad - i * step, h - pad);
-  for (let i = 0; i < m; i++) dot(pad, h - pad - i * sv);
-  const s = `<svg id="bulbs" viewBox="0 0 ${w} ${h}" style="stroke:none" aria-hidden="true">${out}</svg>`;
-  old ? old.outerHTML = s : $("frame").insertAdjacentHTML("afterbegin", s);
-}
-
 // ---------------------------------------------------------------- poziția afișată
 const hist = () => game.history({ verbose: true });
 const live = () => view === game.history().length;
@@ -65,6 +51,14 @@ function shown() {
 
 /** Aduce piesele la poziția `pos`; cele mutate alunecă, restul rămân pe loc. */
 function setPieces(pos, instant) {
+  if (S) {
+    if (S.busy || S.held) return;   // o mână mută acum; poziția se verifică la sfârșit
+    const want = new Map(), took = { w: [], b: [] };
+    for (const row of pos.board()) for (const p of row) if (p) want.set(p.square, p.color + p.type);
+    for (const m of hist().slice(0, view)) if (m.captured) took[m.color].push((m.color === "w" ? "b" : "w") + m.captured);
+    S.setSide(flipped); S.setPieces(want, instant); S.setTaken(took[me], took[me === "w" ? "b" : "w"]);
+    return;
+  }
   if (drag && pos.get(drag.s)?.color !== me) letGo();
   const want = new Map();
   for (const row of pos.board()) for (const p of row) if (p) want.set(p.square, p.color + p.type);
@@ -89,19 +83,19 @@ function setPieces(pos, instant) {
 const dist = (a, b) => Math.max(Math.abs(a.charCodeAt(0) - b.charCodeAt(0)), Math.abs(a[1] - b[1]));
 
 function paint(instant) {
+  if (!ready) return;
   const pos = shown(), h = hist(), last = h[view - 1];
   setPieces(pos, instant);
   const moves = sel && live() ? game.moves({ square: sel, verbose: true }) : [];
   const king = pos.inCheck() && pos.findPiece({ type: "k", color: pos.turn() })[0];
+  const signs = {};
   for (const [s, el] of Object.entries(squares)) {
     const m = moves.find(x => x.to === s);
-    el.classList.toggle("last", !!last && (last.from === s || last.to === s));
-    el.classList.toggle("sel", sel === s);
-    el.classList.toggle("to", !!m && !m.captured); el.classList.toggle("cap", !!m?.captured);
-    el.classList.toggle("check", king === s);
-    el.classList.toggle("hint", !!hint && live() && (hint.from === s || hint.to === s));
-    el.classList.toggle("cur", cur === s);
+    const g = signs[s] = { last: !!last && (last.from === s || last.to === s), sel: sel === s, to: !!m && !m.captured, cap: !!m?.captured, check: king === s,
+      hint: !!hint && live() && (hint.from === s || hint.to === s), cur: cur === s, over: drag?.moved && drag.over === s };
+    if (!S) for (const k in g) el.classList.toggle(k, !!g[k]);
   }
+  S?.mark(signs);
   players(pos); moveList(h); buttons();
 }
 
@@ -136,30 +130,40 @@ function moveList(h) {
 }
 
 function buttons() {
-  const n = game.history().length, mine = active && !result && game.turn() === me && live();
+  const n = game.history().length, mine = active && !landing && !result && game.turn() === me && live();
   $("undo").disabled = !active || n < (me === "w" ? 1 : 2);
   $("hint").disabled = !mine; $("resign").disabled = !active || !!result;
   for (const b of document.querySelectorAll(".nav button")) b.disabled = "first prev".includes(b.dataset.n) ? view === 0 : view === n;
-  $("status").textContent = result ? result.title : !live() ? "Revezi partida" : game.turn() !== me ? "Mută Stockfish" : game.inCheck() ? "Ești în șah" : "E rândul tău";
+  $("status").textContent = result ? result.title : !live() ? "Revezi partida" : game.turn() !== me || landing ? "Mută Stockfish" : game.inCheck() ? "Ești în șah" : "E rândul tău";
 }
 
 // ---------------------------------------------------------------- mutări
 const legal = (from, to) => canMove(from) && game.moves({ square: from, verbose: true }).some(m => m.to === to);
-const canMove = s => active && !result && live() && game.turn() === me && game.get(s)?.color === me;
+const canMove = s => ready && !landing && active && !result && live() && game.turn() === me && game.get(s)?.color === me;
 
 async function tryMove(from, to, dropped) {
   const opts = game.moves({ square: from, verbose: true }).filter(m => m.to === to);
   const id = turn;
   let promotion;
-  if (opts[0].promotion) { promotion = await choose(); if (!promotion || id !== turn) { sel = null; paint(true); return; } }
+  if (opts[0].promotion) { promotion = await choose(); if (id !== turn) return; if (!promotion) { sel = null; S?.letGo(true); paint(!S); return; } }
   commit({ from, to, promotion }, dropped);
   reply();
 }
-function commit(m, instant) {
-  const done = game.move(m);
-  sel = hint = null; view = game.history().length;
-  paint(instant); sound(done); save(); finish(); score();
+function commit(m, dropped) {
+  const n = game.history().length;
+  if (S && view !== n) { halt(); view = n; setPieces(shown()); }
+  const done = game.move(m), id = turn, mine = done.color === me;
+  sel = hint = null; view = n + 1; save(); score();
+  if (!S) { paint(dropped); sound(done); finish(); return; }
+  if (dropped) S.letGo(false);
+  landing = !mine;
+  S.onPlace = (o, cap, vol = 1) => { knock(vol, cap); if (landing) { landing = false; paint(); } if (vol === 1 && /[+#]/.test(done.san)) checkSound(); };
+  anim = S.play(done, mine, { held: !!dropped }).then(() => { if (id === turn) { landing = false; paint(); } });
+  if (mine) paint();
+  finish();
 }
+/** Oprește mâinile și aduce scena la zi (mutare înapoi, partidă nouă, răsfoit). */
+function halt() { landing = false; S?.halt(); }
 function choose() {
   const d = $("promo");
   d.innerHTML = "qnrb".split("").map(t => `<button value="${t}" aria-label="${NAMES[t]}"><img alt="" src="${pieceURL(me, t)}"></button>`).join("");
@@ -171,7 +175,7 @@ async function reply() {
   const id = turn;
   thinking = true; paint();
   try {
-    const [m] = await Promise.all([engine.play(game.fen(), level, game.moves({ verbose: true }).map(m => m.lan)), wait(450)]);
+    const [m] = await Promise.all([engine.play(game.fen(), level, game.moves({ verbose: true }).map(m => m.lan)), wait(450), anim]);
     if (id !== turn) return;
     thinking = false;
     if (m) commit({ from: m.slice(0, 2), to: m.slice(2, 4), promotion: m[4] });
@@ -182,32 +186,32 @@ async function reply() {
   }
 }
 function toast(text) {
-  board.querySelector(".toast")?.remove();
-  board.insertAdjacentHTML("beforeend", `<div class="toast" role="alert">${text}</div>`);
+  $("table").querySelector(".toast")?.remove();
+  $("table").insertAdjacentHTML("beforeend", `<div class="toast" role="alert">${text}</div>`);
 }
 
 function finish() {
   if (!game.isGameOver()) return;
-  if (game.isCheckmate()) { const won = game.turn() !== me; end(won ? "Ai câștigat" : "Ai pierdut", `Șah mat în ${Math.ceil(game.history().length / 2)} mutări, nivelul ${level + 1}.`, won ? 1 : -1); }
+  if (game.isCheckmate()) { const won = game.turn() !== me; end(won ? "Ai câștigat" : "Ai pierdut", `Șah mat în ${(n => n === 1 ? "o mutare" : n + (n % 100 > 19 || n % 100 === 0 ? " de mutări" : " mutări"))(Math.ceil(game.history().length / 2))}, nivelul ${level + 1}.`, won ? 1 : -1); }
   else end("Remiză", game.isStalemate() ? "Pat: nu mai există nicio mutare legală." : game.isInsufficientMaterial() ? "Nu mai sunt destule piese pentru mat." : game.isThreefoldRepetition() ? "Aceeași poziție a apărut de trei ori." : "50 de mutări fără captură sau mutare de pion.", 0);
 }
 function end(title, text, score) {
   result = { title, text, score }; thinking = false; engine.cancel(); save(); paint();
   $("ov-t").textContent = title; $("ov-s").textContent = text;
   const id = turn;
-  setTimeout(() => { if (id === turn && result && !$("over").open) $("over").showModal(); tune(score); }, 650);
+  anim.then(() => setTimeout(() => { if (id === turn && result && !$("over").open) $("over").showModal(); tune(score); }, 650));
 }
 
 function begin() {
-  turn++; if (drag) letGo(); engine.newGame();
+  turn++; if (drag) letGo(); halt(); engine.newGame();
   level = prefs.level; me = prefs.color === "r" ? (Math.random() < .5 ? "w" : "b") : prefs.color;
   game = new Chess(); result = null; sel = hint = cur = null; view = 0; active = true; thinking = false; flipped = me === "b";
-  board.querySelector(".toast")?.remove();
+  $("table").querySelector(".toast")?.remove();
   screen(true); layout(); paint(true); save(); score(); reply();
 }
 function screen(playing) { $("setup").hidden = playing; $("play").hidden = !playing; }
 function undo() {
-  turn++; if (drag) letGo(); engine.cancel(); thinking = false; result = null; hint = sel = null;
+  turn++; if (drag) letGo(); halt(); engine.cancel(); thinking = false; result = null; hint = sel = null;
   game.undo(); if (game.turn() !== me) game.undo();
   view = game.history().length; paint(); save(); score(); reply();
 }
@@ -220,7 +224,7 @@ async function score() {
   if (pos.isCheckmate()) { cp = -side * 1e5; mate = 0; }
   else if (pos.isGameOver()) cp = 0;
   else { const a = await engine.analyse(fen, 200).catch(() => null); if (!a || id !== turn || v !== view) return; cp = a.cp * side; mate = a.mate; }
-  el.firstElementChild.style.height = Math.max(3, Math.min(97, 100 / (1 + Math.exp(-cp / 260)))) + "%";
+  el.firstElementChild.style.width = Math.max(3, Math.min(97, 100 / (1 + Math.exp(-cp / 260)))) + "%";
   el.classList.toggle("neg", cp < 0);
   el.lastElementChild.textContent = mate === null ? Math.abs(cp / 100).toFixed(1) : mate ? "M" + Math.abs(mate) : "";
 }
@@ -237,26 +241,27 @@ board.addEventListener("pointerdown", e => {
   cur = null;
   if (canMove(s)) {
     const again = sel === s; sel = s; paint();
-    const p = sprites.get(s); drag = { s, el: p.el, again, x: e.clientX, y: e.clientY, moved: false };
+    drag = { s, el: sprites.get(s)?.el, again, x: e.clientX, y: e.clientY, moved: false };
     board.setPointerCapture(e.pointerId);
   } else if (sel && legal(sel, s)) tryMove(sel, s);
   else if (sel) { sel = null; paint(); }
+  if (S) board.focus({ preventScroll: true });
 });
 board.addEventListener("pointermove", e => {
-  if (!drag) { const s = at(e.clientX, e.clientY); board.style.cursor = s && (canMove(s) ? "grab" : squares[s].matches(".to,.cap") ? "pointer" : ""); return; }
+  if (!drag) { if (e.pointerType !== "mouse") return; const s = at(e.clientX, e.clientY); board.style.cursor = s && (canMove(s) ? "grab" : sel && legal(sel, s) ? "pointer" : ""); return; }
   if (!drag.moved && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 5) return;
-  drag.moved = true; drag.el.classList.add("drag"); board.style.cursor = "grabbing";
-  const b = board.getBoundingClientRect(), q = b.width / 8;
-  drag.el.style.transform = `translate(${e.clientX - b.left - q / 2}px,${e.clientY - b.top - q / 2}px)`;
-  const s = at(e.clientX, e.clientY);
-  if (s !== drag.over) { squares[drag.over]?.classList.remove("over"); squares[s]?.classList.add("over"); drag.over = s; }
+  if (!drag.moved) { drag.moved = true; board.style.cursor = "grabbing"; S ? S.grab(drag.s, drag.x, drag.y) : drag.el.classList.add("drag"); }
+  if (S) S.dragTo(e.clientX, e.clientY);
+  else { const b = board.getBoundingClientRect(), q = b.width / 8; drag.el.style.transform = `translate(${e.clientX - b.left - q / 2}px,${e.clientY - b.top - q / 2}px)`; }
+  const s = at(e.clientX, e.clientY, true);
+  if (s !== drag.over) { drag.over = s; paint(); }
 });
-function letGo() { drag.el.classList.remove("drag"); place(drag.el, drag.s); squares[drag.over]?.classList.remove("over"); drag = null; board.style.cursor = ""; }
+function letGo() { const d = drag; drag = null; board.style.cursor = ""; if (S) { if (d.moved) S.letGo(true); } else { d.el.classList.remove("drag"); place(d.el, d.s); } }
 const drop = e => {
   if (!drag) return;
-  const d = drag, to = e.type === "pointerup" ? at(e.clientX, e.clientY) : null; drag = null; board.style.cursor = "";
-  squares[d.over]?.classList.remove("over");
+  const d = drag, to = e.type === "pointerup" ? at(e.clientX, e.clientY, drag.moved) : null; drag = null; board.style.cursor = "";
   if (!d.moved) { if (d.again) { sel = null; paint(); } return; }
+  if (S) { if (to && legal(d.s, to)) tryMove(d.s, to, true); else { S.letGo(true); paint(); } return; }
   // piesa se întoarce la locul ei din poziția curentă, chiar dacă poziția s-a schimbat între timp
   const back = () => { d.el.classList.remove("drag"); for (const [s, p] of sprites) if (p.el === d.el) place(p.el, s); };
   if (!to || !legal(d.s, to)) return back();
@@ -265,7 +270,7 @@ const drop = e => {
 };
 board.addEventListener("pointerup", drop); board.addEventListener("pointercancel", drop);
 
-const go = v => { view = Math.max(0, Math.min(game.history().length, v)); sel = null; paint(); score(); };
+const go = v => { if (drag) letGo(); halt(); view = Math.max(0, Math.min(game.history().length, v)); sel = null; paint(); score(); };
 const NAV = { first: () => go(0), prev: () => go(view - 1), next: () => go(view + 1), last: () => go(1e9) };
 document.querySelector(".nav").onclick = e => NAV[e.target.closest("button")?.dataset.n]?.();
 $("moves").onclick = e => { const b = e.target.closest("button"); if (b) go(+b.dataset.i); };
@@ -296,12 +301,18 @@ function note(f, t, len, vol, type = "sine") {
   g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + len); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + len);
 }
 function audio() { if (!prefs.sound) return false; try { ac ??= new AudioContext(); if (ac.state === "suspended") ac.resume(); return true; } catch { return false; } }
-function sound(m) {
+let hiss;
+/** Lemn pus pe lemn: o lovitură scurtă, cu pâslă dedesubt, puțin diferită de fiecare dată. */
+function knock(vol = 1, cap) {
   if (!audio()) return;
-  const t = ac.currentTime;
-  note(m.captured ? 190 : 250, t, .09, .5, "triangle"); note(m.captured ? 900 : 1300, t, .025, .12, "square");
-  if (/[+#]/.test(m.san)) for (const [i, f] of [2093, 3136].entries()) note(f, t + .06 + i * .05, .5, .07);   // clopoțel la șah
+  if (!hiss) { hiss = ac.createBuffer(1, ac.sampleRate * .2, ac.sampleRate); const d = hiss.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+  const t = ac.currentTime + .004, r = .92 + Math.random() * .16, out = ac.createGain(); out.gain.value = vol * (cap ? .95 : .8); out.connect(ac.destination);
+  const body = (f, len, v) => { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.setValueAtTime(f * r * 1.25, t); o.frequency.exponentialRampToValueAtTime(f * r, t + .02); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(v, t + .002); g.gain.exponentialRampToValueAtTime(.0001, t + len); o.connect(g).connect(out); o.start(t); o.stop(t + len + .02); };
+  body(178, .11, .42); body(431, .055, .22); body(1120, .024, .10);
+  const n = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); n.buffer = hiss; f.type = "bandpass"; f.frequency.value = 1900 * r; f.Q.value = .8; g.gain.setValueAtTime(.34, t); g.gain.exponentialRampToValueAtTime(.0001, t + .028); n.connect(f).connect(g).connect(out); n.start(t, Math.random() * .1, .06);
 }
+function checkSound() { if (!audio()) return; const t = ac.currentTime + .09; note(660, t, .28, .10, "triangle"); note(880, t + .07, .34, .08, "triangle"); }
+function sound(m) { knock(1, m.captured); if (/[+#]/.test(m.san)) checkSound(); }
 function tune(s) { if (!audio()) return; const t = ac.currentTime; (s > 0 ? [523, 659, 784, 1047] : s < 0 ? [392, 330, 262] : [440, 440]).forEach((f, i) => note(f, t + i * .13, .5, .13, "triangle")); }
 
 // ---------------------------------------------------------------- setări și salvare
@@ -327,20 +338,18 @@ function radios(box, attr, value, pick) {
   mark(value);
 }
 const info = () => { const L = LEVELS[prefs.level]; $("lv-info").innerHTML = `<b>${L.name}</b><span>${prefs.level === 9 ? "putere maximă" : `cam ${L.elo} Elo`}</span>`; };
-const theme = t => { prefs.theme = t; document.documentElement.dataset.theme = t; };
-const evalBar = on => { prefs.eval = on; $("eval").hidden = !on; $("ev").setAttribute("aria-pressed", on); requestAnimationFrame(bulbs); score(); };
+const evalBar = on => { prefs.eval = on; $("eval").hidden = !on; $("ev").setAttribute("aria-pressed", on); score(); };
 
 load();
 $("levels").innerHTML = LEVELS.map((L, i) => `<button role="radio" data-l="${i}" aria-label="Nivelul ${i + 1}, ${L.name}">${i + 1}</button>`).join("");
 const [cw, mw, mb, cb] = $("colors").querySelectorAll("img"); cw.src = mw.src = pieceURL("w", "k"); cb.src = mb.src = pieceURL("b", "k");
 radios("levels", "l", prefs.level, v => { prefs.level = +v; if (!active) level = +v; info(); if (!active) paint(); });
-radios("colors", "c", prefs.color, v => { prefs.color = v; if (!active && v !== "r") { me = v; flipped = v === "b"; layout(); paint(true); } });
-radios("themes", "t", prefs.theme, theme);
+radios("colors", "c", prefs.color, v => { prefs.color = v; if (!active && ready && v !== "r") { me = v; flipped = v === "b"; layout(); paint(true); } });
 if (!active) { level = prefs.level; if (prefs.color === "b") { me = "b"; flipped = true; } }
-theme(prefs.theme); info(); layout(); screen(active); paint(true); evalBar(prefs.eval);
+info(); screen(active);
 $("snd").setAttribute("aria-pressed", prefs.sound);
 $("start").onclick = begin;
-const setup = () => { turn++; if (drag) letGo(); engine.cancel(); active = false; thinking = false; result = null; sel = hint = null; game = new Chess(); view = 0; level = prefs.level; if (prefs.color !== "r") { me = prefs.color; flipped = me === "b"; } layout(); screen(false); paint(true); save(); };
+const setup = () => { turn++; if (drag) letGo(); halt(); engine.cancel(); active = false; thinking = false; result = null; sel = hint = null; game = new Chess(); view = 0; level = prefs.level; if (prefs.color !== "r") { me = prefs.color; flipped = me === "b"; } layout(); screen(false); paint(true); save(); };
 $("again").onclick = setup;
 $("ov-again").onclick = () => { $("over").close(); begin(); };
 $("ov-view").onclick = () => $("over").close();
@@ -350,11 +359,32 @@ $("resign").onclick = () => {
   if (!sure) { $("resign").textContent = "Sigur?"; sure = setTimeout(() => { sure = 0; $("resign").textContent = "Abandonează"; }, 2500); return; }
   clearTimeout(sure); sure = 0; $("resign").textContent = "Abandonează"; turn++; if (drag) letGo(); end("Ai pierdut", "Ai abandonat partida.", -1);
 };
-$("flip").onclick = () => { flipped = !flipped; layout(); paint(true); save(); score(); };
+const camera = instant => { $("cam").setAttribute("aria-pressed", prefs.top); S?.look(prefs.top, instant); };
+$("cam").onclick = () => { prefs.top = !prefs.top; camera(); save(); };
 $("ev").onclick = () => { evalBar(!prefs.eval); save(); };
 $("snd").onclick = () => { prefs.sound = !prefs.sound; $("snd").setAttribute("aria-pressed", prefs.sound); save(); };
-new ResizeObserver(bulbs).observe($("frame"));
-snow($("snow"));
+
+// ---------------------------------------------------------------- masa 3D
+const wide = matchMedia("(min-width:861px)");
+async function openTable() {
+  const canvas = $("scene"), bar = $("bar");
+  try {
+    if (new URLSearchParams(location.search).has("2d")) throw Error("tabla simplă");
+    const { createScene } = await import("./scene.js"), mobile = matchMedia("(pointer:coarse)").matches && Math.min(screen_.width, screen_.height) < 900;
+    const s = await createScene(canvas, { mobile, onProgress: k => bar.style.transform = `scaleX(${k})` });
+    const fit = () => { const w = $("table").clientWidth, h = $("table").clientHeight; if (w && h) s.resize(w, h, wide.matches ? $("panel").offsetWidth + 24 : 0, 0); };
+    fit(); new ResizeObserver(fit).observe($("table")); wide.addEventListener("change", fit);
+    canvas.addEventListener("webglcontextlost", e => { e.preventDefault(); location.reload(); });
+    // dacă placa video nu ține pasul, scade doar rezoluția internă
+    let bad = -5; setInterval(() => { if (document.hidden) return bad = -2; bad = s.load > 23 ? bad + 1 : 0; if (bad >= 3 && s.scale > .5) { bad = -2; s.quality(s.scale * .8); } }, 1000);
+    S = s;
+  } catch (e) { console.warn("Tabla 3D nu a pornit:", e); document.body.classList.add("flat"); }
+}
+const screen_ = window.screen;
+await openTable();
+ready = true; $("panel").inert = false;
+layout(); paint(true); camera(true); evalBar(prefs.eval); S?.tune(); S?.start();
+document.body.classList.add("on");
 if (active) reply();
 // pentru teste din consolă
-window.__chess = { get game() { return game; }, get state() { return { me, level, view, active, result, thinking, flipped }; }, load(fen, color = "w") { turn++; if (drag) letGo(); engine.cancel(); game = new Chess(fen); me = color; flipped = color === "b"; result = null; active = true; view = 0; sel = hint = null; thinking = false; screen(true); layout(); paint(true); reply(); }, engine };
+window.__chess = { get scene() { return S; }, get landing() { return landing; }, get anim() { return anim; }, get game() { return game; }, get state() { return { me, level, view, active, result, thinking, flipped }; }, load(fen, color = "w") { turn++; if (drag) letGo(); halt(); engine.cancel(); game = new Chess(fen); me = color; flipped = color === "b"; result = null; active = true; view = 0; sel = hint = null; thinking = false; screen(true); layout(); paint(true); reply(); }, engine };
