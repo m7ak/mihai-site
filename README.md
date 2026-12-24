@@ -1,12 +1,12 @@
 # mihai.lol
 
-Pagina mea cu proiecte: https://mihai.lol
+Mihai Library, raftul meu cu proiecte: https://mihai.lol
 
 ```
 public/
-  index.html   pagina principală
+  index.html   raftul de bibliotecă, fiecare carte deschide un joc
   tenis/       Swing Court, jocul de tenis cu webcamul (versiunea construită)
-  chess/       Chess, șah 3D cu Stockfish pe 10 niveluri (`scene.js` e construit, `3d/` ține modelele)
+  chess/       Chess, șah 3D cu Stockfish pe 10 niveluri (`scene.js` e construit, `3d/` ține modelele, `muzica/` piesele de jazz)
   home.js      codul paginii principale
   _headers     antetele de securitate (CSP, HSTS etc.), valabile pentru tot site-ul
   404.html

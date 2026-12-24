@@ -3,124 +3,53 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Mihai Projects</title>
-<meta name="description" content="Swing Court, tenis 3D jucat cu webcamul, și Chess, șah cu Stockfish. Direct în browser.">
-<meta property="og:title" content="Mihai Projects">
-<meta property="og:description" content="Swing Court, tenis 3D jucat cu webcamul, și Chess, șah cu Stockfish. Direct în browser.">
-<meta property="og:image" content="https://mihai.lol/swing-court.webp">
-<meta name="theme-color" content="#0a1430">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='9' fill='%230b1836'/><g stroke='%23e9f4ff' stroke-width='3' stroke-linecap='round'><path d='M16 6v20M7.3 11l17.4 10M24.7 11L7.3 21'/></g></svg>">
+<title>Mihai Library</title>
+<meta name="description" content="O bibliotecă în care fiecare carte e un joc: Swing Court, tenis 3D cu webcamul, și Chess, șah cu Stockfish.">
+<meta property="og:title" content="Mihai Library">
+<meta property="og:description" content="O bibliotecă în care fiecare carte e un joc.">
+<meta property="og:image" content="https://mihai.lol/library.webp">
+<meta name="theme-color" content="#120a06">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%231d100a'/><path d='M7 7h7v18H7z' fill='%23205a3c'/><path d='M16 7h9v18h-9z' fill='%23821f18'/><path d='M7 10h7M7 22h7M16 10h9M16 22h9' stroke='%23e2b871' stroke-width='1.500'/></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&display=swap">
+<link rel="preload" as="image" href="/chess/3d/walnut.webp" crossorigin>
 <style>
 *{box-sizing:border-box;margin:0}
-html{background:#0a1430;color-scheme:dark}
-body{min-height:100svh;color:#f4f8ff;font:400 17px/1.5 Geist,-apple-system,"SF Pro Text",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
-#sky{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
-main{position:relative;min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;
-  gap:clamp(30px,6vh,60px);padding:36px 20px clamp(40px,9vh,90px);text-align:center}
-h1{font-size:clamp(40px,min(8vw,11vh),88px);font-weight:600;line-height:1.05;letter-spacing:-.045em;text-shadow:0 2px 22px rgba(3,8,24,.45)}
-.games{display:grid;grid-template-columns:repeat(2,minmax(0,440px));gap:30px;width:100%;justify-content:center}
-.glass{display:flex;flex-direction:column;align-items:center;padding:12px 12px 26px;border-radius:36px;color:inherit;text-decoration:none}
-.glass img{display:block;width:100%;height:auto;aspect-ratio:2/1;object-fit:cover;border-radius:25px}
-h2{font-size:clamp(26px,3vw,32px);font-weight:600;letter-spacing:-.035em;line-height:1.15;margin-top:20px}
-.glass p{max-width:32ch;margin:6px auto 20px;padding:0 8px;color:#d3e0f5;text-wrap:balance}
-.play{margin-top:auto;padding:11px 38px;border-radius:99px;background:#fff;color:#0b1838;font-weight:600;font-size:18px;transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
-.glass:hover .play{transform:scale(1.06)}
-.glass:active .play{transform:scale(.97)}
-.glass:focus-visible{outline:3px solid #9fd0ff;outline-offset:4px}
-/* fără WebGL2 rămâne sticla simplă din CSS */
-.plain .glass{background:rgba(120,160,220,.16);box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
-.plain{background:linear-gradient(#0a1430,#24447c)}
-@media(max-width:760px){.games{grid-template-columns:minmax(0,440px);gap:34px}}
-@media(min-width:761px) and (max-height:640px){.glass img{aspect-ratio:2.6/1}main{gap:22px}}
+html{background:#120a06;color-scheme:dark;height:100%}
+body{height:100%;color:#f1e2c8;font:400 19px/1.45 "Libre Caslon Text",Georgia,serif;overflow:hidden}
+#lib{position:fixed;inset:0;width:100%;height:100%;opacity:0;transition:opacity 1.4s;touch-action:manipulation}
+.on #lib{opacity:1}
+main{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:34px;text-align:center;transition:opacity .5s}
+h1{font-weight:400;font-size:clamp(38px,7vw,72px);line-height:1.1}
+#books{display:flex;gap:26px;list-style:none;padding:0}
+#books a{display:grid;place-items:center;width:150px;height:216px;padding:14px;border-radius:3px 6px 6px 3px;color:#e9c280;text-decoration:none;font-size:24px;line-height:1.25;box-shadow:inset 9px 0 12px -7px #000a,inset 0 0 0 1px #e2b87155,0 14px 30px #0009}
+#books li:first-child a{background:#17432f}#books li:last-child a{background:#661b15}
+a:focus-visible,button:focus-visible{outline:2px solid #e2b871;outline-offset:4px}
+/* cu raftul 3D pornit, lista rămâne pentru tastatură și cititoare de ecran */
+body:not(.flat) #books{opacity:0;pointer-events:none}
+.on main{opacity:0;pointer-events:none}
+#tip{position:fixed;left:0;right:0;bottom:max(28px,4.5vh);text-align:center;pointer-events:none;text-shadow:0 1px 10px #000,0 0 3px #000;opacity:0;transition:opacity .6s}
+.on #tip{opacity:1}.go #tip,.flat #tip{opacity:0}
+#mute{position:fixed;right:18px;top:18px;width:44px;height:44px;display:grid;place-items:center;background:none;border:0;border-radius:4px;color:#d9bd90;cursor:pointer}
+#mute:hover{color:#fff}#mute svg{width:23px;fill:none;stroke:currentColor;stroke-width:1.700;stroke-linecap:round;stroke-linejoin:round}
+#mute[aria-pressed=false] .w{display:none}.flat #mute,.go #mute{display:none}
+#fade{position:fixed;inset:0;opacity:0;pointer-events:none}
+@media(prefers-reduced-motion:reduce){#lib{transition:none}}
 </style>
 </head>
 <body>
-<canvas id="sky" aria-hidden="true"></canvas>
+<canvas id="lib" aria-hidden="true"></canvas>
 <main>
-  <h1>Mihai Projects</h1>
-  <div class="games">
-    <a class="glass" href="/tenis/">
-      <img src="swing-court.webp" width="1280" height="640" alt="Teren de tenis pe zăpadă, cu brad, cadouri și jucătorul îmbrăcat de iarnă">
-      <h2>Swing Court</h2>
-      <p>Tenis 3D pe care îl joci cu mâna, în fața webcamului.</p>
-      <span class="play">Joacă</span>
-    </a>
-    <a class="glass" href="/chess/">
-      <img src="chess.webp" width="1280" height="640" alt="Partidă de șah la o masă de bibliotecă, lângă o lampă verde de birou">
-      <h2>Chess</h2>
-      <p>Șah 3D cu Stockfish, la o masă de bibliotecă, pe 10 niveluri.</p>
-      <span class="play">Joacă</span>
-    </a>
-  </div>
+  <h1>Mihai Library</h1>
+  <ul id="books">
+    <li><a href="/tenis/">Swing Court</a></li>
+    <li><a href="/chess/">Chess</a></li>
+  </ul>
 </main>
-
-<script id="scene" type="x-shader">#version 300 es
-// Pasul 1: cer liniștit, un nămete și ninsoarea.
-precision highp float;
-uniform vec2 uR; uniform float uT, uWind, uPx;
-out vec4 o;
-float h1(float n){return fract(sin(n)*43758.5453);}
-float h2(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
-void main(){
-  vec2 p=vec2(gl_FragCoord.x,uR.y*uPx-gl_FragCoord.y)/uPx, u=p/uR;
-  vec3 c=mix(vec3(.030,.060,.155),vec3(.140,.255,.470),pow(u.y,1.5));
-  for(int i=0;i<2;i++){
-    float f=float(i), X=p.x/max(uR.x,700.);
-    float hy=uR.y*(.915+.045*f)-uR.y*.028*sin(X*4.2+f*2.4+.6)-uR.y*.012*sin(X*9.+f*4.);
-    vec3 s=mix(vec3(.30,.43,.68),vec3(.62,.75,.93),f)*(1.-.22*clamp((p.y-hy)/90.,0.,1.));
-    c=mix(c,s,smoothstep(-1.,1.,p.y-hy));
-  }
-  // cinci straturi: departe mic, aproape mare și neclar
-  for(int i=0;i<5;i++){
-    float f=float(i)/4., S=mix(74.,310.,f*f), rad=mix(1.1,8.,f*f*f)+.3, soft=mix(.9,6.,f*f);
-    vec2 w=vec2(p.x-uWind*mix(.3,1.4,f)+12.*sin(uT*.45+p.y*.006+f*9.)*(.4+f),p.y-uT*mix(22.,88.,f));
-    w.x+=h1(floor(w.y/S)+f*50.)*S;
-    vec2 id=floor(w/S), k=(fract(w/S)-.5)*S; float e=h2(id+f*77.);
-    vec2 of=(vec2(e,h1(e*91.))-.5)*(S-2.*(rad+soft));
-    float a=smoothstep(rad+soft,max(rad-soft,0.),length(k-of))*mix(.8,.26,f)*step(.25,h1(e*37.));
-    c=mix(c,vec3(.95,.98,1.),a);
-  }
-  o=vec4(c+(h2(gl_FragCoord.xy)-.5)/255.,1);
-}</script>
-
-<script id="lens" type="x-shader">#version 300 es
-// Pasul 2: cardurile de sticlă, care îndoaie lumina din spate și strâng zăpadă pe marginea de sus.
-precision highp float;
-uniform vec2 uR; uniform float uPx, uSnow, uRad; uniform vec4 uCard[2]; uniform vec2 uL; uniform sampler2D uTex;
-out vec4 o;
-float h(float n){return fract(sin(n)*43758.5453);}
-float n1(float x){float i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(h(i),h(i+1.),f);}
-float card(vec2 p,vec4 k){vec2 q=abs(p-k.xy)-k.zw+uRad;return min(max(q.x,q.y),0.)+length(max(q,0.))-uRad;}
-vec3 bg(vec2 p,float l){vec2 u=vec2(p.x,uR.y-p.y)/uR;return textureLod(uTex,clamp(u,.001,.999),l).rgb;}
-void main(){
-  vec2 p=vec2(gl_FragCoord.x,uR.y*uPx-gl_FragCoord.y)/uPx;
-  vec4 K=card(p,uCard[0])<card(p,uCard[1])?uCard[0]:uCard[1];
-  float d=card(p,K); vec3 c=bg(p,0.);
-  c*=1.-.26*exp(-max(card(p-vec2(0,16),K),0.)/30.)*step(0.,d);
-  if(d<18.){
-    vec2 n=normalize(vec2(card(p+vec2(1,0),K)-card(p-vec2(1,0),K),card(p+vec2(0,1),K)-card(p-vec2(0,1),K))+1e-5);
-    if(d<1.5){
-      float x=clamp(-d/28.,0.,1.), bend=pow(1.-x,2.6)*56., in_=smoothstep(-2.,-32.,d), lod=mix(.3,3.6,in_)+log2(uPx);
-      vec3 s=vec3(bg(p-n*bend*.88,lod).r,bg(p-n*bend,lod).g,bg(p-n*bend*1.14,lod).b);
-      s=mix(s,vec3(.085,.15,.30),.38*in_)+.03;
-      vec2 ld=normalize(uL-p+1e-3);
-      float rim=smoothstep(2.4,0.,abs(d+1.2)), li=pow(abs(dot(n,normalize(vec2(-.55,-.83)))),3.), lp=pow(max(dot(n,ld),0.),4.)*exp(-length(uL-p)/380.);
-      s+=rim*(.15+.6*li+.7*lp)*vec3(.92,.97,1.)+pow(1.-x,5.)*(.06+.12*li)*vec3(.75,.88,1.);
-      c=mix(c,s,smoothstep(.75,-.75,d));
-    }
-    float X=p.x-K.x+K.x*.37, up=smoothstep(.45,1.,-n.y);
-    float H=uSnow*up*(.42+.4*n1(X*.021+4.)+.18*n1(X*.07)), B=-(1.5+5.*n1(X*.05+20.)+2.*n1(X*.16))*min(uSnow/8.,1.)*up;
-    if(H>.3&&p.y<K.y){
-      float m=smoothstep(H+.7,H-.7,d)*smoothstep(B-.7,B+.7,d);
-      c=mix(c,mix(vec3(.66,.78,.95),vec3(.97,.99,1.),smoothstep(-5.,H*.8,d)),m);
-    }
-  }
-  o=vec4(c+(h(dot(gl_FragCoord.xy,vec2(12.98,78.23)))-.5)/255.,1);
-}</script>
-
-<script src="/home.js"></script>
+<p id="tip" role="status"></p>
+<button id="mute" aria-pressed="true" aria-label="Sunet" title="Sunet"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="w" d="M16.500 9a4 4 0 010 6M19 6.500a8 8 0 010 11"/></svg></button>
+<div id="fade"></div>
+<script type="module" src="/home.js"></script>
 </body>
 </html>

@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Chess | Mihai Projects</title>
-<meta name="description" content="Joacă șah 3D cu Stockfish, la o masă de bibliotecă, pe 10 niveluri.">
+<title>Chess | Mihai Library</title>
+<meta name="description" content="Joacă șah 3D cu Stockfish într-o bibliotecă, apoi ridică-te de la masă și învață din cărțile de pe rafturi.">
 <meta property="og:title" content="Chess">
 <meta property="og:description" content="Șah 3D cu Stockfish, la o masă de bibliotecă.">
 <meta property="og:image" content="https://mihai.lol/chess.webp">
@@ -12,7 +12,7 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='9' fill='%233b2115'/><g fill='%23e2b871'><path d='M10 26h12l-2-9h-8z'/><circle cx='16' cy='12' r='5.500'/></g></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Libre+Caslon+Text:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -22,10 +22,24 @@
     <div id="board" tabindex="0" role="application" aria-label="Tablă de șah. Săgețile mută selecția, Enter alege."></div>
     <div id="load" role="status">Se așază piesele<i><b id="bar"></b></i></div>
     <button id="skip" hidden>Sari peste</button>
+    <div id="hud" hidden>
+      <i id="aim"></i>
+      <p id="what" role="status"></p>
+      <p id="help"></p>
+      <div id="tools">
+        <button data-w="music"><svg viewBox="0 0 24 24"><path d="M9 18V6l10-2v12"/><circle cx="6.500" cy="18" r="2.500"/><circle cx="16.500" cy="16" r="2.500"/></svg><span></span></button>
+        <button data-w="leave">Înapoi la masă</button>
+      </div>
+      <div id="bookbar">
+        <button data-w="prev" aria-label="Foaia dinainte"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <button data-w="shut">Închide cartea</button>
+        <button data-w="next" aria-label="Foaia următoare"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+      </div>
+    </div>
   </section>
 
   <aside id="panel" inert>
-    <header><a href="/" aria-label="Înapoi la Mihai Projects"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></a><h1>Chess</h1></header>
+    <header><a href="/" aria-label="Înapoi la Mihai Library"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></a><h1>Chess</h1></header>
 
     <div id="setup">
       <h2 id="lv-title">Nivel Stockfish</h2>
@@ -60,15 +74,18 @@
       <button class="go" id="again">Partidă nouă</button>
     </div>
 
+    <button id="stand" hidden><svg viewBox="0 0 24 24"><path d="M4 19V6a2 2 0 012-2h5v15H6a2 2 0 00-2 2zM20 19V6a2 2 0 00-2-2h-5v15h5a2 2 0 012 2z"/></svg><span></span></button>
     <footer>
       <button id="cam" aria-pressed="false" aria-label="Privește tabla de sus" title="Privește tabla de sus"><svg viewBox="0 0 24 24"><path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="2.800"/></svg></button>
       <button id="ev" aria-pressed="false" aria-label="Arată cine stă mai bine" title="Arată cine stă mai bine"><svg viewBox="0 0 24 24"><path d="M5 20V10M12 20V4M19 20v-7"/></svg></button>
       <button id="snd" aria-pressed="true" aria-label="Sunet" title="Sunet"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="on" d="M16.500 9a4 4 0 010 6M19 6.500a8 8 0 010 11"/></svg></button>
+      <button id="mus" aria-pressed="false" aria-label="Muzică de jazz" title="Muzică de jazz"><svg viewBox="0 0 24 24"><path d="M9 18V6l10-2v12"/><circle cx="6.500" cy="18" r="2.500"/><circle cx="16.500" cy="16" r="2.500"/></svg></button>
     </footer>
     <small>Motor: <a href="https://github.com/nmrugg/stockfish.js" rel="noopener">Stockfish 19</a> (<a href="engine/Copying.txt">GPL-3.0</a>)</small>
   </aside>
 </div>
 
+<div id="reader" hidden></div>
 <dialog id="promo" aria-label="Alege piesa"></dialog>
 <dialog id="over" aria-labelledby="ov-t">
   <h2 id="ov-t"></h2><p id="ov-s"></p>

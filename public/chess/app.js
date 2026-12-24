@@ -121,7 +121,8 @@ function moveList(h) {
     // notația românească: R rege, D damă, T turn, N nebun, C cal
     const ro = san => san.replace(/[KQRBN]/g, c => ({ K: "R", Q: "D", R: "T", B: "N", N: "C" })[c]);
     let out = "";
-    for (let i = 0; i < h.length; i += 2) out += `<li><span>${i / 2 + 1}.</span>` + [i, i + 1].map(k => h[k] ? `<button data-i="${k + 1}">${ro(h[k].san)}</button>` : "").join("") + "</li>";
+    const off = h[0]?.color === "b" ? 1 : 0, no = h[0] ? +h[0].before.split(" ")[5] : 1;   // o poziție din carte poate începe cu negrul
+    for (let i = -off, k = no; i < h.length; i += 2, k++) out += `<li><span>${k}.</span>${i < 0 ? "<span></span>" : ""}` + [i, i + 1].map(k => h[k] ? `<button data-i="${k + 1}">${ro(h[k].san)}</button>` : "").join("") + "</li>";
     $("moves").innerHTML = out;
   }
   $("moves").querySelector(".at")?.classList.remove("at");
@@ -131,7 +132,7 @@ function moveList(h) {
 
 function buttons() {
   const n = game.history().length, mine = active && !landing && !result && game.turn() === me && live();
-  $("undo").disabled = !active || n < (me === "w" ? 1 : 2);
+  $("undo").disabled = !active || n < (hist()[0]?.color === me ? 1 : 2);
   $("hint").disabled = !mine; $("resign").disabled = !active || !!result;
   for (const b of document.querySelectorAll(".nav button")) b.disabled = "first prev".includes(b.dataset.n) ? view === 0 : view === n;
   $("status").textContent = result ? result.title : !live() ? "Revezi partida" : game.turn() !== me || landing ? "Mută Stockfish" : game.inCheck() ? "Ești în șah" : "E rândul tău";
@@ -275,7 +276,7 @@ const NAV = { first: () => go(0), prev: () => go(view - 1), next: () => go(view 
 document.querySelector(".nav").onclick = e => NAV[e.target.closest("button")?.dataset.n]?.();
 $("moves").onclick = e => { const b = e.target.closest("button"); if (b) go(+b.dataset.i); };
 addEventListener("keydown", e => {
-  if (document.querySelector("dialog[open]") || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (document.querySelector("dialog[open]") || S?.walk?.active || e.ctrlKey || e.metaKey || e.altKey) return;
   const step = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
   if (document.activeElement === board && board.matches(":focus-visible")) {
     if (step) {
@@ -288,7 +289,7 @@ addEventListener("keydown", e => {
       else if (sel && legal(sel, cur)) tryMove(sel, cur);
       else { sel = null; paint(); }
     } else if (e.key === "Escape") { sel = null; paint(); }
-  } else if (active && !e.target.closest("[role=radiogroup]")) {
+  } else if (active && !S?.walk?.active && $("reader").hidden && !e.target.closest("[role=radiogroup]")) {
     const k = { ArrowLeft: "prev", ArrowRight: "next", ArrowUp: "first", ArrowDown: "last" }[e.key];
     if (k) { e.preventDefault(); NAV[k](); }
   }
@@ -366,12 +367,16 @@ $("snd").onclick = () => { prefs.sound = !prefs.sound; $("snd").setAttribute("ar
 
 // ---------------------------------------------------------------- masa 3D
 const wide = matchMedia("(min-width:861px)");
+let lib = null, music = null, play3 = null;   // lib = scena, cărțile și muzica, toate într-un singur fișier
+/** Sunetele bibliotecii; „knock” e piesa pusă pe tablă. */
+const sfx = (name, o = {}) => name === "knock" ? knock(o.vol ?? .7, o.cap) : audio() && play3?.(name, o);
+try { lib = await import("./scene.js"); play3 = lib.sounds(() => audio() ? ac : null); music = lib.makeMusic(); } catch (e) { console.warn(e); }
 async function openTable() {
   const canvas = $("scene"), bar = $("bar");
   try {
     if (new URLSearchParams(location.search).has("2d")) throw Error("tabla simplă");
-    const { createScene } = await import("./scene.js"), mobile = matchMedia("(pointer:coarse)").matches && Math.min(screen_.width, screen_.height) < 900;
-    const s = await createScene(canvas, { mobile, onProgress: k => bar.style.transform = `scaleX(${k})` });
+    const { createScene } = lib, mobile = matchMedia("(pointer:coarse)").matches && Math.min(screen_.width, screen_.height) < 900;
+    const s = await createScene(canvas, { mobile, Chess, pieceURL, sfx, music, onProgress: k => bar.style.transform = `scaleX(${k})` });
     const fit = () => { const w = $("table").clientWidth, h = $("table").clientHeight; if (w && h) s.resize(w, h, wide.matches ? $("panel").offsetWidth + 24 : 0, 0); };
     fit(); new ResizeObserver(fit).observe($("table")); wide.addEventListener("change", fit);
     canvas.addEventListener("webglcontextlost", e => { e.preventDefault(); location.reload(); });
@@ -395,4 +400,30 @@ if (S?.canFilm) {
   document.body.classList.remove("film"); $("skip").hidden = true; $("table").removeEventListener("pointerdown", skip); removeEventListener("keydown", key);
 }
 $("panel").inert = false;
+
+// ---------------------------------------------------------------- biblioteca: te ridici, umbli, citești
+/** O poziție din carte ajunge pe tabla ta, cu Stockfish de partea cealaltă. */
+function fromBook(fen, color) {
+  turn++; if (drag) letGo(); halt(); engine.newGame(); game = new Chess(fen); me = color; flipped = color === "b"; level = prefs.level; result = null; active = true; view = 0; sel = hint = cur = null; thinking = false;
+  screen(true); layout(); paint(true); save(); score(); reply();
+}
+const W = S?.walk, hud = $("hud"), btn = $("stand"), tune3 = () => { audio(); if (W?.active) W.tune(); else { sfx("click"); music?.toggle(); } };
+if (music) { music.near(.55); music.onchange = () => { $("mus").setAttribute("aria-pressed", music.on); hud.querySelector("[data-w=music] span").textContent = music.on ? music.title : "Pornește muzica"; }; music.onchange(); } else $("mus").hidden = true;
+$("mus").onclick = tune3;
+if (W) {
+  const fine = matchMedia("(pointer:fine)").matches, HELP = { walk: fine ? "<b>W A S D</b> mergi, <b>Shift</b> mai repede, <b>mouse</b> privești<br><b>Click</b> sau <b>E</b> folosești ce ai în față, <b>click dreapta</b> apropii privirea<br><b>M</b> muzica, <b>Esc</b> eliberează mouse-ul" : "Trage în stânga ca să mergi, în dreapta ca să privești. Atinge un obiect ca să îl folosești.", hold: "<b>Click</b> deschide cartea, <b>Q</b> o pune la loc<br>Te poți așeza cu ea pe un fotoliu", sit: "<b>W A S D</b> te ridici, <b>mouse</b> privești în jur", read: "", watch: "<b>Click</b> te întorci", move: "" };
+  let tip = 0;
+  W.calm = matchMedia("(prefers-reduced-motion:reduce)").matches;
+  W.ui = {
+    say(o) { hud.classList.toggle("near", !!o); if (!o) return; const w = $("what"); w.textContent = o.t; if (o.s) { const s = document.createElement("small"); s.textContent = o.s; w.append(s); } },
+    mode(m, holding) { const on = m !== "off"; hud.hidden = !on; hud.dataset.m = m; document.body.classList.toggle("walk", on); $("panel").inert = on; $("help").innerHTML = HELP[holding && (m === "walk" || m === "sit") ? "hold" : m] ?? ""; },
+  };
+  W.onplay = async (fen, color) => { await W.leave(); if (!W.active) fromBook(fen, color); };
+  btn.hidden = false; btn.lastElementChild.textContent = "Ridică-te de la masă";
+  btn.onclick = async () => { if (S.film || W.active) return; if (drag) letGo(); sel = null; await anim; paint(); audio(); if (document.activeElement !== document.body) document.activeElement.blur(); W.stand(); };
+  hud.onclick = e => { const w = e.target.closest("button")?.dataset.w; e.target.closest("button")?.blur(); if (w === "music") tune3(); else if (w === "leave") W.leave(); else if (w) W[w](); };
+} else if (lib) {
+  const R = lib.flatReader($("reader"), { Chess, pieceURL, sfx, onplay: fromBook });
+  btn.hidden = false; btn.lastElementChild.textContent = "Cărțile de șah"; btn.onclick = () => R.open();
+}
 if (active) reply();

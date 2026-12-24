@@ -86,6 +86,46 @@ dialog::backdrop{background:rgba(12,6,3,.45)}
 #promo button{width:78px;height:78px;border-radius:4px;background:var(--raise);padding:4px}#promo button:hover{background:var(--over)}#promo img{width:100%;display:block}
 .toast{position:absolute;left:calc(50% - 188px);top:50%;transform:translate(-50%,-50%);z-index:12;padding:16px 22px;border-radius:6px;background:#1d120c;text-align:center;width:max-content;max-width:min(84%,420px)}
 
+/* te-ai ridicat de la masă: rămâne doar biblioteca și câteva cuvinte */
+#panel #stand{display:flex;align-items:center;justify-content:center;gap:10px;height:46px;flex:none;margin-top:10px;border-radius:4px;box-shadow:inset 0 0 0 1px rgba(220,174,102,.45);color:#efd3a2;font-weight:500}
+#panel #stand:hover{background:rgba(220,174,102,.14)}
+#mus[aria-pressed=true]{color:var(--brass)!important}
+.walk #panel{transform:translateX(calc(100% + 40px));opacity:0;visibility:hidden;transition:transform .8s cubic-bezier(.2,.7,.2,1),opacity .5s,visibility 0s .8s}
+.walk #board{pointer-events:none}
+.walk #scene{touch-action:none;outline:0}
+#hud{position:absolute;inset:0;pointer-events:none;color:#f7ecd8;text-shadow:0 1px 5px rgba(10,5,2,.95),0 0 18px rgba(10,5,2,.7)}
+#hud button{pointer-events:auto;text-shadow:none;height:44px;padding:0 16px;border-radius:4px;background:rgba(26,15,10,.74);box-shadow:0 0 0 1px rgba(220,174,102,.26);font-size:15px;display:flex;align-items:center;gap:9px}
+#hud button:hover{background:rgba(58,39,27,.94)}
+#aim{position:absolute;left:50%;top:50%;width:5px;height:5px;margin:-2.500px;border-radius:50%;background:#fff3dc;box-shadow:0 0 4px rgba(0,0,0,.8);opacity:0;transition:opacity .2s,transform .15s}
+#hud[data-m=walk] #aim,#hud[data-m=sit] #aim{opacity:.75}
+#hud.near #aim{transform:scale(2.100);opacity:1;background:var(--brass)}
+#what{position:absolute;left:0;right:0;top:calc(50% + 34px);text-align:center;font:400 21px/1.3 "Libre Caslon Text",Georgia,serif;opacity:0;transition:opacity .15s}
+#hud.near #what{opacity:1}
+#what small{display:block;font:400 15px/1.5 Geist,sans-serif;color:#e6d2b0;margin:3px 0 0}
+#help{position:absolute;left:28px;bottom:26px;font-size:15px;line-height:1.75;max-width:min(560px,48vw);color:#eadbbf}
+#help b{font-weight:600;color:#fff3dc}
+#hud[data-m=read] #help{right:0;left:0;max-width:none;text-align:center;bottom:74px;opacity:0}
+#tools{position:absolute;right:24px;top:22px;display:flex;gap:9px}
+#bookbar{position:absolute;left:0;right:0;bottom:18px;display:none;justify-content:center;gap:9px}
+#hud[data-m=read] #bookbar{display:flex}
+#hud[data-m=read] [data-w=leave],#hud[data-m=move] [data-w=leave]{display:none}
+
+/* cărțile pe telefon sau fără 3D */
+#reader{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;background:linear-gradient(rgba(20,11,7,.80),rgba(16,9,5,.92)),#2a1710 url(3d/mahogany.webp) center/900px}
+#reader header{display:flex;align-items:center;gap:8px;padding:12px 14px}
+#reader header button{width:44px;height:44px;display:grid;place-items:center}
+#reader h2{font:400 22px/1.2 "Libre Caslon Text",Georgia,serif}
+.spines{flex:1;overflow-y:auto;padding:6px 16px 28px;display:grid;gap:9px;align-content:start;width:100%;max-width:620px;margin:0 auto}
+.spines button{display:grid;grid-template-columns:1fr auto;gap:2px 14px;text-align:left;padding:15px 26px;border-radius:3px;color:#f0cf94;background:linear-gradient(rgba(255,255,255,.16),rgba(0,0,0,0) 35%,rgba(0,0,0,.42)),linear-gradient(90deg,transparent 10px,#d9a95a 10px 12px,transparent 12px calc(100% - 12px),#d9a95a calc(100% - 12px) calc(100% - 10px),transparent 0),var(--c);box-shadow:0 5px 12px rgba(0,0,0,.5)}
+.spines b{font:400 19px/1.3 "Libre Caslon Text",Georgia,serif}
+.spines span,.spines em{font-size:14px;font-style:normal;color:#ead3ab}
+.spines em{grid-area:1/2;align-self:center}
+.leafs{flex:1;min-height:0;position:relative;display:flex;justify-content:center;align-items:center;padding:0 10px}
+.leafs canvas{max-height:100%;max-width:50%;min-width:0;object-fit:contain;box-shadow:0 10px 30px rgba(0,0,0,.6);touch-action:pan-y}
+.leafs.one canvas{max-width:100%}
+#reader nav{display:flex;gap:9px;padding:12px 14px calc(14px + env(safe-area-inset-bottom))}
+#reader nav button{flex:1;height:48px;border-radius:4px;background:var(--raise);font-weight:500}
+
 /* tabla simplă, doar când dispozitivul nu poate desena 3D */
 .flat #scene,.flat #load{display:none}
 .flat #board{inset:0 376px 0 0;margin:auto;width:min(100svh - 40px,100vw - 420px);height:auto;aspect-ratio:1;border-radius:4px;overflow:hidden}
